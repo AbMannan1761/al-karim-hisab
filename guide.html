@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ব্যবহারকারী নির্দেশিকা - আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #065f46;
+            --primary-hover: #047857;
+            --primary-light: #ecfdf5;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --border: #cbd5e1;
+            --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.06), 0 4px 6px -4px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #10b981, #047857);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(4, 120, 87, 0.15);
+            border-bottom: 3px solid #046b4e;
+        }
+
+        header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header p {
+            color: #a7f3d0;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-buttons {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #f1f5f9;
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-back:hover {
+            background-color: #cbd5e1;
+            transform: translateX(-2px);
+        }
+
+        h2 {
+            font-size: 18px;
+            color: var(--primary-dark);
+            margin-top: 28px;
+            margin-bottom: 12px;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        h3 {
+            font-size: 15px;
+            color: var(--text);
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        p {
+            margin-bottom: 14px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        ul, ol {
+            margin-bottom: 16px;
+            padding-left: 20px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        .alert {
+            border-left: 4px solid;
+            padding: 12px 16px;
+            border-radius: 4px 8px 8px 4px;
+            margin: 16px 0;
+            font-size: 13.5px;
+        }
+
+        .alert-note {
+            background-color: var(--primary-light);
+            border-left-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .alert-tip {
+            background-color: #eff6ff;
+            border-left-color: #3b82f6;
+            color: #1e3a8a;
+        }
+
+        hr {
+            margin: 24px 0;
+            border: 0;
+            border-top: 1.5px solid var(--border);
+        }
+
+        .feature-badge {
+            background-color: #f1f5f9;
+            border: 1px solid var(--border);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>📖 ব্যবহারকারী নির্দেশিকা</h1>
+        <p>আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস হিসাব পোর্টাল</p>
+    </header>
+
+    <div class="container">
+        <div class="nav-buttons">
+            <a href="index.html" class="btn-back">⬅️ হিসাব পোর্টালে ফিরে যান</a>
+        </div>
+
+        <div class="card">
+            <p><strong>আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</strong> হিসাব পোর্টালটি আপনার দোকানের খতিয়ান এবং বেচাকেনার হিসাব অত্যন্ত সহজ ও নির্ভুলভাবে পরিচালনা করার জন্য তৈরি করা হয়েছে। এই নির্দেশিকাটি আপনাকে পোর্টালের প্রতিটি ফিচার এবং তা ব্যবহারের নিয়ম বুঝতে সাহায্য করবে।</p>
+
+            <h2>📌 পোর্টালটির মূল গঠন (Core Structure)</h2>
+            <p>পোর্টালটি মূল ৩টি অংশে বিভক্ত:</p>
+            <ol>
+                <li><strong>হেডার (Header) ও লাইভ সারসংক্ষেপ:</strong> সবার উপরে অবস্থিত অংশ, যেখানে এআই স্ক্যানার, সেটিংস এবং সর্বমোট হিসাবের সারসংক্ষেপ দেখা যায়।</li>
+                <li><strong>গ্রাহক তালিকা (Sidebar):</strong> বাম পাশের অংশ, যেখানে সব গ্রাহকদের তালিকা দেখা যায় এবং সার্চ করা যায়।</li>
+                <li><strong>লেনদেন খতিয়ান (Main Workspace):</strong> ডান পাশের মূল বড় অংশ, যেখানে সিলেক্ট করা গ্রাহকের বিস্তারিত লেনদেন ও ব্যালেন্স প্রদর্শিত হয়।</li>
+            </ol>
+
+            <hr>
+
+            <h2>📂 ১. ড্যাশবোর্ড ও সার্বিক পরিচিতি (Header & Live Summary)</h2>
+            <p>সবচেয়ে উপরে সবুজ রঙের হেডারে নিম্নলিখিত অপশনগুলো রয়েছে:</p>
+            <ul>
+                <li><strong>সর্বমোট বিক্রয় (Global Sales):</strong> আপনার গুগল শিটে থাকা সকল গ্রাহকদের মোট বিল বা বিক্রয়ের পরিমাণ।</li>
+                <li><strong>সর্বমোট আদায় (Global Payments):</strong> সকল গ্রাহক থেকে মোট নগদ আদায়ের পরিমাণ।</li>
+                <li><strong>সর্বমোট বকেয়া (Global Receivables):</strong> পুরো দোকানের মোট পাওনা বা বকেয়া টাকা। (বকেয়া থাকলে লাল রঙে এবং হিসাব সমান বা অ্যাডভান্সড থাকলে সবুজ রঙে প্রদর্শিত হবে)।</li>
+                <li><strong>📷 এআই স্ক্যানার (OCR):</strong> হাতে লেখা লেজার খাতার ছবি তুলে সরাসরি ডিজিটাল এন্ট্রিতে রূপান্তর করার টুল।</li>
+                <li><strong>⚙️ গিয়ার আইকন (Settings):</strong> জেমিনি এআই স্ক্যানার ব্যবহারের জন্য আপনার নিজস্ব Gemini API Key সেট করার স্থান।</li>
+            </ul>
+
+            <hr>
+
+            <h2>👥 ২. গ্রাহক ব্যবস্থাপনা (Client Management - Sidebar)</h2>
+            <p>বাম পাশের প্যানেল থেকে আপনি গ্রাহকদের নিয়ন্ত্রণ করতে পারবেন:</p>
+            <ul>
+                <li><strong>গ্রাহক অনুসন্ধান (Search):</strong> <span class="feature-badge">গ্রাহকের নাম বা ঠিকানা লিখুন...</span> বক্সে যেকোনো গ্রাহকের নাম বা ঠিকানা লিখে দ্রুত খুঁজে বের করতে পারবেন।</li>
+                <li><strong>নতুন গ্রাহক যোগ করা (<span class="feature-badge">+</span> বোতাম):</strong> নতুন কোনো গ্রাহক এলে উপরের ডানদিকের <span class="feature-badge">+</span> চিহ্নে ক্লিক করে নাম, ঠিকানা, লেজার পৃষ্ঠা নম্বর এবং মন্তব্য লিখে নতুন অ্যাকাউন্ট খুলতে পারবেন।</li>
+                <li><strong>ডাটা রিলোড (Refresh বোতাম):</strong> গুগল শিটের সাথে তথ্য সিঙ্ক বা রিফ্রেশ করতে এই আইকনটিতে ক্লিক করুন। এটি ডেটা লোড করার সময় ঘুরতে থাকবে।</li>
+            </ul>
+
+            <hr>
+
+            <h2>📝 ৩. গ্রাহকের খতিয়ান ভিউ (Client Ledger View - Workspace)</h2>
+            <p>বাম পাশ থেকে কোনো গ্রাহকের নামের ওপর ক্লিক করলে ডান পাশের কাজের জায়গাটি সচল হবে:</p>
+            
+            <h3>ক. প্রোফাইল ব্যানার (Profile Banner)</h3>
+            <p>এখানে গ্রাহকের নাম, ঠিকানা, মূল খাতার লেজার পৃষ্ঠা নম্বর, ফোন নম্বর এবং যেকোনো অতিরিক্ত মন্তব্য দেখা যাবে। এর ডানপাশে কিছু অ্যাকশন বোতাম রয়েছে:</p>
+            <ul>
+                <li><span class="feature-badge">✏️ প্রোফাইল এডিট</span>: গ্রাহকের নাম, ঠিকানা বা মোবাইল নম্বর সংশোধন করতে।</li>
+                <li><span class="feature-badge">🗑️ গ্রাহক ডিলিট</span>: কোনো গ্রাহকের অ্যাকাউন্ট পুরোপুরি মুছে ফেলতে।</li>
+                <li><span class="feature-badge">🖨️ প্রিন্ট করুন</span>: এই গ্রাহকের পুরো হিসাবটি প্রিন্টারের মাধ্যমে প্রিন্ট করার উপযোগী লেআউটে সাজিয়ে প্রিন্ট করতে।</li>
+                <li><span class="feature-badge">📥 ডাউনলোড (PDF)</span>: গ্রাহকের পুরো খতিয়ানের একটি প্রফেশনাল পিডিএফ ফাইল তৈরি করে ডাউনলোড করতে।</li>
+            </ul>
+
+            <h3>খ. লেনদেন সারসংক্ষেপ (Client Specific KPIs)</h3>
+            <ul>
+                <li><strong>Debit / Total Purchases:</strong> এই নির্দিষ্ট গ্রাহকের মোট ক্রয়ের পরিমাণ।</li>
+                <li><strong>Credit / Total Payments:</strong> গ্রাহক কর্তৃক মোট পরিশোধকৃত টাকা।</li>
+                <li><strong>Outstanding / Balance:</strong> এই গ্রাহকের কাছে বর্তমানে বকেয়া পাওনা টাকা।</li>
+            </ul>
+
+            <hr>
+
+            <h2>💸 ৪. লেনদেন এন্ট্রি ও সংশোধন (Transactions Management)</h2>
+            <p>খতিয়ান পাতায় দুই ধরণের এন্ট্রি টেবিল রয়েছে:</p>
+
+            <h3>ক. ডেবিট এন্ট্রি সমূহ (Debit - Bills/Sales)</h3>
+            <p>গ্রাহকের কাছে মাল বিক্রয় বা বিলের হিসাব এখানে এন্ট্রি হয়।</p>
+            <ul>
+                <li><strong>নতুন ডেবিট যোগ:</strong> <span class="feature-badge">➕ নতুন ডেবিট যোগ</span> বোতামে ক্লিক করুন। ফর্মটিতে তারিখ, বিবরণ, সাইজ, মডেল, পরিমাণ (Qty) এবং দর (Rate) লিখুন। মোট টাকা (Total) অটোমেটিক হিসাব হয়ে যাবে।</li>
+                <li><strong>সম্পাদনা/মুছে ফেলা:</strong> প্রতিটি টেবিল লাইনের ডান পাশে <span class="feature-badge">✏️</span> (এডিট) এবং <span class="feature-badge">🗑️</span> (ডিলিট) বোতাম রয়েছে যা দিয়ে যেকোনো ভুল এন্ট্রি সংশোধন বা মুছে ফেলা যাবে।</li>
+            </ul>
+
+            <h3>খ. ক্রেডিট এন্ট্রি সমূহ (Credit - Payments)</h3>
+            <p>গ্রাহকের কাছ থেকে নগদ বা ব্যাংক মারফত টাকা আদায় হলে তা এখানে এন্ট্রি করা হয়।</p>
+            <ul>
+                <li><strong>নতুন ক্রেডিট যোগ:</strong> <span class="feature-badge">➕ নতুন ক্রেডিট যোগ</span> বোতামে ক্লিক করে তারিখ, আদায়ের পরিমাণ (Amount) এবং মন্তব্য লিখুন।</li>
+                <li><strong>সম্পাদনা/মুছে ফেলা:</strong> ডেবিট এন্ট্রির মতোই এখানেও ডান পাশের এডিট বা ডিলিট বোতাম ব্যবহার করা যাবে।</li>
+            </ul>
+
+            <div class="alert alert-note">
+                <strong>💡 নোট:</strong> যেকোনো ডেবিট বা ক্রেডিট এন্ট্রি নতুন করে যোগ, এডিট বা ডিলিট করার সাথে সাথে ব্যাকএন্ডের গুগল শিটে (Google Sheets) অটোমেটিক সেভ হয়ে যাবে এবং গ্রাহকের মোট বকেয়ার পরিমাণ সাথে সাথেই আপডেট হবে।
+            </div>
+
+            <hr>
+
+            <h2>📷 ৫. এআই স্ক্যানার (OCR) ব্যবহারের নিয়ম (How to use AI OCR)</h2>
+            <p>হাতে লেখা খাতার পৃষ্ঠা থেকে দ্রুত হিসাব এন্ট্রি করার জন্য এই জাদুকরী ফিচারটি ব্যবহার করুন:</p>
+            <ol>
+                <li>হেডারে থাকা **`📷 এআই স্ক্যানার (OCR)`** বোতামটিতে ক্লিক করুন।</li>
+                <li><strong>গ্রাহক নির্বাচন করুন:</strong> যে গ্রাহকের অ্যাকাউন্টে হিসাবটি যুক্ত হবে তাকে সিলেক্ট করুন।</li>
+                <li><strong>পৃষ্ঠার ধরণ:</strong> পৃষ্ঠাটি **ডেবিট (জমা/বিক্রয়)** নাকি **ক্রেডিট (পরিশোধ)** তা সিলেক্ট করুন।</li>
+                <li><strong>ছবি দিন:</strong> হাতে লেখা পৃষ্ঠার একটি পরিষ্কার ও সোজা ছবি ড্র্যাগ করে এনে ছেড়ে দিন অথবা ব্রাউজ করে আপলোড করুন।</li>
+                <li><strong>স্ক্যান শুরু করুন:</strong> **`স্ক্যান শুরু করুন`** বোতামে চাপুন। এআই ছবি থেকে লেখাগুলো পড়ে একটি প্রিভিউ টেবিল তৈরি করবে।</li>
+                <li><strong>রিভিউ ও সংশোধন:</strong> স্ক্যান শেষে একটি এডিটেবল টেবিল আসবে। কোনো সংখ্যা বা লেখা ভুল এসে থাকলে তা সরাসরি টেবিলে ক্লিক করে ঠিক করে নিন।</li>
+                <li><strong>ডাটা সেভ করা:</strong> সব ঠিক থাকলে **`ডাটাবেজে সেভ করুন`** বোতামে ক্লিক করুন। সবগুলো এন্ট্রি সরাসরি ওই গ্রাহকের লেজারে যুক্ত হয়ে যাবে।</li>
+            </ol>
+
+            <div class="alert alert-tip">
+                <strong>🚀 গুগল শিট সিঙ্ক সুবিধা:</strong> পোর্টালটির ব্যাকএন্ড হিসেবে গুগল শিট ব্যবহার করার কারণে আপনার ডাটা কখনো হারিয়ে যাবে না। আপনি চাইলে সরাসরি আপনার জিমেইল অ্যাকাউন্টের মাধ্যমেও গুগল শিটে গিয়েও ডাটা এডিট করতে পারবেন, যা এখানে রিফ্রেশ করলে আপডেট হয়ে যাবে।
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

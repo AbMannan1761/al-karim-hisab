@@ -467,6 +467,11 @@ function syncClientSheets(ss, targetClientName) {
         sheet.getRange("B9:B1000").setNumberFormat("dd-MM-yyyy");
         sheet.getRange("O9:O1000").setNumberFormat("dd-MM-yyyy");
         
+        // Force update KPI card formulas to correct any legacy bugs (sum J9:J instead of K9:K)
+        sheet.getRange("A6").setFormula("=SUM(J9:J)");
+        sheet.getRange("G6").setFormula("=SUM(P9:P)");
+        sheet.getRange("M6").setFormula("=A6-G6");
+        
         continue; // Skip formatting if metadata is identical
       }
       sheet.clear();
@@ -523,7 +528,7 @@ function syncClientSheets(ss, targetClientName) {
          .setHorizontalAlignment("center");
          
     var card1Val = sheet.getRange("A6");
-    card1Val.setFormula("=SUM(K9:K)")
+    card1Val.setFormula("=SUM(J9:J)")
             .setFontFamily(fontName)
             .setFontSize(14)
             .setFontWeight("bold")
@@ -913,7 +918,7 @@ function createDashboardSheet(ss) {
   // Total Sales (A3:B4)
   sheet.getRange("A3:B3").merge().setValue("সর্বমোট বিক্রয় (Total Sales)")
        .setFontFamily(fontName).setFontSize(9).setFontColor("#555555").setHorizontalAlignment("center").setVerticalAlignment("middle");
-  sheet.getRange("A4:B4").merge().setFormula("=SUM(Debit_Transactions!M2:M)")
+  sheet.getRange("A4:B4").merge().setFormula("=SUM(Debit_Transactions!L2:L)")
        .setFontFamily(fontName).setFontSize(22).setFontWeight("bold").setFontColor("#366092")
        .setHorizontalAlignment("center").setVerticalAlignment("middle").setNumberFormat("#,##0");
        
@@ -966,7 +971,7 @@ function createDashboardSheet(ss) {
           "=Client_Index!B" + (i + 1),
           "=Client_Index!C" + (i + 1),
           "=Client_Index!D" + (i + 1),
-          "=SUMIF(Debit_Transactions!A:A, B" + r + ", Debit_Transactions!M:M)",
+          "=SUMIF(Debit_Transactions!A:A, B" + r + ", Debit_Transactions!L:L)",
           "=SUMIF(Credit_Transactions!A:A, B" + r + ", Credit_Transactions!E:E)",
           "=E" + r + "-F" + r
         ]);
@@ -1077,12 +1082,10 @@ function onEdit(e) {
   // Prevent running on header/metadata rows
   if (row < 2) return;
 
-  // Case 1: Edit on Debit_Transactions
+  // Case 1: Edit on Debit_Transactions (Main source of truth for debits)
   if (sheetName === "Debit_Transactions") {
-    if (col < 3) return; // Skip headers/metadata (Client Name, Ledger Page)
     var clientName = sheet.getRange(row, 1).getValue();
-    var rowNo = sheet.getRange(row, 3).getValue();
-    if (!clientName || !rowNo) return;
+    if (!clientName) return;
     
     // Auto-calculate "মোট" (Column 12) if Qty (10) or Rate (11) is edited
     if (col === 10 || col === 11) {
@@ -1103,58 +1106,81 @@ function onEdit(e) {
     if (clientSheet) {
       syncClientSheets(ss, clientName);
     }
-  }
-  // Case 2: Edit on Credit_Transactions
-  else if (sheetName === "Credit_Transactions") {
-    if (col < 3) return;
-    var clientName = sheet.getRange(row, 1).getValue();
-    var rowNo = sheet.getRange(row, 3).getValue();
-    if (!clientName || !rowNo) return;
     
-    var clientSheet = getClientSheetByName(ss, clientName);
-    if (clientSheet) {
-      var clientRow = findRowInClientSheet(clientSheet, 14, rowNo);
-      if (clientRow !== -1) {
-        var cell = clientSheet.getRange(clientRow, col + 11);
-        if (cell.getValue() !== newValue) {
-          cell.setValue(newValue);
-        }
+    // If the client name itself was changed (Column 1), also sync the old client's sheet
+    if (col === 1 && e.oldValue) {
+      var oldClientName = String(e.oldValue).trim();
+      recalculateRunningTotalsInDebitTransactions(sheet, oldClientName);
+      var oldClientSheet = getClientSheetByName(ss, oldClientName);
+      if (oldClientSheet) {
+        syncClientSheets(ss, oldClientName);
       }
     }
   }
-  // Case 3: Edit on Client Sheet
+  // Case 2: Edit on Credit_Transactions (Main source of truth for credits)
+  else if (sheetName === "Credit_Transactions") {
+    var clientName = sheet.getRange(row, 1).getValue();
+    if (!clientName) return;
+    
+    var clientSheet = getClientSheetByName(ss, clientName);
+    if (clientSheet) {
+      syncClientSheets(ss, clientName);
+    }
+    
+    // If the client name was changed (Column 1), also sync the old client's sheet
+    if (col === 1 && e.oldValue) {
+      var oldClientName = String(e.oldValue).trim();
+      var oldClientSheet = getClientSheetByName(ss, oldClientName);
+      if (oldClientSheet) {
+        syncClientSheets(ss, oldClientName);
+      }
+    }
+  }
+  // Case 3: Edit on Client Sheet (Two-way sync back to primary sheets)
   else if (/^\d+\.\s*/.test(sheetName) || /^P\d+\s*-/.test(sheetName)) {
     if (row < 9) return; // Data starts at row 9
     var clientName = sheet.getRange("D2").getValue();
     if (!clientName) return;
 
-    if (col >= 1 && col <= 12) { // Debit Edit
+    if (col >= 1 && col <= 12) { // Debit Edit in Client Sheet
       var rowNo = sheet.getRange(row, 1).getValue();
       if (!rowNo) return;
       var debitSheet = ss.getSheetByName("Debit_Transactions");
       if (debitSheet) {
         var debitRow = findRowInTransactionSheet(debitSheet, clientName, rowNo);
         if (debitRow !== -1) {
-          var targetCol = col + 2;
+          var targetCol = col + 2; // Column mapping from client sheet (col) to Debit_Transactions (col + 2)
           var cell = debitSheet.getRange(debitRow, targetCol);
           if (cell.getValue() !== newValue) {
             cell.setValue(newValue);
             
-            // If Qty (8) or Rate (9) was edited in client sheet, we let the Case 1 trigger handle
-            // the pd/total recalculation in Debit_Transactions, which will then sync back!
+            // Recalculate Qty*Rate in Debit_Transactions if Qty (10) or Rate (11) was edited
+            if (targetCol === 10 || targetCol === 11) {
+              var qty = parseFloat(debitSheet.getRange(debitRow, 10).getValue()) || 0;
+              var rate = parseFloat(debitSheet.getRange(debitRow, 11).getValue()) || 0;
+              debitSheet.getRange(debitRow, 12).setValue(Math.round(qty * rate));
+            }
+            
+            // Recalculate running totals in Debit_Transactions and sync back to client sheet
+            recalculateRunningTotalsInDebitTransactions(debitSheet, clientName);
+            syncClientSheets(ss, clientName);
           }
         }
       }
-    } else if (col >= 14 && col <= 17) { // Credit Edit
+    } else if (col >= 14 && col <= 17) { // Credit Edit in Client Sheet
       var rowNo = sheet.getRange(row, 14).getValue();
       if (!rowNo) return;
       var creditSheet = ss.getSheetByName("Credit_Transactions");
       if (creditSheet) {
         var creditRow = findRowInTransactionSheet(creditSheet, clientName, rowNo);
         if (creditRow !== -1) {
-          var cell = creditSheet.getRange(creditRow, col - 11);
+          var targetCol = col - 11; // Column mapping from client sheet (col 14-17) to Credit_Transactions (col 3-6)
+          var cell = creditSheet.getRange(creditRow, targetCol);
           if (cell.getValue() !== newValue) {
             cell.setValue(newValue);
+            
+            // Sync client sheet to refresh formats and totals
+            syncClientSheets(ss, clientName);
           }
         }
       }
