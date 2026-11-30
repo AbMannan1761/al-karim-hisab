@@ -1,0 +1,9 @@
+*.py
+requirements.txt
+.venv/
+__pycache__/
+*.xlsx
+error_response.html
+check_output.txt
+google_apps_script.js
+gemini_key.js
