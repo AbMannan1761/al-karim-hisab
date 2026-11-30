@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="bn">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +10,9 @@
     <link rel="shortcut icon" href="/favicon.ico">
     <link rel="apple-touch-icon" href="/favicon.png">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <!-- Load Local Gemini Trial Key (Ignored in Git) -->
     <script src="gemini_key.js"></script>
     <style>
@@ -27,21 +30,21 @@
             --success-light: #ecfdf5;
             --danger: #ef4444;
             --danger-light: #fef2f2;
-            
+
             /* Enhanced 3D Shadows & Highlights */
-            --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05), 
-                      0 2px 4px -2px rgba(15, 23, 42, 0.05), 
-                      inset 0 1px 0 rgba(255, 255, 255, 0.8),
-                      0 1px 2px rgba(0, 0, 0, 0.05);
-            --shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.06), 
-                         0 4px 6px -4px rgba(15, 23, 42, 0.06), 
-                         inset 0 1px 0 rgba(255, 255, 255, 0.9),
-                         0 4px 6px rgba(0, 0, 0, 0.03);
-            --shadow-3d: 0 12px 24px -6px rgba(15, 23, 42, 0.08), 
-                         0 8px 12px -8px rgba(15, 23, 42, 0.06), 
-                         inset 0 1px 0 rgba(255, 255, 255, 0.95), 
-                         0 3px 5px rgba(0, 0, 0, 0.03),
-                         0 1px 1px rgba(0, 0, 0, 0.02);
+            --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05),
+                0 2px 4px -2px rgba(15, 23, 42, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8),
+                0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.06),
+                0 4px 6px -4px rgba(15, 23, 42, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9),
+                0 4px 6px rgba(0, 0, 0, 0.03);
+            --shadow-3d: 0 12px 24px -6px rgba(15, 23, 42, 0.08),
+                0 8px 12px -8px rgba(15, 23, 42, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95),
+                0 3px 5px rgba(0, 0, 0, 0.03),
+                0 1px 1px rgba(0, 0, 0, 0.02);
             --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
@@ -66,7 +69,8 @@
             right: 0;
             height: 70px;
             z-index: 1000;
-            background: linear-gradient(135deg, #10b981, #047857); /* Rich Green Gradient Header */
+            background: linear-gradient(135deg, #10b981, #047857);
+            /* Rich Green Gradient Header */
             border-bottom: 2px solid #047857;
             padding: 8px 24px;
             display: flex;
@@ -78,10 +82,11 @@
         header h1 {
             font-family: 'Outfit', sans-serif;
             color: #ffffff;
-            font-size: 18px; /* scaled down from 20px to prevent clipping */
+            font-size: 18px;
+            /* scaled down from 20px to prevent clipping */
             font-weight: 700;
             letter-spacing: -0.5px;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
         }
 
         header p {
@@ -110,31 +115,39 @@
 
         .managed-by {
             font-style: italic;
-            font-size: 10px; /* slightly smaller to fit 3 lines perfectly */
-            color: #045237; /* Dark Green Text */
+            font-size: 10px;
+            /* slightly smaller to fit 3 lines perfectly */
+            color: #045237;
+            /* Dark Green Text */
             font-family: 'Outfit', 'Inter', sans-serif;
             font-weight: 600;
             line-height: 1.3;
             letter-spacing: 0.3px;
-            background-color: rgba(209, 250, 229, 0.95); /* Light mint green background */
+            background-color: rgba(209, 250, 229, 0.95);
+            /* Light mint green background */
             padding: 4px 12px;
-            border-radius: 8px; /* structured shape */
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            border-radius: 8px;
+            /* structured shape */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
             display: inline-block;
             text-align: left;
         }
 
         .header-summary {
             display: flex;
-            gap: 12px; /* compact gap to fit large numbers */
+            gap: 12px;
+            /* compact gap to fit large numbers */
             align-items: center;
             background: rgba(255, 255, 255, 0.15);
-            padding: 6px 12px; /* compact padding */
-            border-radius: 8px; /* Rectangular box shape */
+            padding: 6px 12px;
+            /* compact padding */
+            border-radius: 8px;
+            /* Rectangular box shape */
             border: 1px solid rgba(255, 255, 255, 0.25);
             backdrop-filter: blur(4px);
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
-            width: 380px; /* expanded width for large numbers and symmetry */
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+            width: 380px;
+            /* expanded width for large numbers and symmetry */
             justify-content: space-around;
             flex-shrink: 0;
         }
@@ -242,8 +255,13 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         .search-box {
@@ -276,13 +294,16 @@
         .client-list-container::-webkit-scrollbar {
             width: 4px;
         }
+
         .client-list-container::-webkit-scrollbar-track {
             background: transparent;
         }
+
         .client-list-container::-webkit-scrollbar-thumb {
             background: #cbd5e1;
             border-radius: 10px;
         }
+
         .client-list-container::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
@@ -292,7 +313,8 @@
             border-collapse: separate;
             border-spacing: 0;
             font-size: 11.5px;
-            table-layout: fixed; /* Strictly enforce column widths! */
+            table-layout: fixed;
+            /* Strictly enforce column widths! */
         }
 
         .client-table th {
@@ -301,7 +323,8 @@
             background-color: #f8fafc;
             color: #475569;
             font-weight: 700;
-            padding: 8px 4px; /* Compact padding */
+            padding: 8px 4px;
+            /* Compact padding */
             border-bottom: 2px solid var(--border);
             border-top: none;
             z-index: 10;
@@ -316,7 +339,8 @@
         }
 
         .client-row td {
-            padding: 8px 4px; /* Compact padding */
+            padding: 8px 4px;
+            /* Compact padding */
             border-bottom: 1.5px solid #f1f5f9;
             border-left: 1px solid transparent;
             border-right: 1px solid transparent;
@@ -327,10 +351,13 @@
             text-overflow: ellipsis;
         }
 
-        .client-row th:first-child, .client-row td:first-child {
+        .client-row th:first-child,
+        .client-row td:first-child {
             border-left: none;
         }
-        .client-row th:last-child, .client-row td:last-child {
+
+        .client-row th:last-child,
+        .client-row td:last-child {
             border-right: none;
         }
 
@@ -355,7 +382,7 @@
             border-bottom: 1.5px solid rgba(16, 185, 129, 0.2) !important;
             border-top: 1.5px solid rgba(16, 185, 129, 0.2) !important;
         }
-        
+
         .client-row.active {
             box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
         }
@@ -385,9 +412,20 @@
         }
 
         @keyframes pulse {
-            0% { transform: scale(1); opacity: 0.7; }
-            50% { transform: scale(1.05); opacity: 1; }
-            100% { transform: scale(1); opacity: 0.7; }
+            0% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
         }
 
         /* Profile Banner - 3D Dashboard Look */
@@ -421,7 +459,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            text-shadow: 0 0.5px 1px rgba(0,0,0,0.05);
+            text-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.05);
         }
 
         .profile-grid {
@@ -480,18 +518,20 @@
 
         .kpi-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 16px 28px -4px rgba(15, 23, 42, 0.1), 
-                        0 8px 12px -6px rgba(15, 23, 42, 0.06), 
-                        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            box-shadow: 0 16px 28px -4px rgba(15, 23, 42, 0.1),
+                0 8px 12px -6px rgba(15, 23, 42, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
             border-bottom-width: 4px;
         }
 
         .kpi-card.debit {
             border-top: 5px solid #3b82f6;
         }
+
         .kpi-card.credit {
             border-top: 5px solid var(--success);
         }
+
         .kpi-card.outstanding {
             border-top: 5px solid var(--danger);
         }
@@ -509,7 +549,7 @@
             font-size: 22px;
             font-weight: 800;
             color: var(--text);
-            text-shadow: 0 0.5px 1px rgba(0,0,0,0.05);
+            text-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.05);
         }
 
         /* Tables layout - 3D bordered panel look */
@@ -579,12 +619,16 @@
         }
 
         /* Outer boundaries for bordered table look */
-        th:first-child, td:first-child {
+        th:first-child,
+        td:first-child {
             border-left: 1.5px solid var(--border);
         }
-        th:last-child, td:last-child {
+
+        th:last-child,
+        td:last-child {
             border-right: 1.5px solid var(--border);
         }
+
         tr:last-child td {
             border-bottom: 1.5px solid var(--border);
         }
@@ -595,7 +639,8 @@
         }
 
         /* Narrow and wrap the 5th column (Size) */
-        th:nth-child(5), td:nth-child(5) {
+        th:nth-child(5),
+        td:nth-child(5) {
             max-width: 50px;
             width: 50px;
             word-break: break-all;
@@ -617,11 +662,14 @@
                 padding: 15px;
                 align-items: center;
             }
+
             .header-managed-container {
                 width: 100%;
                 justify-content: center;
-                order: 2; /* Put name below title on mobile */
+                order: 2;
+                /* Put name below title on mobile */
             }
+
             .header-left {
                 position: static;
                 transform: none;
@@ -629,19 +677,24 @@
                 align-items: center;
                 width: 100%;
                 padding: 0;
-                order: 1; /* Title first */
+                order: 1;
+                /* Title first */
             }
+
             .header-summary {
                 width: 100%;
                 justify-content: space-around;
                 margin-left: 0;
-                order: 3; /* Summary last */
+                order: 3;
+                /* Summary last */
             }
+
             .container {
                 flex-direction: column;
                 margin-top: 0;
                 min-height: auto;
             }
+
             .sidebar {
                 width: 100%;
                 border-right: none;
@@ -650,16 +703,20 @@
                 height: auto;
                 max-height: none;
             }
+
             .client-list {
                 max-height: 200px;
             }
+
             .main-content {
                 padding: 16px;
             }
+
             .kpi-grid {
                 grid-template-columns: 1fr;
                 gap: 12px;
             }
+
             .tables-grid {
                 grid-template-columns: 1fr;
                 gap: 20px;
@@ -670,11 +727,13 @@
         .banner-actions button {
             transition: var(--transition);
         }
+
         .banner-actions button:hover {
             transform: translateY(-1px);
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             filter: brightness(0.95);
         }
+
         .banner-actions button:active {
             transform: translateY(0);
         }
@@ -691,19 +750,27 @@
             transition: var(--transition);
             margin: 0 2px;
         }
+
         .btn-action-icon.edit {
-            color: #3b82f6; /* Modern Blue */
+            color: #3b82f6;
+            /* Modern Blue */
         }
+
         .btn-action-icon.edit:hover {
-            background-color: #dbeafe; /* Light Blue */
+            background-color: #dbeafe;
+            /* Light Blue */
             color: #1d4ed8;
             transform: scale(1.15);
         }
+
         .btn-action-icon.delete {
-            color: #ef4444; /* Modern Red */
+            color: #ef4444;
+            /* Modern Red */
         }
+
         .btn-action-icon.delete:hover {
-            background-color: #fee2e2; /* Light Red */
+            background-color: #fee2e2;
+            /* Light Red */
             color: #b91c1c;
             transform: scale(1.15);
         }
@@ -716,9 +783,15 @@
                 padding: 0 !important;
                 margin: 0 !important;
             }
-            header, .sidebar, #refreshBtn, .sidebar-header, .banner-actions {
+
+            header,
+            .sidebar,
+            #refreshBtn,
+            .sidebar-header,
+            .banner-actions {
                 display: none !important;
             }
+
             .container {
                 display: block !important;
                 margin: 0 !important;
@@ -726,12 +799,14 @@
                 box-shadow: none !important;
                 border: none !important;
             }
+
             .main-content {
                 padding: 0 !important;
                 margin: 0 !important;
                 overflow: visible !important;
                 background: transparent !important;
             }
+
             .profile-banner {
                 border: 1px solid #000000 !important;
                 box-shadow: none !important;
@@ -740,20 +815,24 @@
                 margin-bottom: 20px !important;
                 padding: 12px !important;
             }
+
             .profile-title {
                 color: #000000 !important;
                 font-size: 18px !important;
                 margin-bottom: 8px !important;
             }
+
             .profile-value {
                 color: #000000 !important;
             }
+
             .kpi-grid {
                 display: flex !important;
                 flex-direction: row !important;
                 gap: 12px !important;
                 margin-bottom: 20px !important;
             }
+
             .kpi-card {
                 flex: 1 !important;
                 border: 1px solid #000000 !important;
@@ -761,13 +840,16 @@
                 box-shadow: none !important;
                 padding: 8px !important;
             }
+
             .kpi-value {
                 color: #000000 !important;
                 font-size: 16px !important;
             }
+
             .tables-grid {
                 display: block !important;
             }
+
             .table-section {
                 margin-bottom: 25px !important;
                 border: 1px solid #000000 !important;
@@ -775,10 +857,13 @@
                 background: #ffffff !important;
                 page-break-inside: avoid !important;
             }
+
             table {
                 font-size: 10px !important;
             }
-            th, td {
+
+            th,
+            td {
                 border: 1px solid #000000 !important;
                 padding: 5px !important;
                 color: #000000 !important;
@@ -952,22 +1037,35 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
         }
 
         @keyframes slideUp {
-            from { transform: translateY(20px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
         }
 
         .action-cell button {
             transition: var(--transition);
         }
+
         .action-cell button:hover {
             transform: scale(1.1);
         }
-        
+
         .editable-cell-input {
             width: 100%;
             padding: 4px 6px;
@@ -980,22 +1078,36 @@
         }
     </style>
 </head>
+
 <body>
     <header>
-        <div class="header-managed-container">
+        <div class="header-managed-container" style="gap: 10px;">
             <p class="managed-by">
                 Managed by<br>
                 Engr Mohammad Abdul Mannan<br>
                 Mobile: 01928-571761
             </p>
+            <img src="logo.png" alt="Hisab Potro Logo" style="height: 44px; width: auto; background: #ffffff; padding: 4px 8px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); flex-shrink: 0;">
         </div>
         <div class="header-left">
-            <h1 style="display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; white-space: nowrap;"><img src="logo.png" alt="Hisab Potro Logo" style="height: 24px; width: auto; background: #ffffff; padding: 2px 6px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); flex-shrink: 0;"> আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</h1>
-            <div style="margin-top: 4px; display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap;">
-                <p style="font-size: 11px; color: #a7f3d0; font-weight: 500; display: flex; align-items: center; gap: 4px; margin: 0;">📍 শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা</p>
-                <button id="ocrScannerBtn" onclick="openOcrModal()" style="background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: var(--transition);" onmouseover="this.style.background='rgba(255,255,255,0.35)'" onmouseout="this.style.background='rgba(255,255,255,0.25)'">📷 এআই স্ক্যানার (OCR)</button>
-                <a href="guide.html" target="_blank" style="background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: var(--transition); text-decoration: none;" onmouseover="this.style.background='rgba(255,255,255,0.35)'" onmouseout="this.style.background='rgba(255,255,255,0.25)'">📖 ব্যবহারকারী নির্দেশিকা</a>
-                <button id="apiSettingsBtn" onclick="openSettingsModal()" style="background: transparent; border: none; color: #a7f3d0; font-size: 14px; cursor: pointer; display: flex; align-items: center; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="জেমিনি এপিআই কি সেটিং">⚙️</button>
+            <h1>📖 আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</h1>
+            <div
+                style="margin-top: 4px; display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                <p
+                    style="font-size: 11px; color: #a7f3d0; font-weight: 500; display: flex; align-items: center; gap: 4px; margin: 0;">
+                    📍 শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা</p>
+                <button id="ocrScannerBtn" onclick="openOcrModal()"
+                    style="background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: var(--transition);"
+                    onmouseover="this.style.background='rgba(255,255,255,0.35)'"
+                    onmouseout="this.style.background='rgba(255,255,255,0.25)'">📷 এআই স্ক্যানার (OCR)</button>
+                <a href="guide.html" target="_blank"
+                    style="background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: var(--transition); text-decoration: none;"
+                    onmouseover="this.style.background='rgba(255,255,255,0.35)'"
+                    onmouseout="this.style.background='rgba(255,255,255,0.25)'">📖 ব্যবহারকারী নির্দেশিকা</a>
+                <button id="apiSettingsBtn" onclick="openSettingsModal()"
+                    style="background: transparent; border: none; color: #a7f3d0; font-size: 14px; cursor: pointer; display: flex; align-items: center; transition: transform 0.2s;"
+                    onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'"
+                    title="জেমিনি এপিআই কি সেটিং">⚙️</button>
             </div>
         </div>
         <div class="header-summary" id="headerSummary">
@@ -1020,10 +1132,14 @@
             <div class="sidebar-header">
                 <h2>👥 গ্রাহক তালিকা</h2>
                 <div style="display: flex; gap: 6px; align-items: center;">
-                    <button id="addClientBtn" onclick="openClientModal(true)" title="নতুন গ্রাহক যোগ করুন" style="background: var(--primary); border: none; color: white; border-radius: 6px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 14px; transition: var(--transition);" onmouseover="this.style.background='var(--primary-hover)'" onmouseout="this.style.background='var(--primary)'">+</button>
+                    <button id="addClientBtn" onclick="openClientModal(true)" title="নতুন গ্রাহক যোগ করুন"
+                        style="background: var(--primary); border: none; color: white; border-radius: 6px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 14px; transition: var(--transition);"
+                        onmouseover="this.style.background='var(--primary-hover)'"
+                        onmouseout="this.style.background='var(--primary)'">+</button>
                     <button id="refreshBtn" onclick="loadData(true)" title="রিলোড করুন">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
                         </svg>
                     </button>
                 </div>
@@ -1048,7 +1164,8 @@
         <!-- Main Workspace -->
         <div class="main-content" id="workspace">
             <div class="no-selection" id="noSelectionView">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted);">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted);">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                     <polyline points="14 2 14 8 20 8"></polyline>
                     <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -1061,19 +1178,24 @@
             <div id="ledgerView" style="display: none;">
                 <!-- Profile Banner -->
                 <div class="profile-banner">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
                         <div class="profile-title" id="clientName" style="margin-bottom: 0;">গ্রাহকের নাম</div>
                         <div class="banner-actions" style="display: flex; gap: 8px;">
-                            <button id="editProfileBtn" onclick="openClientModal(false)" style="display: flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 11px; font-weight: bold; border-radius: 8px; cursor: pointer; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);">
+                            <button id="editProfileBtn" onclick="openClientModal(false)"
+                                style="display: flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 11px; font-weight: bold; border-radius: 8px; cursor: pointer; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);">
                                 ✏️ প্রোফাইল এডিট
                             </button>
-                            <button id="deleteClientBtn" onclick="confirmDeleteClient()" style="display: flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 11px; font-weight: bold; border-radius: 8px; cursor: pointer; border: 1.5px solid #fca5a5; background: #fef2f2; color: var(--danger);">
+                            <button id="deleteClientBtn" onclick="confirmDeleteClient()"
+                                style="display: flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 11px; font-weight: bold; border-radius: 8px; cursor: pointer; border: 1.5px solid #fca5a5; background: #fef2f2; color: var(--danger);">
                                 🗑️ গ্রাহক ডিলিট
                             </button>
-                            <button id="printBtn" onclick="printClientLedger()" style="display: flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 11px; font-weight: bold; border-radius: 8px; cursor: pointer; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);">
+                            <button id="printBtn" onclick="printClientLedger()"
+                                style="display: flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 11px; font-weight: bold; border-radius: 8px; cursor: pointer; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);">
                                 🖨️ প্রিন্ট করুন
                             </button>
-                            <button id="downloadBtn" onclick="downloadClientPDF()" style="display: flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 11px; font-weight: bold; border-radius: 8px; cursor: pointer; border: none; background: var(--primary); color: #ffffff;">
+                            <button id="downloadBtn" onclick="downloadClientPDF()"
+                                style="display: flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 11px; font-weight: bold; border-radius: 8px; cursor: pointer; border: none; background: var(--primary); color: #ffffff;">
                                 📥 ডাউনলোড (PDF)
                             </button>
                         </div>
@@ -1118,9 +1240,13 @@
                 <div class="tables-grid">
                     <!-- Debit Left Table -->
                     <div class="table-section">
-                        <h3 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h3
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                             <span>📈 ডেবিট এন্ট্রি সমূহ (Debit - Bills/Sales)</span>
-                            <button onclick="openTransactionModal('debit', true)" style="background: #3b82f6; border: none; color: white; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition);" onmouseover="this.style.filter='brightness(0.9)'" onmouseout="this.style.filter='none'">➕ নতুন ডেবিট যোগ</button>
+                            <button onclick="openTransactionModal('debit', true)"
+                                style="background: #3b82f6; border: none; color: white; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition);"
+                                onmouseover="this.style.filter='brightness(0.9)'"
+                                onmouseout="this.style.filter='none'">➕ নতুন ডেবিট যোগ</button>
                         </h3>
                         <table>
                             <thead>
@@ -1146,9 +1272,13 @@
 
                     <!-- Credit Right Table -->
                     <div class="table-section">
-                        <h3 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h3
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                             <span>📉 ক্রেডিট এন্ট্রি সমূহ (Credit - Payments)</span>
-                            <button onclick="openTransactionModal('credit', true)" style="background: var(--primary); border: none; color: white; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition);" onmouseover="this.style.filter='brightness(0.9)'" onmouseout="this.style.filter='none'">➕ নতুন ক্রেডিট যোগ</button>
+                            <button onclick="openTransactionModal('credit', true)"
+                                style="background: var(--primary); border: none; color: white; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition);"
+                                onmouseover="this.style.filter='brightness(0.9)'"
+                                onmouseout="this.style.filter='none'">➕ নতুন ক্রেডিট যোগ</button>
                         </h3>
                         <table>
                             <thead>
@@ -1215,7 +1345,7 @@
         function formatNumberBengali(val, isCurrency = false) {
             if (val === null || val === undefined || val === '') return '';
             let num = Math.round(cleanNum(val));
-            
+
             // Format number in standard English format (with commas, no decimals)
             let formatted = new Intl.NumberFormat('en-IN', {
                 minimumFractionDigits: 0,
@@ -1255,7 +1385,7 @@
 
             document.getElementById('globalSales').innerText = formatNumberBengali(totalSales, true);
             document.getElementById('globalPayments').innerText = formatNumberBengali(totalPayments, true);
-            
+
             const recvEl = document.getElementById('globalReceivables');
             recvEl.innerText = formatNumberBengali(totalReceivables, true);
             if (totalReceivables > 0) {
@@ -1301,7 +1431,7 @@
                         }));
                         calculateGlobalSummary();
                         renderClientList(indexData);
-                        
+
                         // If a client was previously selected, re-select them to refresh their table too
                         if (isRefresh) {
                             const activeRow = document.querySelector('.client-row.active');
@@ -1343,8 +1473,8 @@
         // Search filtering
         document.getElementById('searchInput').addEventListener('input', (e) => {
             const query = e.target.value.toLowerCase();
-            const filtered = indexData.filter(c => 
-                c.party_name.toLowerCase().includes(query) || 
+            const filtered = indexData.filter(c =>
+                c.party_name.toLowerCase().includes(query) ||
                 c.address.toLowerCase().includes(query)
             );
             renderClientList(filtered);
@@ -1410,12 +1540,12 @@
                 try {
                     const resLeft = await fetch(`data/json/page_${pdfPageNum}_left.json`);
                     if (resLeft.ok) leftData = await resLeft.json();
-                } catch (e) {}
+                } catch (e) { }
 
                 try {
                     const resRight = await fetch(`data/json/page_${pdfPageNum}_right.json`);
                     if (resRight.ok) rightData = await resRight.json();
-                } catch (e) {}
+                } catch (e) { }
 
                 debitTable = (leftData.debit_table || []).map(row => ({ ...row, date: formatDateString(String(row.date || "")) }));
                 creditTable = (rightData.credit_table || []).map(row => ({ ...row, date: formatDateString(String(row.date || "")) }));
@@ -1510,7 +1640,7 @@
             // Update KPIs
             document.getElementById('kpiTotalDebit').innerText = formatNumberBengali(totalDebit, true);
             document.getElementById('kpiTotalCredit').innerText = formatNumberBengali(totalCredit, true);
-            
+
             const balance = totalDebit - totalCredit;
             const outstandingKPI = document.getElementById('kpiOutstanding');
             outstandingKPI.innerText = formatNumberBengali(balance, true);
@@ -1536,7 +1666,7 @@
         // ==============================================
         // JavaScript CRUD and OCR Scanner logic
         // ==============================================
-        
+
         // --- Modal Helper Functions ---
         function openModal(id) {
             document.getElementById(id).style.display = 'flex';
@@ -1550,7 +1680,7 @@
             const key = localStorage.getItem('gemini_api_key') || '';
             const inputEl = document.getElementById('geminiApiKeyInput');
             inputEl.value = key;
-            
+
             const noticeEl = document.getElementById('trialNotice');
             if (window.GEMINI_TRIAL_KEY) {
                 inputEl.placeholder = "ফ্রি ট্রায়াল সক্রিয় রয়েছে (অথবা আপনার নিজের API Key দিন)...";
@@ -1559,7 +1689,7 @@
                 inputEl.placeholder = "AI OCR ব্যবহারের জন্য আপনার API Key দিন...";
                 if (noticeEl) noticeEl.style.display = 'none';
             }
-            
+
             openModal('settingsModal');
         }
         function saveApiKeySetting() {
@@ -1602,9 +1732,9 @@
             const pageEl = document.getElementById('clientPageInput');
             const pdfEl = document.getElementById('clientPdfPageInput');
             const notesEl = document.getElementById('clientNotesInput');
-            
+
             nameEl.readOnly = false;
-            
+
             if (isNew) {
                 titleEl.innerText = '👤 নতুন গ্রাহক যোগ করুন';
                 noValEl.value = '';
@@ -1688,7 +1818,7 @@
 
         async function executeConfirmedDelete() {
             closeModal('deleteModal');
-            
+
             if (clientToDelete) {
                 const payload = {
                     action: 'delete_client',
@@ -1729,7 +1859,7 @@
             const rate = parseFloat(document.getElementById('transRateInput').value) || 0;
             const rowTotal = Math.round(qty * rate);
             document.getElementById('transPdInput').value = rowTotal; // "মোট" (PD) = Qty * Rate
-            
+
             // Calculate "সর্বশেষ বিল" (Total) = Previous Running Total + rowTotal
             let prevTotal = 0;
             if (debitTable && debitTable.length > 0) {
@@ -1760,16 +1890,16 @@
             const debitFields = document.getElementById('debitFormFields');
             const creditFields = document.getElementById('creditFormFields');
             const remarksEl = document.getElementById('transRemarksInput');
-            
+
             const today = new Date();
             const defaultDateStr = `${String(today.getDate()).padStart(2, '0')}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getFullYear()).substring(2)}`;
-            
+
             noEl.readOnly = false;
-            
+
             if (type === 'debit') {
                 debitFields.style.display = 'block';
                 creditFields.style.display = 'none';
-                
+
                 if (isNew) {
                     titleEl.innerText = '📈 নতুন ডেবিট এন্ট্রি (Debit - Sales)';
                     let maxNo = 0;
@@ -1808,7 +1938,7 @@
             } else {
                 debitFields.style.display = 'none';
                 creditFields.style.display = 'block';
-                
+
                 if (isNew) {
                     titleEl.innerText = '📉 নতুন ক্রেডিট এন্ট্রি (Credit - Payment)';
                     let maxNo = 0;
@@ -1857,7 +1987,7 @@
             if (type === 'debit') {
                 const qty = document.getElementById('transQtyInput').value;
                 const rate = document.getElementById('transRateInput').value;
-                
+
                 payload.action = isEdit ? 'edit_debit' : 'add_debit';
                 payload.ledger_page = currentSelectedClient.page;
                 payload.bi_ka = document.getElementById('transBiKaInput').value.trim();
@@ -1878,7 +2008,7 @@
                     saveBtn.innerText = 'সংরক্ষণ করুন';
                     return;
                 }
-                
+
                 payload.action = isEdit ? 'edit_credit' : 'add_credit';
                 payload.ledger_page = currentSelectedClient.page + 1;
                 payload.amount = parseFloat(amt);
@@ -1939,27 +2069,27 @@
                 opt.innerText = `${client.party_name} (পৃষ্ঠা ${client.page})`;
                 clientSelect.appendChild(opt);
             });
-            
+
             if (currentSelectedClient) {
                 clientSelect.value = currentSelectedClient.party_name;
             }
-            
+
             document.getElementById('ocrStepUpload').style.display = 'block';
             document.getElementById('ocrStepLoading').style.display = 'none';
             document.getElementById('ocrStepReview').style.display = 'none';
-            
+
             document.getElementById('ocrPreviewImage').style.display = 'none';
             document.getElementById('ocrFileInput').value = '';
             document.getElementById('ocrDropArea').style.display = 'block';
-            
+
             document.getElementById('ocrSaveBtn').style.display = 'none';
             document.getElementById('ocrScanBtn').style.display = 'block';
             document.getElementById('ocrScanBtn').disabled = true;
             document.getElementById('ocrCancelBtn').style.display = 'block';
-            
+
             ocrFileBase64 = null;
             ocrTranscribedRows = [];
-            
+
             openModal('ocrModal');
         }
 
@@ -1970,18 +2100,18 @@
         function handleOcrFileSelect(e) {
             const file = e.target.files[0];
             if (!file) return;
-            
+
             ocrFileType = file.type;
-            
+
             const reader = new FileReader();
-            reader.onload = function(evt) {
+            reader.onload = function (evt) {
                 const base64Data = evt.target.result.split(',')[1];
                 ocrFileBase64 = base64Data;
-                
+
                 const previewImg = document.getElementById('ocrPreviewImage');
                 previewImg.src = evt.target.result;
                 previewImg.style.display = 'block';
-                
+
                 document.getElementById('ocrDropArea').style.display = 'none';
                 document.getElementById('ocrScanBtn').disabled = false;
             };
@@ -1998,21 +2128,21 @@
                     e.preventDefault();
                     e.stopPropagation();
                 }
-                
+
                 ['dragenter', 'dragover'].forEach(eventName => {
                     dropArea.addEventListener(eventName, () => dropArea.style.borderColor = 'var(--primary)', false);
                 });
-                
+
                 ['dragleave', 'drop'].forEach(eventName => {
                     dropArea.addEventListener(eventName, () => dropArea.style.borderColor = 'var(--border)', false);
                 });
-                
+
                 dropArea.addEventListener('drop', (e) => {
                     const dt = e.dataTransfer;
                     const files = dt.files;
                     if (files && files.length > 0) {
                         document.getElementById('ocrFileInput').files = files;
-                        handleOcrFileSelect({target: {files: files}});
+                        handleOcrFileSelect({ target: { files: files } });
                     }
                 }, false);
             }
@@ -2031,18 +2161,18 @@
                     return;
                 }
             }
-            
+
             const selectedClientName = document.getElementById('ocrClientSelect').value;
             const pageType = document.getElementById('ocrTypeSelect').value;
-            
+
             document.getElementById('ocrStepUpload').style.display = 'none';
             document.getElementById('ocrStepLoading').style.display = 'flex';
             document.getElementById('ocrScanBtn').disabled = true;
             document.getElementById('ocrCancelBtn').style.display = 'none';
-            
+
             const statusMsg = document.getElementById('ocrStatusMsg');
             statusMsg.innerText = 'ছবি প্রসেস করা হচ্ছে...';
-            
+
             let prompt = '';
             if (pageType === 'debit') {
                 prompt = `This is a photo of a handwritten ledger sheet representing Debit (Sales/Bills) entries.
@@ -2079,9 +2209,9 @@
                 ]
                 Convert all Bengali digits to English digits for no, date, amount. Keep Bengali text in Bengali.`;
             }
-            
+
             statusMsg.innerText = isTrial ? 'ফ্রি ট্রায়াল জেমিনি এআই দিয়ে এনালাইসিস করা হচ্ছে...' : 'জেমিনি এআই দিয়ে এনালাইসিস করা হচ্ছে...';
-            
+
             try {
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
                 const payload = {
@@ -2100,35 +2230,35 @@
                         responseMimeType: "application/json"
                     }
                 };
-                
+
                 const response = await fetch(url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-                
+
                 if (!response.ok) {
                     throw new Error(`Gemini API returned status ${response.status}`);
                 }
-                
+
                 const resJson = await response.json();
                 let text = resJson.candidates[0].content.parts[0].text;
                 text = text.replace(/```json/g, "").replace(/```/g, "").trim();
-                
+
                 ocrTranscribedRows = JSON.parse(text);
-                
+
                 statusMsg.innerText = 'রিভিউ টেবিল লোড করা হচ্ছে...';
-                
+
                 document.getElementById('ocrStepLoading').style.display = 'none';
                 document.getElementById('ocrStepReview').style.display = 'block';
                 document.getElementById('ocrClientNameBadge').innerText = `গ্রাহক: ${selectedClientName} (${pageType === 'debit' ? 'ডেবিট' : 'ক্রেডিট'})`;
-                
+
                 renderOcrReviewTable(pageType);
-                
+
                 document.getElementById('ocrScanBtn').style.display = 'none';
                 document.getElementById('ocrSaveBtn').style.display = 'block';
                 document.getElementById('ocrCancelBtn').style.display = 'block';
-                
+
             } catch (err) {
                 console.error(err);
                 alert(`স্ক্যান ব্যর্থ হয়েছে: ${err.message || err}. আপনার এপিআই কি সঠিক আছে কিনা নিশ্চিত করুন।`);
@@ -2142,9 +2272,9 @@
         function renderOcrReviewTable(type) {
             const header = document.getElementById('ocrReviewTableHeader');
             const body = document.getElementById('ocrReviewTableBody');
-            
+
             body.innerHTML = '';
-            
+
             if (type === 'debit') {
                 header.innerHTML = `
                     <tr>
@@ -2161,7 +2291,7 @@
                         <th style="width:30px;">ডিলিট</th>
                     </tr>
                 `;
-                
+
                 ocrTranscribedRows.forEach((row, idx) => {
                     const tr = document.createElement('tr');
                     tr.dataset.index = idx;
@@ -2190,7 +2320,7 @@
                         <th style="width:30px;">ডিলিট</th>
                     </tr>
                 `;
-                
+
                 ocrTranscribedRows.forEach((row, idx) => {
                     const tr = document.createElement('tr');
                     tr.dataset.index = idx;
@@ -2216,7 +2346,7 @@
         function addOcrRowToPreview() {
             const pageType = document.getElementById('ocrTypeSelect').value;
             const body = document.getElementById('ocrReviewTableBody');
-            
+
             let maxNo = 0;
             const noInputs = body.querySelectorAll('.ocr-no');
             noInputs.forEach(inp => {
@@ -2224,10 +2354,10 @@
                 if (!isNaN(num) && num > maxNo) maxNo = num;
             });
             const nextNo = maxNo + 1;
-            
+
             const today = new Date();
             const defaultDateStr = `${String(today.getDate()).padStart(2, '0')}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getFullYear()).substring(2)}`;
-            
+
             const tr = document.createElement('tr');
             if (pageType === 'debit') {
                 tr.innerHTML = `
@@ -2265,19 +2395,19 @@
             const clientSelect = document.getElementById('ocrClientSelect');
             const selectedOption = clientSelect.options[clientSelect.selectedIndex];
             const clientPage = parseInt(selectedOption.dataset.page);
-            
+
             const trs = document.getElementById('ocrReviewTableBody').querySelectorAll('tr');
             if (trs.length === 0) {
                 alert('শীটে সেভ করার জন্য কোনো তথ্য নেই!');
                 return;
             }
-            
+
             const saveBtn = document.getElementById('ocrSaveBtn');
             saveBtn.disabled = true;
             saveBtn.innerText = 'সেভ হচ্ছে...';
-            
+
             const rowsPayload = [];
-            
+
             if (pageType === 'debit') {
                 trs.forEach(tr => {
                     rowsPayload.push({
@@ -2307,12 +2437,12 @@
                     });
                 });
             }
-            
+
             const payload = {
                 action: pageType === 'debit' ? 'bulk_add_debit' : 'bulk_add_credit',
                 rows: rowsPayload
             };
-            
+
             const res = await callSheetsAPI(payload);
             if (res && res.status === 'success') {
                 closeModal('ocrModal');
@@ -2325,12 +2455,12 @@
             } else {
                 alert('সেভ করতে ব্যর্থ হয়েছে! অনুগ্রহ করে আবার চেষ্টা করুন।');
             }
-            
+
             saveBtn.disabled = false;
             saveBtn.innerText = 'শীটে সেভ করুন';
         }
     </script>
-    
+
     <!-- ============================================== -->
     <!-- MODALS HTML -->
     <!-- ============================================== -->
@@ -2344,13 +2474,21 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="geminiApiKeyInput">Gemini API Key</label>
-                    <input type="password" id="geminiApiKeyInput" class="form-control" placeholder="AI OCR ব্যবহারের জন্য আপনার API Key দিন...">
-                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">এই কি-টি আপনার ব্রাউজারে সুরক্ষিত থাকবে এবং সরাসরি গুগলের সার্ভারে রিকোয়েস্ট পাঠাতে ব্যবহৃত হবে। <span id="trialNotice" style="color: var(--primary); font-weight: bold; display: none;"><br>🎁 ফ্রি ট্রায়াল এপিআই কি উপলব্ধ রয়েছে।</span></p>
+                    <input type="password" id="geminiApiKeyInput" class="form-control"
+                        placeholder="AI OCR ব্যবহারের জন্য আপনার API Key দিন...">
+                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">এই কি-টি আপনার ব্রাউজারে
+                        সুরক্ষিত থাকবে এবং সরাসরি গুগলের সার্ভারে রিকোয়েস্ট পাঠাতে ব্যবহৃত হবে। <span id="trialNotice"
+                            style="color: var(--primary); font-weight: bold; display: none;"><br>🎁 ফ্রি ট্রায়াল এপিআই
+                            কি উপলব্ধ রয়েছে।</span></p>
                 </div>
             </div>
             <div class="modal-footer">
-                <button onclick="closeModal('settingsModal')" style="padding: 6px 12px; border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">বন্ধ করুন</button>
-                <button onclick="saveApiKeySetting()" style="padding: 6px 12px; background: var(--primary); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">সংরক্ষণ করুন</button>
+                <button onclick="closeModal('settingsModal')"
+                    style="padding: 6px 12px; border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">বন্ধ
+                    করুন</button>
+                <button onclick="saveApiKeySetting()"
+                    style="padding: 6px 12px; background: var(--primary); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">সংরক্ষণ
+                    করুন</button>
             </div>
         </div>
     </div>
@@ -2366,11 +2504,13 @@
                 <input type="hidden" id="clientNoVal">
                 <div class="form-group">
                     <label for="clientNameInput">গ্রাহকের নাম (Party Name) *</label>
-                    <input type="text" id="clientNameInput" class="form-control" required placeholder="উদা: যমুনা গার্মেন্টস">
+                    <input type="text" id="clientNameInput" class="form-control" required
+                        placeholder="উদা: যমুনা গার্মেন্টস">
                 </div>
                 <div class="form-group">
                     <label for="clientAddressInput">ঠিকানা (Address)</label>
-                    <input type="text" id="clientAddressInput" class="form-control" placeholder="উদা: মুন কমপ্লেক্স, সদরঘাট">
+                    <input type="text" id="clientAddressInput" class="form-control"
+                        placeholder="উদা: মুন কমপ্লেক্স, সদরঘাট">
                 </div>
                 <div class="form-row">
                     <div class="form-group">
@@ -2384,12 +2524,16 @@
                 </div>
                 <div class="form-group">
                     <label for="clientNotesInput">মন্তব্য (Notes)</label>
-                    <input type="text" id="clientNotesInput" class="form-control" placeholder="গ্রাহক সম্পর্কিত অতিরিক্ত তথ্য...">
+                    <input type="text" id="clientNotesInput" class="form-control"
+                        placeholder="গ্রাহক সম্পর্কিত অতিরিক্ত তথ্য...">
                 </div>
             </div>
             <div class="modal-footer">
-                <button onclick="closeModal('clientModal')" style="padding: 6px 12px; border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">বাতিল</button>
-                <button onclick="saveClientProfile()" id="saveClientProfileBtn" style="padding: 6px 12px; background: var(--primary); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">সংরক্ষণ করুন</button>
+                <button onclick="closeModal('clientModal')"
+                    style="padding: 6px 12px; border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">বাতিল</button>
+                <button onclick="saveClientProfile()" id="saveClientProfileBtn"
+                    style="padding: 6px 12px; background: var(--primary); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">সংরক্ষণ
+                    করুন</button>
             </div>
         </div>
     </div>
@@ -2404,7 +2548,7 @@
             <div class="modal-body">
                 <input type="hidden" id="transTypeVal">
                 <input type="hidden" id="transNoVal">
-                
+
                 <div class="form-row">
                     <div class="form-group">
                         <label for="transNoDisplay">নং (No) *</label>
@@ -2425,7 +2569,8 @@
                         </div>
                         <div class="form-group">
                             <label for="transDescInput">বিবরণ (Description)</label>
-                            <input type="text" id="transDescInput" class="form-control" placeholder="উদা: সাদা পাঞ্জাবী">
+                            <input type="text" id="transDescInput" class="form-control"
+                                placeholder="উদা: সাদা পাঞ্জাবী">
                         </div>
                     </div>
                     <div class="form-row">
@@ -2441,21 +2586,25 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="transQtyInput">পরিমাণ/পিস (Qty) *</label>
-                            <input type="number" id="transQtyInput" class="form-control" oninput="calculateTransTotal()" placeholder="উদা: ১২০">
+                            <input type="number" id="transQtyInput" class="form-control" oninput="calculateTransTotal()"
+                                placeholder="উদা: ১২০">
                         </div>
                         <div class="form-group">
                             <label for="transRateInput">দর (Rate) *</label>
-                            <input type="number" id="transRateInput" class="form-control" oninput="calculateTransTotal()" placeholder="উদা: ২৫০">
+                            <input type="number" id="transRateInput" class="form-control"
+                                oninput="calculateTransTotal()" placeholder="উদা: ২৫০">
                         </div>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
                             <label for="transTotalInput">সর্বশেষ বিল</label>
-                            <input type="number" id="transTotalInput" class="form-control" readonly placeholder="অটো ক্যালকুলেট হবে">
+                            <input type="number" id="transTotalInput" class="form-control" readonly
+                                placeholder="অটো ক্যালকুলেট হবে">
                         </div>
                         <div class="form-group">
                             <label for="transPdInput">মোট</label>
-                            <input type="number" id="transPdInput" class="form-control" readonly placeholder="অটো ক্যালকুলেট হবে">
+                            <input type="number" id="transPdInput" class="form-control" readonly
+                                placeholder="অটো ক্যালকুলেট হবে">
                         </div>
                     </div>
                     <div class="form-row">
@@ -2465,7 +2614,8 @@
                         </div>
                         <div class="form-group">
                             <label for="transRemarksInput">মন্তব্য (Remarks)</label>
-                            <input type="text" id="transRemarksInput" class="form-control" placeholder="অতিরিক্ত মন্তব্য...">
+                            <input type="text" id="transRemarksInput" class="form-control"
+                                placeholder="অতিরিক্ত মন্তব্য...">
                         </div>
                     </div>
                 </div>
@@ -2474,17 +2624,22 @@
                 <div id="creditFormFields" style="display: none;">
                     <div class="form-group">
                         <label for="transAmountInput">পরিমাণ/আদায় (Amount) *</label>
-                        <input type="number" id="transAmountInput" class="form-control" placeholder="নগদ বা আদায়কৃত মোট টাকা">
+                        <input type="number" id="transAmountInput" class="form-control"
+                            placeholder="নগদ বা আদায়কৃত মোট টাকা">
                     </div>
                     <div class="form-group">
                         <label for="transCreditRemarksInput">মন্তব্য (Remarks)</label>
-                        <input type="text" id="transCreditRemarksInput" class="form-control" placeholder="উদা: নগদ/চেক...">
+                        <input type="text" id="transCreditRemarksInput" class="form-control"
+                            placeholder="উদা: নগদ/চেক...">
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button onclick="closeModal('transactionModal')" style="padding: 6px 12px; border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">বাতিল</button>
-                <button onclick="saveTransactionRow()" id="saveTransBtn" style="padding: 6px 12px; background: var(--primary); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">সংরক্ষণ করুন</button>
+                <button onclick="closeModal('transactionModal')"
+                    style="padding: 6px 12px; border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">বাতিল</button>
+                <button onclick="saveTransactionRow()" id="saveTransBtn"
+                    style="padding: 6px 12px; background: var(--primary); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">সংরক্ষণ
+                    করুন</button>
             </div>
         </div>
     </div>
@@ -2514,35 +2669,44 @@
                             </select>
                         </div>
                     </div>
-                    
-                    <div class="ocr-upload-box" id="ocrDropArea" onclick="document.getElementById('ocrFileInput').click()">
-                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto;">
+
+                    <div class="ocr-upload-box" id="ocrDropArea"
+                        onclick="document.getElementById('ocrFileInput').click()">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto;">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="17 8 12 3 7 8"></polyline>
                             <line x1="12" y1="3" x2="12" y2="15"></line>
                         </svg>
                         <p>এখানে ড্রাগ-এন্ড-ড্রপ করুন অথবা ক্লিক করে খতিয়ানের ছবি সিলেক্ট করুন</p>
-                        <input type="file" id="ocrFileInput" accept="image/*" style="display: none;" onchange="handleOcrFileSelect(event)">
+                        <input type="file" id="ocrFileInput" accept="image/*" style="display: none;"
+                            onchange="handleOcrFileSelect(event)">
                     </div>
-                    
+
                     <img id="ocrPreviewImage" class="ocr-preview-img">
                 </div>
 
                 <!-- Loading Animation -->
                 <div id="ocrStepLoading" class="ocr-loading">
                     <div class="spinner"></div>
-                    <h4 style="font-weight: 700; color: var(--primary-dark); margin-bottom: 8px;">এআই দিয়ে বিল প্রসেস করা হচ্ছে...</h4>
+                    <h4 style="font-weight: 700; color: var(--primary-dark); margin-bottom: 8px;">এআই দিয়ে বিল প্রসেস
+                        করা হচ্ছে...</h4>
                     <p style="font-size: 12px; color: var(--text-muted);" id="ocrStatusMsg">ছবি লোড হচ্ছে...</p>
                 </div>
 
                 <!-- Step 2: Edit & Review Table -->
                 <div id="ocrStepReview" style="display: none;">
-                    <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
-                        <h4 style="font-weight: 700; color: var(--primary-dark);">রিভিউ এবং এডিট করুন (Transcribed Data)</h4>
-                        <span style="font-size: 11px; background: var(--primary-light); color: var(--primary-dark); padding: 4px 8px; border-radius: 6px; font-weight: bold;" id="ocrClientNameBadge">গ্রাহক: যমুনা</span>
+                    <div
+                        style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                        <h4 style="font-weight: 700; color: var(--primary-dark);">রিভিউ এবং এডিট করুন (Transcribed Data)
+                        </h4>
+                        <span
+                            style="font-size: 11px; background: var(--primary-light); color: var(--primary-dark); padding: 4px 8px; border-radius: 6px; font-weight: bold;"
+                            id="ocrClientNameBadge">গ্রাহক: যমুনা</span>
                     </div>
-                    
-                    <div style="overflow-x: auto; max-height: 400px; border: 1.5px solid var(--border); border-radius: 12px;">
+
+                    <div
+                        style="overflow-x: auto; max-height: 400px; border: 1.5px solid var(--border); border-radius: 12px;">
                         <table style="width: 100%; border-collapse: collapse; font-size: 11px;" id="ocrReviewTable">
                             <thead id="ocrReviewTableHeader">
                                 <!-- Loaded dynamically based on type -->
@@ -2552,13 +2716,21 @@
                             </tbody>
                         </table>
                     </div>
-                    <button onclick="addOcrRowToPreview()" style="margin-top: 10px; background: #3b82f6; border: none; color: white; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer;">➕ আরেকটি রো যোগ করুন</button>
+                    <button onclick="addOcrRowToPreview()"
+                        style="margin-top: 10px; background: #3b82f6; border: none; color: white; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer;">➕
+                        আরেকটি রো যোগ করুন</button>
                 </div>
             </div>
             <div class="modal-footer">
-                <button onclick="closeModal('ocrModal')" style="padding: 6px 12px; border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;" id="ocrCancelBtn">বাতিল</button>
-                <button onclick="runOcrScan()" id="ocrScanBtn" style="padding: 6px 12px; background: var(--primary); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">স্ক্যান শুরু করুন</button>
-                <button onclick="saveOcrDataToSheets()" id="ocrSaveBtn" style="padding: 6px 12px; background: var(--success); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; display: none;">শীটে সেভ করুন</button>
+                <button onclick="closeModal('ocrModal')"
+                    style="padding: 6px 12px; border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;"
+                    id="ocrCancelBtn">বাতিল</button>
+                <button onclick="runOcrScan()" id="ocrScanBtn"
+                    style="padding: 6px 12px; background: var(--primary); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">স্ক্যান
+                    শুরু করুন</button>
+                <button onclick="saveOcrDataToSheets()" id="ocrSaveBtn"
+                    style="padding: 6px 12px; background: var(--success); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; display: none;">শীটে
+                    সেভ করুন</button>
             </div>
         </div>
     </div>
@@ -2571,13 +2743,18 @@
                 <button class="modal-close" onclick="closeModal('deleteModal')">&times;</button>
             </div>
             <div class="modal-body">
-                <p id="deleteModalMsg" style="font-size: 13px; color: var(--text);">আপনি কি নিশ্চিতভাবে এই রেকর্ডটি ডিলিট করতে চান?</p>
+                <p id="deleteModalMsg" style="font-size: 13px; color: var(--text);">আপনি কি নিশ্চিতভাবে এই রেকর্ডটি
+                    ডিলিট করতে চান?</p>
             </div>
             <div class="modal-footer">
-                <button onclick="closeModal('deleteModal')" style="padding: 6px 12px; border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">না</button>
-                <button onclick="executeConfirmedDelete()" style="padding: 6px 12px; background: var(--danger); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">হ্যাঁ, ডিলিট করুন</button>
+                <button onclick="closeModal('deleteModal')"
+                    style="padding: 6px 12px; border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">না</button>
+                <button onclick="executeConfirmedDelete()"
+                    style="padding: 6px 12px; background: var(--danger); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">হ্যাঁ,
+                    ডিলিট করুন</button>
             </div>
         </div>
     </div>
 </body>
+
 </html>
