@@ -1264,7 +1264,7 @@
                                     <th>পিস</th>
                                     <th>দর</th>
                                     <th class="amount-col">মোট টাকা</th>
-                                    <th>মন্তব্য</th>
+                                    <th class="amount-col">ব্যালেন্স</th>
                                     <th style="width: 65px; text-align: center;">অ্যাকশন</th>
                                 </tr>
                             </thead>
@@ -1613,7 +1613,7 @@
                         <td>${translateToBengaliDigits(row.qty || '')}</td>
                         <td>${translateToBengaliDigits(row.taka || '')}</td>
                         <td class="amount-col">${formatNumberBengali(rowAmount)}</td>
-                        <td>${row.remarks || ''}</td>
+                        <td class="amount-col">${formatNumberBengali(totalDebit)}</td>
                         <td style="text-align: center; white-space: nowrap;" class="action-cell">
                             <button onclick="editDebitRow(${index})" class="btn-action-icon edit" title="এডিট">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
