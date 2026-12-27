@@ -1257,13 +1257,13 @@
                                 <tr>
                                     <th style="width: 30px;">নং</th>
                                     <th>তারিখ</th>
-                                    <th>বিঃ কাঃ</th>
                                     <th>বিবরণ</th>
+                                    <th>কাপড়</th>
                                     <th>সাইজ</th>
-                                    <th>মডেল</th>
-                                    <th>পরিমাণ</th>
+                                    <th>বিল নং</th>
+                                    <th>পিস</th>
                                     <th>দর</th>
-                                    <th class="amount-col">মোট</th>
+                                    <th class="amount-col">মোট টাকা</th>
                                     <th>মন্তব্য</th>
                                     <th style="width: 65px; text-align: center;">অ্যাকশন</th>
                                 </tr>
@@ -1327,13 +1327,29 @@
         // Helper to format Date string to YYYY-MM-DD
         function formatDateString(dateStr) {
             if (!dateStr) return '';
-            if (dateStr.includes('T')) {
-                return dateStr.split('T')[0];
+            let s = String(dateStr).trim();
+            if (!s) return '';
+            if (s.includes('T')) {
+                const d = new Date(s);
+                if (!isNaN(d.getTime())) {
+                    const dd = String(d.getDate()).padStart(2, '0');
+                    const mm = String(d.getMonth() + 1).padStart(2, '0');
+                    const yyyy = d.getFullYear();
+                    return `${dd}/${mm}/${yyyy}`;
+                }
+                s = s.split('T')[0];
             }
-            if (dateStr.includes(' ')) {
-                return dateStr.split(' ')[0];
+            if (s.includes(' ')) s = s.split(' ')[0];
+            let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+            if (m) {
+                return `${m[3].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[1]}`;
             }
-            return dateStr;
+            m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/);
+            if (m) {
+                const yr = m[3].length === 2 ? '20' + m[3] : m[3];
+                return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${yr}`;
+            }
+            return s;
         }
 
         // Clean numbers
@@ -1578,12 +1594,13 @@
                 debitBody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: var(--text-muted);">কোনো বিক্রয় রেকর্ড পাওয়া যায়নি।</td></tr>`;
             } else {
                 debitTable.forEach((row, index) => {
-                    let total = cleanNum(row.total);
                     let qty = cleanNum(row.qty);
                     let rate = cleanNum(row.taka);
-                    if (total === 0 && qty > 0 && rate > 0) total = qty * rate;
+                    let rowAmount = cleanNum(row.pd);
+                    if (rowAmount === 0 && qty > 0 && rate > 0) rowAmount = qty * rate;
+                    if (rowAmount === 0) rowAmount = cleanNum(row.total);
 
-                    totalDebit += total;
+                    totalDebit += rowAmount;
 
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
@@ -1592,10 +1609,10 @@
                         <td>${row.bi_ka || ''}</td>
                         <td>${row.description || ''}</td>
                         <td>${translateToBengaliDigits(row.size || '')}</td>
-                        <td>${row.model || ''}</td>
+                        <td>${translateToBengaliDigits(row.bill || '')}</td>
                         <td>${translateToBengaliDigits(row.qty || '')}</td>
                         <td>${translateToBengaliDigits(row.taka || '')}</td>
-                        <td class="amount-col">${formatNumberBengali(total)}</td>
+                        <td class="amount-col">${formatNumberBengali(rowAmount)}</td>
                         <td>${row.remarks || ''}</td>
                         <td style="text-align: center; white-space: nowrap;" class="action-cell">
                             <button onclick="editDebitRow(${index})" class="btn-action-icon edit" title="এডিট">
