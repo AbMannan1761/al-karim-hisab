@@ -136,6 +136,62 @@
             text-align: left;
         }
 
+        .header-divider {
+            width: 2px;
+            height: 38px;
+            border-radius: 2px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(167, 243, 208, 0.85), rgba(255, 255, 255, 0.1));
+            flex-shrink: 0;
+        }
+
+        .logo-shine-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            animation: logoPulse3d 5s ease-in-out infinite;
+        }
+
+        .logo-shine-wrap img {
+            height: 44px;
+            width: auto;
+            display: block;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
+        }
+
+        .logo-shine-wrap::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(125deg, transparent 25%, rgba(255, 255, 255, 0.78) 50%, transparent 75%);
+            background-size: 220% 220%;
+            -webkit-mask-image: url('logo.png');
+            mask-image: url('logo.png');
+            -webkit-mask-size: contain;
+            mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            pointer-events: none;
+            animation: logoLightSweep 3.8s ease-in-out infinite;
+        }
+
+        @keyframes logoLightSweep {
+            0% { background-position: -120% -120%; opacity: 0; }
+            20% { opacity: 0.9; }
+            55% { background-position: 140% 140%; opacity: 0.9; }
+            70%, 100% { background-position: 140% 140%; opacity: 0; }
+        }
+
+        @keyframes logoPulse3d {
+            0%, 100% { transform: perspective(400px) rotateY(0deg) translateY(0px); }
+            50% { transform: perspective(400px) rotateY(6deg) translateY(-1.5px); }
+        }
+
         .header-summary {
             display: flex;
             gap: 12px;
@@ -1247,9 +1303,11 @@
 
 <body>
     <header>
-        <div class="header-managed-container" style="gap: 10px;">
-            <img src="logo.png" alt="Hisab Potro Logo"
-                style="height: 44px; width: auto; flex-shrink: 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.18));">
+        <div class="header-managed-container" style="gap: 12px;">
+            <div class="logo-shine-wrap" onclick="showDashboard()" title="ড্যাশবোর্ডে যান">
+                <img src="logo.png" alt="Hisab Potro Logo">
+            </div>
+            <div class="header-divider"></div>
             <p class="managed-by">
                 Managed by<br>
                 Engr Mohammad Abdul Mannan<br>
