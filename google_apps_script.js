@@ -859,7 +859,7 @@ function cleanDatabaseSheets(ss) {
         var val = values[r][c];
         if (val !== null && val !== undefined && val !== "") {
           var str = String(val).trim().replace(/,/g, '');
-          if (str && str !== '〃' && str !== '"') {
+          if (/^-?\d+(\.\d+)?$/.test(str)) {
             var parsed = parseFloat(str);
             if (!isNaN(parsed)) {
               var rounded = Math.round(parsed);
