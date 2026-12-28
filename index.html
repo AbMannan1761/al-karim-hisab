@@ -1889,7 +1889,7 @@
                 <!-- Full-width Top 10 Companies Bar Chart -->
                 <div class="dash-card">
                     <div class="dash-card-title">📊 শীর্ষ ১৫ কোম্পানির কাজ বনাম আদায় (লাইন বরাবর তুলনা)</div>
-                    <div style="position: relative; height: 260px; width: 100%;">
+                    <div style="position: relative; height: 295px; width: 100%;">
                         <canvas id="dashBarChart"></canvas>
                     </div>
                 </div>
@@ -2346,15 +2346,19 @@
                         const { ctx } = chart;
                         ctx.save();
                         ctx.font = 'bold 10px Nikosh, sans-serif';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'bottom';
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'middle';
                         chart.data.datasets.forEach((dataset, datasetIndex) => {
                             const meta = chart.getDatasetMeta(datasetIndex);
                             meta.data.forEach((bar, index) => {
                                 const val = dataset.data[index];
                                 if (!val || val <= 0) return;
+                                ctx.save();
+                                ctx.translate(bar.x, bar.y - 6);
+                                ctx.rotate(-75 * Math.PI / 180);
                                 ctx.fillStyle = datasetIndex === 0 ? '#1e40af' : '#065f46';
-                                ctx.fillText(formatNumberBengali(val), bar.x, bar.y - 4);
+                                ctx.fillText(formatNumberBengali(val), 0, 0);
+                                ctx.restore();
                             });
                         });
                         ctx.restore();
@@ -2372,7 +2376,7 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        layout: { padding: { top: 24 } },
+                        layout: { padding: { top: 56 } },
                         plugins: {
                             legend: { position: 'bottom', labels: { font: { family: 'Nikosh, sans-serif', size: 12 } } }
                         },
