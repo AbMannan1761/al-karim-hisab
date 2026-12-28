@@ -66,10 +66,32 @@
         }
 
         body {
-            background-color: var(--bg);
+            background-color: #f4f7fb;
             color: var(--text);
             line-height: 1.5;
             -webkit-font-smoothing: antialiased;
+        }
+
+        @keyframes fintechBgShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes floatReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.985);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(16px, -12px) scale(1.08); }
         }
 
         header {
@@ -79,14 +101,15 @@
             right: 0;
             height: 70px;
             z-index: 1000;
-            background: linear-gradient(135deg, #10b981, #047857);
-            /* Rich Green Gradient Header */
-            border-bottom: 2px solid #047857;
+            background: linear-gradient(125deg, #0b132b 0%, #112d4e 45%, #065f46 100%);
+            background-size: 200% 200%;
+            animation: fintechBgShift 14s ease infinite;
+            border-bottom: 1px solid rgba(167, 243, 208, 0.28);
             padding: 8px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 4px 20px rgba(4, 120, 87, 0.15), inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 28px rgba(11, 19, 43, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
         }
 
         header h1 {
@@ -473,7 +496,13 @@
             flex-grow: 1;
             padding: 24px;
             overflow-y: auto;
-            background-color: var(--bg);
+            background:
+                radial-gradient(circle at 12% 18%, rgba(59, 130, 246, 0.08) 0%, transparent 42%),
+                radial-gradient(circle at 88% 22%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
+                radial-gradient(circle at 55% 88%, rgba(99, 102, 241, 0.07) 0%, transparent 48%),
+                #f4f7fb;
+            background-size: 160% 160%;
+            animation: fintechBgShift 18s ease infinite;
         }
 
         .dashboard-view {
@@ -484,16 +513,52 @@
         }
 
         .dash-header-card {
-            background: linear-gradient(135deg, #065f46, #10b981);
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0b132b 0%, #1d4ed8 48%, #059669 100%);
+            background-size: 200% 200%;
+            animation: fintechBgShift 12s ease infinite, floatReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
             color: #ffffff;
-            border-radius: 14px;
-            padding: 18px 22px;
+            border-radius: 16px;
+            padding: 20px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
-            box-shadow: var(--shadow-md);
+            box-shadow: 0 14px 32px -8px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .dash-header-card::before,
+        .dash-header-card::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(2px);
+        }
+
+        .dash-header-card::before {
+            width: 190px;
+            height: 190px;
+            top: -70px;
+            right: 12%;
+            background: radial-gradient(circle, rgba(52, 211, 153, 0.35), transparent 70%);
+            animation: orbFloat 7s ease-in-out infinite;
+        }
+
+        .dash-header-card::after {
+            width: 150px;
+            height: 150px;
+            bottom: -60px;
+            left: 6%;
+            background: radial-gradient(circle, rgba(96, 165, 250, 0.3), transparent 70%);
+            animation: orbFloat 9s ease-in-out infinite reverse;
+        }
+
+        .dash-header-card > * {
+            position: relative;
+            z-index: 1;
         }
 
         .dash-kpi-grid {
@@ -503,13 +568,26 @@
         }
 
         .dash-kpi-card {
-            background: #ffffff;
-            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 14px;
             padding: 16px 18px;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow);
+            border: 1px solid rgba(203, 213, 225, 0.75);
+            box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
             position: relative;
             overflow: hidden;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+            animation: floatReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .dash-kpi-card:nth-child(1) { animation-delay: 0.06s; }
+        .dash-kpi-card:nth-child(2) { animation-delay: 0.12s; }
+        .dash-kpi-card:nth-child(3) { animation-delay: 0.18s; }
+        .dash-kpi-card:nth-child(4) { animation-delay: 0.24s; }
+
+        .dash-kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 30px -10px rgba(15, 23, 42, 0.14), inset 0 1px 0 #ffffff;
         }
 
         .dash-kpi-card::before {
@@ -522,19 +600,19 @@
         }
 
         .dash-kpi-card.blue::before {
-            background: #3b82f6;
+            background: linear-gradient(180deg, #2563eb, #38bdf8);
         }
 
         .dash-kpi-card.green::before {
-            background: #10b981;
+            background: linear-gradient(180deg, #059669, #34d399);
         }
 
         .dash-kpi-card.red::before {
-            background: #ef4444;
+            background: linear-gradient(180deg, #dc2626, #fb7185);
         }
 
         .dash-kpi-card.purple::before {
-            background: #8b5cf6;
+            background: linear-gradient(180deg, #6d28d9, #a78bfa);
         }
 
         .dash-kpi-label {
@@ -557,11 +635,19 @@
         }
 
         .dash-card {
-            background: #ffffff;
-            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 14px;
             padding: 18px;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow);
+            border: 1px solid rgba(203, 213, 225, 0.75);
+            box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+            animation: floatReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+        }
+
+        .dash-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 32px -10px rgba(15, 23, 42, 0.12), inset 0 1px 0 #ffffff;
         }
 
         .dash-card-title {
