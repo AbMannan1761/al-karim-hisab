@@ -1407,7 +1407,40 @@
             display: table-cell;
         }
 
+        .print-letterhead {
+            display: none;
+        }
+
+        .print-company-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: #000000;
+            letter-spacing: 0.2px;
+        }
+
+        .print-company-sub {
+            font-size: 11px;
+            color: #333333;
+            margin-top: 2px;
+        }
+
+        .print-party-prefix {
+            display: none;
+        }
+
         @media print {
+            .print-letterhead {
+                display: block !important;
+                text-align: center !important;
+                border-bottom: 2px solid #000000 !important;
+                padding-bottom: 6px !important;
+                margin-bottom: 10px !important;
+            }
+
+            .print-party-prefix {
+                display: inline !important;
+                font-weight: 600 !important;
+            }
             body {
                 background: #ffffff !important;
                 color: #000000 !important;
@@ -1948,11 +1981,16 @@
             </div>
 
             <div id="ledgerView" style="display: none;">
+                <!-- Print / PDF Letterhead -->
+                <div class="print-letterhead">
+                    <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
+                    <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | হিসাব বিবরণী (লেজার)</div>
+                </div>
                 <!-- Profile Banner -->
                 <div class="profile-banner">
                     <div class="profile-banner-body">
                         <div class="profile-banner-left">
-                            <div class="profile-title" id="clientName" style="margin-bottom: 10px;">গ্রাহকের নাম</div>
+                            <div class="profile-title" style="margin-bottom: 10px;"><span class="print-party-prefix">পার্টির নাম: </span><span id="clientName">গ্রাহকের নাম</span></div>
                             <div class="profile-grid">
                                 <div>
                                     <div class="profile-label">ঠিকানা</div>
@@ -2837,6 +2875,17 @@
 
             const clone = ledgerEl.cloneNode(true);
             clone.style.display = 'block';
+            clone.querySelectorAll('.print-letterhead').forEach(el => {
+                el.style.display = 'block';
+                el.style.textAlign = 'center';
+                el.style.borderBottom = '2px solid #000000';
+                el.style.paddingBottom = '6px';
+                el.style.marginBottom = '10px';
+            });
+            clone.querySelectorAll('.print-party-prefix').forEach(el => {
+                el.style.display = 'inline';
+                el.style.fontWeight = '600';
+            });
             clone.querySelectorAll('.banner-actions, .no-print').forEach(el => el.remove());
             clone.querySelectorAll('input[type="checkbox"], button').forEach(el => {
                 const parentLabel = el.closest('label');
