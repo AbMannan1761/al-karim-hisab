@@ -181,15 +181,37 @@
         }
 
         @keyframes logoLightSweep {
-            0% { background-position: -120% -120%; opacity: 0; }
-            20% { opacity: 0.9; }
-            55% { background-position: 140% 140%; opacity: 0.9; }
-            70%, 100% { background-position: 140% 140%; opacity: 0; }
+            0% {
+                background-position: -120% -120%;
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 0.9;
+            }
+
+            55% {
+                background-position: 140% 140%;
+                opacity: 0.9;
+            }
+
+            70%,
+            100% {
+                background-position: 140% 140%;
+                opacity: 0;
+            }
         }
 
         @keyframes logoPulse3d {
-            0%, 100% { transform: perspective(400px) rotateY(0deg) translateY(0px); }
-            50% { transform: perspective(400px) rotateY(6deg) translateY(-1.5px); }
+
+            0%,
+            100% {
+                transform: perspective(400px) rotateY(0deg) translateY(0px);
+            }
+
+            50% {
+                transform: perspective(400px) rotateY(6deg) translateY(-1.5px);
+            }
         }
 
         .header-summary {
@@ -499,10 +521,21 @@
             height: 100%;
         }
 
-        .dash-kpi-card.blue::before { background: #3b82f6; }
-        .dash-kpi-card.green::before { background: #10b981; }
-        .dash-kpi-card.red::before { background: #ef4444; }
-        .dash-kpi-card.purple::before { background: #8b5cf6; }
+        .dash-kpi-card.blue::before {
+            background: #3b82f6;
+        }
+
+        .dash-kpi-card.green::before {
+            background: #10b981;
+        }
+
+        .dash-kpi-card.red::before {
+            background: #ef4444;
+        }
+
+        .dash-kpi-card.purple::before {
+            background: #8b5cf6;
+        }
 
         .dash-kpi-label {
             font-size: 12px;
@@ -548,7 +581,7 @@
             border-radius: 999px;
             overflow: hidden;
             display: flex;
-            box-shadow: inset 0 1px 3px rgba(0,0,0,0.08);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
         }
 
         .dash-progress-fill {
@@ -570,6 +603,7 @@
         }
 
         @media (max-width: 1024px) {
+
             .dash-two-col,
             .dash-two-col-equal {
                 grid-template-columns: 1fr;
@@ -612,9 +646,20 @@
             font-weight: 700;
         }
 
-        .dash-badge.good { background: #dcfce7; color: #166534; }
-        .dash-badge.mid { background: #fef9c3; color: #854d0e; }
-        .dash-badge.low { background: #fee2e2; color: #991b1b; }
+        .dash-badge.good {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .dash-badge.mid {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .dash-badge.low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
 
         .no-selection svg {
             animation: pulse 2s infinite ease-in-out;
@@ -1321,6 +1366,10 @@
                 <p
                     style="font-size: 11px; color: #a7f3d0; font-weight: 500; display: flex; align-items: center; gap: 4px; margin: 0;">
                     📍 শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা</p>
+                <button id="headerDashboardBtn" onclick="showDashboard()"
+                    style="background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: var(--transition);"
+                    onmouseover="this.style.background='rgba(255,255,255,0.35)'"
+                    onmouseout="this.style.background='rgba(255,255,255,0.25)'">📊 ড্যাশবোর্ড</button>
                 <button id="ocrScannerBtn" onclick="openOcrModal()"
                     style="background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: var(--transition);"
                     onmouseover="this.style.background='rgba(255,255,255,0.35)'"
@@ -1392,10 +1441,13 @@
                 <!-- Welcome / Overview Header -->
                 <div class="dash-header-card">
                     <div>
-                        <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 2px;">📊 প্রজেক্ট ওভারভিউ ড্যাশবোর্ড</h2>
-                        <p style="font-size: 12px; color: #d1fae5; margin: 0;">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস — সকল গ্রাহকের কাজের, আদায়ের ও বকেয়ার লাইভ সারসংক্ষেপ</p>
+                        <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 2px;">📊 প্রজেক্ট ওভারভিউ
+                            ড্যাশবোর্ড</h2>
+                        <p style="font-size: 12px; color: #d1fae5; margin: 0;">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি
+                            গার্মেন্টস — সকল গ্রাহকের কাজের, আদায়ের ও বকেয়ার লাইভ সারসংক্ষেপ</p>
                     </div>
-                    <div style="font-size: 12px; background: rgba(255,255,255,0.18); padding: 6px 12px; border-radius: 8px; font-weight: 600;">
+                    <div
+                        style="font-size: 12px; background: rgba(255,255,255,0.18); padding: 6px 12px; border-radius: 8px; font-weight: 600;">
                         বিস্তারিত খতিয়ান দেখতে বামপাশ থেকে বা নিচের তালিকা থেকে গ্রাহক ক্লিক করুন
                     </div>
                 </div>
@@ -1405,17 +1457,20 @@
                     <div class="dash-kpi-card blue">
                         <div class="dash-kpi-label">মোট কাজের পরিমাণ (বিক্রয়)</div>
                         <div class="dash-kpi-value" id="dashTotalSales">০ ৳</div>
+                        <div class="dash-kpi-sub" style="color: #1d4ed8; font-weight: 600;" id="dashTotalSalesWords">শূন্য টাকা</div>
                         <div class="dash-kpi-sub" id="dashTotalDebitRows">মোট ০টি বিল এন্ট্রি</div>
                     </div>
                     <div class="dash-kpi-card green">
+                        <span id="dashPaidPercentBadge" style="position: absolute; top: 12px; right: 12px; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">০%</span>
                         <div class="dash-kpi-label">মোট জমা / আদায়</div>
                         <div class="dash-kpi-value" style="color: #059669;" id="dashTotalPaid">০ ৳</div>
-                        <div class="dash-kpi-sub" id="dashPaidPercentText">মোট আদায়: ০%</div>
+                        <div class="dash-kpi-sub" style="color: #047857; font-weight: 600;" id="dashTotalPaidWords">শূন্য টাকা</div>
                     </div>
                     <div class="dash-kpi-card red">
+                        <span id="dashDuePercentBadge" style="position: absolute; top: 12px; right: 12px; background: #fee2e2; color: #991b1b; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">০%</span>
                         <div class="dash-kpi-label">মোট বকেয়া (বাকি)</div>
                         <div class="dash-kpi-value" style="color: #dc2626;" id="dashTotalDue">০ ৳</div>
-                        <div class="dash-kpi-sub" id="dashDuePercentText">বাকি রয়েছে: ০%</div>
+                        <div class="dash-kpi-sub" style="color: #b91c1c; font-weight: 600;" id="dashTotalDueWords">শূন্য টাকা</div>
                     </div>
                     <div class="dash-kpi-card purple">
                         <div class="dash-kpi-label">মোট গ্রাহক সংখ্যা</div>
@@ -1424,34 +1479,43 @@
                     </div>
                 </div>
 
-                <!-- Collection Progress Bar -->
-                <div class="dash-card">
-                    <div class="dash-card-title">
-                        <span>📈 সার্বিক টাকা আদায়ের প্রগ্রেস (Collection Progress)</span>
-                        <span id="dashProgressBadge" style="font-size: 13px; color: #059669;">০% আদায় হয়েছে</span>
+                <!-- Circular Progress & Ratio Gauge Row (Compact Side-by-Side) -->
+                <div class="dash-two-col-equal">
+                    <div class="dash-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                        <div class="dash-card-title" style="margin-bottom: 8px;">
+                            <span>🎯 সার্বিক টাকা আদায়ের প্রগ্রেস</span>
+                            <span id="dashProgressBadge" class="dash-badge good">০% আদায়</span>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-around; gap: 16px; flex-wrap: wrap; padding: 6px 0;">
+                            <div style="position: relative; width: 132px; height: 132px; flex-shrink: 0;">
+                                <svg viewBox="0 0 120 120" style="width: 100%; height: 100%; transform: rotate(-90deg);">
+                                    <circle cx="60" cy="60" r="50" fill="none" stroke="#fee2e2" stroke-width="12"></circle>
+                                    <circle id="dashCircleArc" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset 0.7s ease;"></circle>
+                                </svg>
+                                <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                                    <span id="dashCirclePct" style="font-size: 20px; font-weight: 800; color: #059669; line-height: 1.1;">০%</span>
+                                    <span style="font-size: 10px; color: var(--text-muted); font-weight: 600;">আদায় হয়েছে</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 600;">
+                                <div id="dashProgressPaidLabel" style="color: #059669;">🟢 আদায়: ০ ৳ (০%)</div>
+                                <div id="dashProgressDueLabel" style="color: #dc2626;">🔴 বাকি: ০ ৳ (০%)</div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="dash-progress-track">
-                        <div class="dash-progress-fill" id="dashProgressFill" style="width: 0%;"></div>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--text-muted); font-weight: 600;">
-                        <span style="color: #059669;" id="dashProgressPaidLabel">🟢 আদায়: ০ ৳ (০%)</span>
-                        <span style="color: #dc2626;" id="dashProgressDueLabel">🔴 বাকি: ০ ৳ (০%)</span>
-                    </div>
-                </div>
-
-                <!-- Charts Row -->
-                <div class="dash-two-col">
                     <div class="dash-card">
-                        <div class="dash-card-title">🥧 আদায় বনাম বকেয়া অনুপাত (%)</div>
-                        <div style="position: relative; height: 260px; display: flex; justify-content: center; align-items: center;">
+                        <div class="dash-card-title" style="margin-bottom: 6px;">🥧 আদায় বনাম বকেয়া অনুপাত (%)</div>
+                        <div style="position: relative; height: 165px; display: flex; justify-content: center; align-items: center;">
                             <canvas id="dashPieChart"></canvas>
                         </div>
                     </div>
-                    <div class="dash-card">
-                        <div class="dash-card-title">📊 শীর্ষ ১০ কোম্পানির কাজ বনাম আদায়</div>
-                        <div style="position: relative; height: 260px;">
-                            <canvas id="dashBarChart"></canvas>
-                        </div>
+                </div>
+
+                <!-- Full-width Top 10 Companies Bar Chart -->
+                <div class="dash-card">
+                    <div class="dash-card-title">📊 শীর্ষ ১০ কোম্পানির কাজ বনাম আদায় (লাইন বরাবর তুলনা)</div>
+                    <div style="position: relative; height: 260px; width: 100%;">
+                        <canvas id="dashBarChart"></canvas>
                     </div>
                 </div>
 
@@ -1460,7 +1524,8 @@
                     <div class="dash-card">
                         <div class="dash-card-title">
                             <span>🏆 সর্বোচ্চ কাজ ও আদায়কারী কোম্পানি</span>
-                            <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">বেশি থেকে কম</span>
+                            <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">বেশি থেকে
+                                কম</span>
                         </div>
                         <table class="dash-mini-table">
                             <thead>
@@ -1477,7 +1542,8 @@
                     <div class="dash-card">
                         <div class="dash-card-title">
                             <span>⚠️ সর্বোচ্চ বকেয়া / কম আদায়কৃত কোম্পানি</span>
-                            <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">বকেয়া অনুযায়ী</span>
+                            <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">বকেয়া
+                                অনুযায়ী</span>
                         </div>
                         <table class="dash-mini-table">
                             <thead>
@@ -1757,6 +1823,41 @@
             }
         }
 
+        function numberToBengaliWords(num) {
+            const n = Math.round(Math.abs(Number(num) || 0));
+            if (n === 0) return 'শূন্য টাকা';
+            const words = [
+                '', 'এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়', 'দশ',
+                'এগারো', 'বারো', 'তেরো', 'চৌদ্দ', 'পনেরো', 'ষোল', 'সতেরো', 'আঠারো', 'উনিশ', 'বিশ',
+                'একুশ', 'বাইশ', 'তেইশ', 'চব্বিশ', 'পঁচিশ', 'ছাব্বিশ', 'সাতাশ', 'আটাশ', 'ঊনত্রিশ', 'ত্রিশ',
+                'একত্রিশ', 'বত্রিশ', 'তেত্রিশ', 'চৌত্রিশ', 'পঁয়ত্রিশ', 'ছত্রিশ', 'সাইত্রিশ', 'আটত্রিশ', 'ঊনচল্লিশ', 'চল্লিশ',
+                'একচল্লিশ', 'বিয়াল্লিশ', 'তেতাল্লিশ', 'চুয়াল্লিশ', 'পঁয়তাল্লিশ', 'ছেচল্লিশ', 'সাতচল্লিশ', 'আটচল্লিশ', 'ঊনপঞ্চাশ', 'পঞ্চাশ',
+                'একান্ন', 'বাহান্ন', 'তিপ্পান্ন', 'চুয়ান্ন', 'পঞ্চান্ন', 'ছাপ্পান্ন', 'সাতান্ন', 'আটান্ন', 'ঊনষাট', 'ষাট',
+                'একষট্টি', 'বাষট্টি', 'তেষট্টি', 'চৌষট্টি', 'পঁয়ষট্টি', 'ছেষট্টি', 'সাতষট্টি', 'আটষট্টি', 'ঊনসত্তর', 'সত্তর',
+                'একাত্তর', 'বাহাত্তর', 'তিয়াত্তর', 'চুয়াত্তর', 'পঁচাত্তর', 'ছিয়াত্তর', 'সাতাত্তর', 'আটাত্তর', 'ঊনআশি', 'আশি',
+                'একাশি', 'বিরাশি', 'তিরাশি', 'চুরাশি', 'পঁচাশি', 'ছিয়াশি', 'সাতাশি', 'আটাশি', 'ঊননব্বই', 'নব্বই',
+                'একানব্বই', 'বিরানব্বই', 'তিরানব্বই', 'চুরানব্বই', 'পঁচানব্বই', 'ছিয়ানব্বই', 'সাতানব্বই', 'আটানব্বই', 'নিরানব্বই'
+            ];
+            function under1000(v) {
+                let s = '';
+                const h = Math.floor(v / 100);
+                const r = v % 100;
+                if (h > 0) s += words[h] + ' শত';
+                if (r > 0) s += (s ? ' ' : '') + words[r];
+                return s;
+            }
+            const crore = Math.floor(n / 10000000);
+            const lakh = Math.floor((n % 10000000) / 100000);
+            const thousand = Math.floor((n % 100000) / 1000);
+            const rest = n % 1000;
+            const parts = [];
+            if (crore > 0) parts.push((crore >= 100 ? under1000(crore) : words[crore]) + ' কোটি');
+            if (lakh > 0) parts.push(words[lakh] + ' লাখ');
+            if (thousand > 0) parts.push(words[thousand] + ' হাজার');
+            if (rest > 0) parts.push(under1000(rest));
+            return (num < 0 ? 'মাইনাস ' : '') + parts.join(' ') + ' টাকা';
+        }
+
         function renderDashboard() {
             if (!sheetsDB) return;
 
@@ -1801,18 +1902,23 @@
             const duePct = totalSales > 0 ? Math.max(0, 100 - paidPct) : 0;
 
             document.getElementById('dashTotalSales').innerText = formatNumberBengali(totalSales, true);
+            document.getElementById('dashTotalSalesWords').innerText = numberToBengaliWords(totalSales);
             document.getElementById('dashTotalDebitRows').innerText = `মোট ${translateToBengaliDigits(debits.length)}টি বিল এন্ট্রি`;
             document.getElementById('dashTotalPaid').innerText = formatNumberBengali(totalPayments, true);
-            document.getElementById('dashPaidPercentText').innerText = `মোট আদায়: ${translateToBengaliDigits(paidPct.toFixed(1))}%`;
+            document.getElementById('dashTotalPaidWords').innerText = numberToBengaliWords(totalPayments);
+            document.getElementById('dashPaidPercentBadge').innerText = `${translateToBengaliDigits(paidPct.toFixed(1))}%`;
             document.getElementById('dashTotalDue').innerText = formatNumberBengali(totalDue, true);
-            document.getElementById('dashDuePercentText').innerText = `বাকি রয়েছে: ${translateToBengaliDigits(duePct.toFixed(1))}%`;
+            document.getElementById('dashTotalDueWords').innerText = numberToBengaliWords(totalDue);
+            document.getElementById('dashDuePercentBadge').innerText = `${translateToBengaliDigits(duePct.toFixed(1))}%`;
             document.getElementById('dashTotalClients').innerText = `${translateToBengaliDigits(indexData.length)} জন`;
 
             const activeCount = Object.values(clientMap).filter(c => c.sales > 0 || c.paid > 0).length;
             document.getElementById('dashActiveClientsText').innerText = `${translateToBengaliDigits(activeCount)}টি কোম্পানির লেনদেন সক্রিয়`;
 
-            document.getElementById('dashProgressFill').style.width = `${paidPct.toFixed(1)}%`;
-            document.getElementById('dashProgressBadge').innerText = `${translateToBengaliDigits(paidPct.toFixed(1))}% আদায় হয়েছে`;
+            const circumference = 2 * Math.PI * 50; // 314.16
+            document.getElementById('dashCircleArc').style.strokeDashoffset = (circumference * (1 - paidPct / 100)).toFixed(2);
+            document.getElementById('dashCirclePct').innerText = `${translateToBengaliDigits(paidPct.toFixed(1))}%`;
+            document.getElementById('dashProgressBadge').innerText = `${translateToBengaliDigits(paidPct.toFixed(1))}% আদায়`;
             document.getElementById('dashProgressPaidLabel').innerText = `🟢 আদায়: ${formatNumberBengali(totalPayments, true)} (${translateToBengaliDigits(paidPct.toFixed(1))}%)`;
             document.getElementById('dashProgressDueLabel').innerText = `🔴 বাকি: ${formatNumberBengali(totalDue, true)} (${translateToBengaliDigits(duePct.toFixed(1))}%)`;
 
@@ -1866,7 +1972,9 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        cutout: '62%',
+                        rotation: -90,
+                        circumference: 180,
+                        cutout: '68%',
                         plugins: {
                             legend: { position: 'bottom', labels: { font: { family: 'Nikosh, sans-serif', size: 12 } } }
                         }
