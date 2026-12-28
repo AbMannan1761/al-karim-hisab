@@ -55,7 +55,11 @@
             padding: 0;
         }
 
-        body, input, button, select, textarea {
+        body,
+        input,
+        button,
+        select,
+        textarea {
             font-family: 'Nikosh', 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
@@ -1092,7 +1096,8 @@
 <body>
     <header>
         <div class="header-managed-container" style="gap: 10px;">
-            <img src="logo.png" alt="Hisab Potro Logo" style="height: 44px; width: auto; flex-shrink: 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.18));">
+            <img src="logo.png" alt="Hisab Potro Logo"
+                style="height: 44px; width: auto; flex-shrink: 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.18));">
             <p class="managed-by">
                 Managed by<br>
                 Engr Mohammad Abdul Mannan<br>
@@ -1254,8 +1259,11 @@
                             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                             <span>📈 ডেবিট এন্ট্রি সমূহ (Debit - Bills/Sales)</span>
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
-                                    <input type="checkbox" id="toggleDebitActions" onchange="toggleTableActions('debit')" style="width: 15px; height: 15px; cursor: pointer; accent-color: #3b82f6;">
+                                <label
+                                    style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
+                                    <input type="checkbox" id="toggleDebitActions"
+                                        onchange="toggleTableActions('debit')"
+                                        style="width: 15px; height: 15px; cursor: pointer; accent-color: #3b82f6;">
                                     এডিট / ডিলিট
                                 </label>
                                 <button onclick="openTransactionModal('debit', true)"
@@ -1292,8 +1300,11 @@
                             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                             <span>📉 ক্রেডিট এন্ট্রি সমূহ (Credit - Payments)</span>
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
-                                    <input type="checkbox" id="toggleCreditActions" onchange="toggleTableActions('credit')" style="width: 15px; height: 15px; cursor: pointer; accent-color: var(--primary);">
+                                <label
+                                    style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
+                                    <input type="checkbox" id="toggleCreditActions"
+                                        onchange="toggleTableActions('credit')"
+                                        style="width: 15px; height: 15px; cursor: pointer; accent-color: var(--primary);">
                                     এডিট / ডিলিট
                                 </label>
                                 <button onclick="openTransactionModal('credit', true)"
@@ -1478,7 +1489,7 @@
                                 const clientNameTd = activeRow.querySelector('td:nth-child(2)');
                                 if (clientNameTd) {
                                     const name = clientNameTd.innerText;
-                                    const match = indexData.find(x => x.party_name === name);
+                                    const match = indexData.find(x => formatPartyName(x.party_name) === name || x.party_name === name);
                                     if (match) {
                                         selectClient(match, activeRow);
                                     }
@@ -1518,17 +1529,22 @@
             renderClientList(filtered);
         });
 
+        function formatPartyName(name) {
+            return String(name || '').replace(/^\d+\.\s*/, '').trim();
+        }
+
         // Render Sidebar Table Rows
         function renderClientList(list) {
             const tbody = document.getElementById('clientTableBody');
             tbody.innerHTML = '';
 
             list.forEach((client, index) => {
+                const displayName = formatPartyName(client.party_name);
                 const tr = document.createElement('tr');
                 tr.className = 'client-row';
                 tr.innerHTML = `
                     <td style="font-weight: 600; color: var(--text-muted); text-align: center;">${translateToBengaliDigits(index + 1)}</td>
-                    <td style="font-weight: 600;" title="${client.party_name}">${client.party_name}</td>
+                    <td style="font-weight: 600;" title="${displayName}">${displayName}</td>
                     <td title="${client.address || ''}">${client.address || ''}</td>
                 `;
                 tr.addEventListener('click', () => selectClient(client, tr));
@@ -1597,7 +1613,7 @@
             currentSelectedCredits = creditTable;
 
             // Update Profile Info
-            document.getElementById('clientName').innerText = name;
+            document.getElementById('clientName').innerText = formatPartyName(name);
             document.getElementById('clientAddress').innerText = client.address || 'N/A';
             document.getElementById('clientPage').innerText = translateToBengaliDigits(ledgerPage);
             document.getElementById('clientPhone').innerText = translateToBengaliDigits(phone_number);
