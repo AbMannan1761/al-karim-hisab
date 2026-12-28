@@ -1522,20 +1522,6 @@
                     title="জেমিনি এপিআই কি সেটিং">⚙️</button>
             </div>
         </div>
-        <div class="header-summary" id="headerSummary">
-            <div class="summary-item">
-                <span class="summary-label">সর্বমোট বিক্রয়</span>
-                <span class="summary-value" id="globalSales">০.০০ ৳</span>
-            </div>
-            <div class="summary-item">
-                <span class="summary-label">সর্বমোট আদায়</span>
-                <span class="summary-value success" id="globalPayments">০.০০ ৳</span>
-            </div>
-            <div class="summary-item">
-                <span class="summary-label">সর্বমোট বকেয়া</span>
-                <span class="summary-value danger" id="globalReceivables">০.০০ ৳</span>
-            </div>
-        </div>
     </header>
 
     <div class="container">
@@ -2181,24 +2167,6 @@
                     totalPayments += cleanNum(row["Amount"]);
                 });
                 renderDashboard();
-            } else {
-                document.getElementById('globalSales').innerText = 'N/A';
-                document.getElementById('globalPayments').innerText = 'N/A';
-                document.getElementById('globalReceivables').innerText = 'N/A';
-                return;
-            }
-
-            const totalReceivables = totalSales - totalPayments;
-
-            document.getElementById('globalSales').innerText = formatNumberBengali(totalSales, true);
-            document.getElementById('globalPayments').innerText = formatNumberBengali(totalPayments, true);
-
-            const recvEl = document.getElementById('globalReceivables');
-            recvEl.innerText = formatNumberBengali(totalReceivables, true);
-            if (totalReceivables > 0) {
-                recvEl.className = 'summary-value danger';
-            } else {
-                recvEl.className = 'summary-value success';
             }
         }
 
