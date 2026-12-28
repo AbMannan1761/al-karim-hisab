@@ -1900,7 +1900,8 @@
         // Clean numbers
         function cleanNum(val) {
             if (val === null || val === undefined) return 0;
-            let str = String(val).trim().replace(/,/g, '');
+            const bnToEn = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
+            let str = String(val).trim().replace(/[০-৯]/g, d => bnToEn[d]).replace(/,/g, '');
             if (!str || str === '〃' || str === '"') return 0;
             let parsed = parseFloat(str);
             return isNaN(parsed) ? 0 : parsed;
