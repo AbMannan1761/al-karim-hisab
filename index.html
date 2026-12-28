@@ -2861,87 +2861,116 @@
             const overlay = document.createElement('div');
             overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;';
             overlay.innerText = '⏳ PDF তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...';
-
-            // Render at (0,0) so html2canvas never clips to a blank page
-            const wrapper = document.createElement('div');
-            wrapper.style.position = 'fixed';
-            wrapper.style.left = '0';
-            wrapper.style.top = '0';
-            wrapper.style.zIndex = '99990';
-            wrapper.style.width = '780px';
-            wrapper.style.background = '#ffffff';
-            wrapper.style.padding = '16px';
-            wrapper.style.color = '#000000';
-
-            const clone = ledgerEl.cloneNode(true);
-            clone.style.display = 'block';
-            clone.querySelectorAll('.print-letterhead').forEach(el => {
-                el.style.display = 'block';
-                el.style.textAlign = 'center';
-                el.style.borderBottom = '2px solid #000000';
-                el.style.paddingBottom = '6px';
-                el.style.marginBottom = '10px';
-            });
-            clone.querySelectorAll('.print-party-prefix').forEach(el => {
-                el.style.display = 'inline';
-                el.style.fontWeight = '600';
-            });
-            clone.querySelectorAll('.banner-actions, .no-print').forEach(el => el.remove());
-            clone.querySelectorAll('input[type="checkbox"], button').forEach(el => {
-                const parentLabel = el.closest('label');
-                if (parentLabel) parentLabel.remove();
-                else el.remove();
-            });
-            clone.querySelectorAll('.table-wrapper').forEach(el => {
-                el.style.overflow = 'visible';
-                el.style.maxHeight = 'none';
-            });
-            clone.querySelectorAll('.tables-grid').forEach(el => {
-                el.style.display = 'block';
-            });
-            clone.querySelectorAll('.kpi-grid').forEach(el => {
-                el.style.display = 'flex';
-                el.style.flexDirection = 'row';
-                el.style.gap = '10px';
-            });
-
-            wrapper.appendChild(clone);
-            document.body.appendChild(wrapper);
             document.body.appendChild(overlay);
 
-            // Wait a frame for layout & fonts before capturing
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+            // Build clean, self-contained HTML string (avoids html2canvas fixed-position / sticky / scrollY blank-page bugs)
+            const cName = document.getElementById('clientName')?.innerText || clientName;
+            const cAddr = document.getElementById('clientAddress')?.innerText || 'N/A';
+            const cPage = document.getElementById('clientPage')?.innerText || 'N/A';
+            const cPhone = document.getElementById('clientPhone')?.innerText || 'N/A';
+            const cNotes = document.getElementById('clientNotes')?.innerText || 'N/A';
+            const kpiDebit = document.getElementById('kpiTotalDebit')?.innerText || '০ ৳';
+            const kpiCredit = document.getElementById('kpiTotalCredit')?.innerText || '০ ৳';
+            const kpiBalance = document.getElementById('kpiBalance')?.innerText || '০ ৳';
+
+            const debitTbodyClone = document.getElementById('debitTableBody')?.cloneNode(true);
+            if (debitTbodyClone) debitTbodyClone.querySelectorAll('.debit-action-col').forEach(el => el.remove());
+            const creditTbodyClone = document.getElementById('creditTableBody')?.cloneNode(true);
+            if (creditTbodyClone) creditTbodyClone.querySelectorAll('.credit-action-col').forEach(el => el.remove());
+
+            const pdfHtml = `
+                <div id="pdfRoot" style="width:720px;padding:12px;background:#ffffff;color:#000000;font-family:'Nikosh','Noto Sans Bengali',sans-serif;font-size:11px;line-height:1.4;">
+                    <style>
+                        #pdfRoot .pdf-ledger-table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin-bottom: 12px; }
+                        #pdfRoot .pdf-ledger-table th, #pdfRoot .pdf-ledger-table td { border: 1px solid #000000 !important; padding: 3px 5px !important; color: #000000 !important; }
+                        #pdfRoot .pdf-ledger-table th { background: #f1f5f9 !important; font-weight: 700 !important; }
+                        #pdfRoot .pdf-ledger-table tr { page-break-inside: avoid; break-inside: avoid; }
+                    </style>
+                    <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px;">
+                        <div style="font-size:18px;font-weight:800;color:#000;">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
+                        <div style="font-size:11px;color:#333;">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | হিসাব বিবরণী (লেজার)</div>
+                    </div>
+                    <div style="border:1px solid #000;padding:8px 10px;margin-bottom:10px;border-radius:4px;">
+                        <div style="font-size:15px;font-weight:700;margin-bottom:6px;">পার্টির নাম: ${cName}</div>
+                        <table style="width:100%;border-collapse:collapse;font-size:10.5px;">
+                            <tr>
+                                <td style="border:none;padding:2px 4px;"><strong>ঠিকানা:</strong> ${cAddr}</td>
+                                <td style="border:none;padding:2px 4px;"><strong>লেজার পৃষ্ঠা:</strong> ${cPage}</td>
+                                <td style="border:none;padding:2px 4px;"><strong>ফোন:</strong> ${cPhone}</td>
+                                <td style="border:none;padding:2px 4px;"><strong>মন্তব্য:</strong> ${cNotes}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <table style="width:100%;border-collapse:collapse;margin-bottom:10px;table-layout:fixed;">
+                        <tr>
+                            <td style="border:1px solid #000;padding:6px 8px;width:33.3%;">
+                                <div style="font-size:9.5px;color:#333;">মোট ক্রয় (Debit)</div>
+                                <div style="font-size:14px;font-weight:800;">${kpiDebit}</div>
+                            </td>
+                            <td style="border:1px solid #000;padding:6px 8px;width:33.3%;">
+                                <div style="font-size:9.5px;color:#333;">মোট পরিশোধ (Credit)</div>
+                                <div style="font-size:14px;font-weight:800;">${kpiCredit}</div>
+                            </td>
+                            <td style="border:1px solid #000;padding:6px 8px;width:33.3%;">
+                                <div style="font-size:9.5px;color:#333;">বকেয়া (Balance)</div>
+                                <div style="font-size:14px;font-weight:800;">${kpiBalance}</div>
+                            </td>
+                        </tr>
+                    </table>
+                    <div style="font-size:12px;font-weight:700;margin:8px 0 4px 0;">বিল (মোট সম্পাদিত বিল)</div>
+                    <table class="pdf-ledger-table">
+                        <thead>
+                            <tr style="background:#f1f5f9;">
+                                <th style="border:1px solid #000;padding:4px;">নং</th>
+                                <th style="border:1px solid #000;padding:4px;">তারিখ</th>
+                                <th style="border:1px solid #000;padding:4px;">বিবরণ</th>
+                                <th style="border:1px solid #000;padding:4px;">কাপড়</th>
+                                <th style="border:1px solid #000;padding:4px;">সাইজ</th>
+                                <th style="border:1px solid #000;padding:4px;">বিল নং</th>
+                                <th style="border:1px solid #000;padding:4px;">পিস</th>
+                                <th style="border:1px solid #000;padding:4px;">দর</th>
+                                <th style="border:1px solid #000;padding:4px;text-align:right;">মোট টাকা</th>
+                                <th style="border:1px solid #000;padding:4px;text-align:right;">ব্যালেন্স</th>
+                            </tr>
+                        </thead>
+                        <tbody>${debitTbodyClone ? debitTbodyClone.innerHTML : ''}</tbody>
+                    </table>
+                    <div style="font-size:12px;font-weight:700;margin:8px 0 4px 0;">ক্রেডিট / খরচ প্রদান</div>
+                    <table class="pdf-ledger-table">
+                        <thead>
+                            <tr style="background:#f1f5f9;">
+                                <th style="border:1px solid #000;padding:4px;">নং</th>
+                                <th style="border:1px solid #000;padding:4px;">তারিখ</th>
+                                <th style="border:1px solid #000;padding:4px;text-align:right;">পরিমাণ</th>
+                                <th style="border:1px solid #000;padding:4px;">মন্তব্য</th>
+                            </tr>
+                        </thead>
+                        <tbody>${creditTbodyClone ? creditTbodyClone.innerHTML : ''}</tbody>
+                    </table>
+                </div>
+            `;
 
             try {
                 const opt = {
                     margin: [8, 8, 8, 8],
                     filename: filename,
-                    image: { type: 'jpeg', quality: 0.96 },
-                    html2canvas: {
-                        scale: 2,
-                        useCORS: true,
-                        backgroundColor: '#ffffff',
-                        width: 780,
-                        windowWidth: 780,
-                        scrollX: 0,
-                        scrollY: 0
-                    },
+                    image: { type: 'jpeg', quality: 0.95 },
+                    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
                     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
                     pagebreak: { mode: ['css', 'legacy'] }
                 };
 
                 if (window.AndroidBridge && typeof window.AndroidBridge.savePdf === 'function') {
-                    const dataUri = await html2pdf().set(opt).from(wrapper).outputPdf('datauristring');
+                    const dataUri = await html2pdf().set(opt).from(pdfHtml).outputPdf('datauristring');
                     window.AndroidBridge.savePdf(dataUri, filename);
                 } else {
-                    await html2pdf().set(opt).from(wrapper).save();
+                    await html2pdf().set(opt).from(pdfHtml).save();
                 }
             } catch (err) {
                 console.error('PDF generation failed:', err);
                 printClientLedger();
             } finally {
                 overlay.remove();
-                wrapper.remove();
                 if (btn) {
                     btn.disabled = false;
                     btn.style.opacity = '1';
