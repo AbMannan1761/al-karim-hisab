@@ -23,3 +23,6 @@ __pycache__/
 
 # Gemini Trial Key config (contains API secrets)
 gemini_key.js
+
+android_app/build/
+android_app/hisabpotro.keystore
