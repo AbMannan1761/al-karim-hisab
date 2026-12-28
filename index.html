@@ -2213,61 +2213,103 @@
             }
         }
 
-        // Load Settings and Data on start
+        const SUPABASE_URL = 'https://jytbjkdghovkwkakvxkw.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5dGJqa2RnaG92a3drYWt2eGt3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NTM3MDgsImV4cCI6MjExMTMyOTcwOH0.SKH-aR1PjuOyG8ecjIztVxHsdOVKfdaW0c2I-YXcu5Q';
+
+        async function sbRequest(path, method = 'GET', body = null, extraHeaders = {}) {
+            const headers = {
+                'apikey': SUPABASE_KEY,
+                'Authorization': `Bearer ${SUPABASE_KEY}`,
+                'Content-Type': 'application/json',
+                'Range': '0-9999',
+                ...extraHeaders
+            };
+            const opts = { method, headers };
+            if (body !== null) opts.body = JSON.stringify(body);
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, opts);
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error(`Supabase ${res.status}: ${errText}`);
+            }
+            const text = await res.text();
+            return text ? JSON.parse(text) : null;
+        }
+
+        // Load Settings and Data on start (Ultra-fast Supabase PostgreSQL Sync)
         async function loadData(isRefresh = false) {
             const refreshBtn = document.getElementById('refreshBtn');
             if (isRefresh && refreshBtn) {
                 refreshBtn.classList.add('loading');
             }
             try {
-                // Fetch Settings if not already fetched
-                if (!googleSheetsURL) {
-                    try {
-                        const settingsRes = await fetch('settings.json');
-                        if (settingsRes.ok) {
-                            const settings = await settingsRes.json();
-                            const url = settings.google_apps_script_url;
-                            if (url && url !== "YOUR_APPS_SCRIPT_WEB_APP_URL_HERE") {
-                                googleSheetsURL = url;
+                console.log('Supabase Sync Mode active');
+                const [clients, debits, credits] = await Promise.all([
+                    sbRequest('al_karim_clients?select=*&order=client_no.asc'),
+                    sbRequest('al_karim_debits?select=*&order=row_no.asc,id.asc'),
+                    sbRequest('al_karim_credits?select=*&order=row_no.asc,id.asc')
+                ]);
+
+                sheetsDB = {
+                    Client_Index: (clients || []).map(r => ({
+                        "Client No": r.client_no,
+                        "Party Name": r.party_name,
+                        "Address": r.address || "",
+                        "Ledger Page": r.ledger_page,
+                        "PDF Page": r.pdf_page,
+                        "Notes": r.notes || ""
+                    })),
+                    Debit_Transactions: (debits || []).map(r => ({
+                        "Client Name": r.client_name,
+                        "Ledger Page": r.ledger_page,
+                        "No": r.row_no,
+                        "Date": r.date || "",
+                        "বিবরণ": r.bi_ka || "",
+                        "কাপড়": r.description || "",
+                        "Size": r.size || "",
+                        "Model": r.model || "",
+                        "Bill No": r.bill_no || "",
+                        "Qty": r.qty,
+                        "Rate": r.rate,
+                        "PD": r.pd,
+                        "Total": r.total,
+                        "Remarks": r.remarks || ""
+                    })),
+                    Credit_Transactions: (credits || []).map(r => ({
+                        "Client Name": r.client_name,
+                        "Ledger Page": r.ledger_page,
+                        "No": r.row_no,
+                        "Date": r.date || "",
+                        "Amount": r.amount,
+                        "Remarks": r.remarks || ""
+                    }))
+                };
+
+                googleSheetsURL = SUPABASE_URL;
+                indexData = sheetsDB.Client_Index.map(row => ({
+                    no: translateToBengaliDigits(String(row["Client No"] || "")),
+                    party_name: String(row["Party Name"] || ""),
+                    address: String(row["Address"] || ""),
+                    page: parseInt(cleanNum(row["Ledger Page"] || 0)),
+                    notes: String(row["Notes"] || "")
+                }));
+                calculateGlobalSummary();
+                renderClientList(indexData);
+
+                // If a client was previously selected, re-select them to refresh their table too
+                if (isRefresh) {
+                    const activeRow = document.querySelector('.client-row.active');
+                    if (activeRow) {
+                        const clientNameTd = activeRow.querySelector('td:nth-child(2)');
+                        if (clientNameTd) {
+                            const name = clientNameTd.innerText;
+                            const match = indexData.find(x => formatPartyName(x.party_name) === name || x.party_name === name);
+                            if (match) {
+                                selectClient(match, activeRow);
                             }
                         }
-                    } catch (e) { console.warn('settings.json not loaded', e); }
-                }
-
-                if (googleSheetsURL) {
-                    console.log('Google Sheets Sync Mode active');
-                    // Add timestamp to bypass browser caching on manual refresh
-                    const res = await fetch(googleSheetsURL + (isRefresh ? '?t=' + Date.now() : ''));
-                    if (res.ok) {
-                        sheetsDB = await res.json();
-                        indexData = (sheetsDB.Client_Index || []).map(row => ({
-                            no: translateToBengaliDigits(String(row["Client No"] || "")),
-                            party_name: String(row["Party Name"] || ""),
-                            address: String(row["Address"] || ""),
-                            page: parseInt(cleanNum(row["Ledger Page"] || 0)),
-                            notes: String(row["Notes"] || "")
-                        }));
-                        calculateGlobalSummary();
-                        renderClientList(indexData);
-
-                        // If a client was previously selected, re-select them to refresh their table too
-                        if (isRefresh) {
-                            const activeRow = document.querySelector('.client-row.active');
-                            if (activeRow) {
-                                // Find client name and match
-                                const clientNameTd = activeRow.querySelector('td:nth-child(2)');
-                                if (clientNameTd) {
-                                    const name = clientNameTd.innerText;
-                                    const match = indexData.find(x => formatPartyName(x.party_name) === name || x.party_name === name);
-                                    if (match) {
-                                        selectClient(match, activeRow);
-                                    }
-                                }
-                            }
-                        }
-                        return;
                     }
                 }
+                return;
 
                 // Fallback Local JSON Mode
                 console.log('Local Mode active');
@@ -2523,26 +2565,127 @@
             alert('জেমিনি এপিআই কি সেভ করা হয়েছে!');
         }
 
-        // --- CRUD Google Sheets Integration Helper ---
+        // --- CRUD Supabase Integration Helper ---
         async function callSheetsAPI(payload) {
-            if (!googleSheetsURL) {
-                alert('প্যানেলে গুগল শিট লিংক করা নেই! settings.json ফাইলটি চেক করুন।');
-                return null;
-            }
             try {
-                // Apps Script CORS requirement: Send body as text/plain to avoid CORS preflight OPTIONS request
-                const response = await fetch(googleSheetsURL, {
-                    method: 'POST',
-                    body: JSON.stringify(payload)
-                });
-                if (response.ok) {
-                    return await response.json();
-                } else {
-                    console.error('API Error:', response.status);
-                    return null;
+                const action = payload.action;
+                if (action === 'add_client') {
+                    const maxNo = indexData.reduce((m, c) => Math.max(m, cleanNum(c.no)), 0);
+                    await sbRequest('al_karim_clients', 'POST', {
+                        client_no: maxNo + 1,
+                        party_name: payload.party_name,
+                        address: payload.address || '',
+                        ledger_page: cleanNum(payload.ledger_page),
+                        pdf_page: payload.pdf_page || null,
+                        notes: payload.notes || ''
+                    });
+                } else if (action === 'edit_profile') {
+                    const oldName = currentSelectedClient ? currentSelectedClient.party_name : '';
+                    await sbRequest(`al_karim_clients?client_no=eq.${cleanNum(payload.client_no)}`, 'PATCH', {
+                        party_name: payload.party_name,
+                        address: payload.address || '',
+                        notes: payload.notes || ''
+                    });
+                    if (oldName && oldName !== payload.party_name) {
+                        const encOld = encodeURIComponent(oldName);
+                        await Promise.all([
+                            sbRequest(`al_karim_debits?client_name=eq.${encOld}`, 'PATCH', { client_name: payload.party_name }),
+                            sbRequest(`al_karim_credits?client_name=eq.${encOld}`, 'PATCH', { client_name: payload.party_name })
+                        ]);
+                    }
+                } else if (action === 'delete_client') {
+                    const encName = encodeURIComponent(payload.party_name);
+                    await Promise.all([
+                        sbRequest(`al_karim_clients?client_no=eq.${cleanNum(payload.client_no)}`, 'DELETE'),
+                        sbRequest(`al_karim_debits?client_name=eq.${encName}`, 'DELETE'),
+                        sbRequest(`al_karim_credits?client_name=eq.${encName}`, 'DELETE')
+                    ]);
+                } else if (action === 'add_debit') {
+                    await sbRequest('al_karim_debits', 'POST', {
+                        client_name: payload.party_name,
+                        ledger_page: cleanNum(payload.ledger_page),
+                        row_no: cleanNum(payload.no),
+                        date: String(payload.date || ''),
+                        bi_ka: String(payload.bi_ka || ''),
+                        description: String(payload.description || ''),
+                        size: String(payload.size || ''),
+                        model: String(payload.model || ''),
+                        bill_no: String(payload.bill || ''),
+                        qty: cleanNum(payload.qty),
+                        rate: cleanNum(payload.taka),
+                        pd: cleanNum(payload.pd),
+                        total: cleanNum(payload.total),
+                        remarks: String(payload.remarks || '')
+                    });
+                } else if (action === 'edit_debit') {
+                    const encName = encodeURIComponent(payload.party_name);
+                    await sbRequest(`al_karim_debits?client_name=eq.${encName}&ledger_page=eq.${cleanNum(payload.ledger_page)}&row_no=eq.${cleanNum(payload.no)}`, 'PATCH', {
+                        date: String(payload.date || ''),
+                        bi_ka: String(payload.bi_ka || ''),
+                        description: String(payload.description || ''),
+                        size: String(payload.size || ''),
+                        model: String(payload.model || ''),
+                        bill_no: String(payload.bill || ''),
+                        qty: cleanNum(payload.qty),
+                        rate: cleanNum(payload.taka),
+                        pd: cleanNum(payload.pd),
+                        total: cleanNum(payload.total),
+                        remarks: String(payload.remarks || '')
+                    });
+                } else if (action === 'delete_debit') {
+                    const encName = encodeURIComponent(payload.party_name);
+                    await sbRequest(`al_karim_debits?client_name=eq.${encName}&ledger_page=eq.${cleanNum(payload.ledger_page)}&row_no=eq.${cleanNum(payload.no)}`, 'DELETE');
+                } else if (action === 'add_credit') {
+                    await sbRequest('al_karim_credits', 'POST', {
+                        client_name: payload.party_name,
+                        ledger_page: cleanNum(payload.ledger_page),
+                        row_no: cleanNum(payload.no),
+                        date: String(payload.date || ''),
+                        amount: cleanNum(payload.amount),
+                        remarks: String(payload.remarks || '')
+                    });
+                } else if (action === 'edit_credit') {
+                    const encName = encodeURIComponent(payload.party_name);
+                    await sbRequest(`al_karim_credits?client_name=eq.${encName}&ledger_page=eq.${cleanNum(payload.ledger_page)}&row_no=eq.${cleanNum(payload.no)}`, 'PATCH', {
+                        date: String(payload.date || ''),
+                        amount: cleanNum(payload.amount),
+                        remarks: String(payload.remarks || '')
+                    });
+                } else if (action === 'delete_credit') {
+                    const encName = encodeURIComponent(payload.party_name);
+                    await sbRequest(`al_karim_credits?client_name=eq.${encName}&ledger_page=eq.${cleanNum(payload.ledger_page)}&row_no=eq.${cleanNum(payload.no)}`, 'DELETE');
+                } else if (action === 'bulk_add_debit') {
+                    const rows = (payload.rows || []).map(r => ({
+                        client_name: payload.party_name,
+                        ledger_page: cleanNum(payload.ledger_page),
+                        row_no: cleanNum(r.no),
+                        date: String(r.date || ''),
+                        bi_ka: String(r.bi_ka || ''),
+                        description: String(r.description || ''),
+                        size: String(r.size || ''),
+                        model: String(r.model || ''),
+                        bill_no: String(r.bill || ''),
+                        qty: cleanNum(r.qty),
+                        rate: cleanNum(r.taka),
+                        pd: cleanNum(r.pd),
+                        total: cleanNum(r.total),
+                        remarks: String(r.remarks || '')
+                    }));
+                    if (rows.length > 0) await sbRequest('al_karim_debits', 'POST', rows);
+                } else if (action === 'bulk_add_credit') {
+                    const rows = (payload.rows || []).map(r => ({
+                        client_name: payload.party_name,
+                        ledger_page: cleanNum(payload.ledger_page),
+                        row_no: cleanNum(r.no),
+                        date: String(r.date || ''),
+                        amount: cleanNum(r.amount),
+                        remarks: String(r.remarks || '')
+                    }));
+                    if (rows.length > 0) await sbRequest('al_karim_credits', 'POST', rows);
                 }
+                return { status: 'success' };
             } catch (err) {
-                console.error('Network Error:', err);
+                console.error('Supabase API Error:', err);
                 return null;
             }
         }
