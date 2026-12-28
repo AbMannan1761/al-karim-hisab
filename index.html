@@ -1496,6 +1496,11 @@
                 background: #ffffff !important;
             }
 
+            .table-wrapper {
+                overflow: visible !important;
+                max-height: none !important;
+            }
+
             .table-section h3 {
                 font-size: 12px !important;
                 margin-bottom: 6px !important;
@@ -2782,6 +2787,10 @@
                 window.AndroidBridge.printPage(clientName + ' - হিসাব');
                 return;
             }
+            if (/;\s*wv\)/i.test(navigator.userAgent)) {
+                alert('আপনার ফোনের অ্যাপটি পুরোনো ভার্সনের। প্রিন্ট ও পিডিএফ ব্যবহার করতে উপরের ⚙️ সেটিংস থেকে নতুন HisabPotro.apk আপডেট করে নিন।');
+                return;
+            }
             window.print();
         }
 
@@ -2793,6 +2802,11 @@
                 ? (currentSelectedClient.name || 'Hisab_Potro').replace(/[\\/:*?"<>|]+/g, '_')
                 : 'Hisab_Potro';
             const filename = clientName + '_hisab.pdf';
+
+            if (/;\s*wv\)/i.test(navigator.userAgent) && (!window.AndroidBridge || typeof window.AndroidBridge.savePdf !== 'function')) {
+                alert('আপনার ফোনের অ্যাপটি পুরোনো ভার্সনের। পিডিএফ ডাউনলোড করতে উপরের ⚙️ সেটিংস থেকে নতুন HisabPotro.apk আপডেট করে নিন।');
+                return;
+            }
 
             if (typeof html2pdf === 'undefined') {
                 printClientLedger();
@@ -2806,22 +2820,23 @@
                 btn.style.opacity = '0.7';
             }
 
-            // Build a clean off-screen clone sized for A4 so mobile layout doesn't squish tables
+            const overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;';
+            overlay.innerText = '⏳ PDF তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...';
+
+            // Render at (0,0) so html2canvas never clips to a blank page
             const wrapper = document.createElement('div');
             wrapper.style.position = 'fixed';
-            wrapper.style.left = '-99999px';
+            wrapper.style.left = '0';
             wrapper.style.top = '0';
+            wrapper.style.zIndex = '99990';
             wrapper.style.width = '780px';
             wrapper.style.background = '#ffffff';
             wrapper.style.padding = '16px';
             wrapper.style.color = '#000000';
 
             const clone = ledgerEl.cloneNode(true);
-            clone.querySelectorAll('.banner-actions, .no-print, #debitEditModeCheck, #creditEditModeCheck, label[for="debitEditModeCheck"], label[for="creditEditModeCheck"], #addDebitBtn, #addCreditBtn, button').forEach(el => {
-                if (el.closest('.table-header-actions') || el.classList.contains('banner-actions') || el.classList.contains('no-print')) {
-                    el.style.display = 'none';
-                }
-            });
+            clone.style.display = 'block';
             clone.querySelectorAll('.banner-actions, .no-print').forEach(el => el.remove());
             clone.querySelectorAll('input[type="checkbox"], button').forEach(el => {
                 const parentLabel = el.closest('label');
@@ -2843,15 +2858,27 @@
 
             wrapper.appendChild(clone);
             document.body.appendChild(wrapper);
+            document.body.appendChild(overlay);
+
+            // Wait a frame for layout & fonts before capturing
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
             try {
                 const opt = {
                     margin: [8, 8, 8, 8],
                     filename: filename,
                     image: { type: 'jpeg', quality: 0.96 },
-                    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: 780 },
+                    html2canvas: {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#ffffff',
+                        width: 780,
+                        windowWidth: 780,
+                        scrollX: 0,
+                        scrollY: 0
+                    },
                     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+                    pagebreak: { mode: ['css', 'legacy'] }
                 };
 
                 if (window.AndroidBridge && typeof window.AndroidBridge.savePdf === 'function') {
@@ -2864,6 +2891,7 @@
                 console.error('PDF generation failed:', err);
                 printClientLedger();
             } finally {
+                overlay.remove();
                 wrapper.remove();
                 if (btn) {
                     btn.disabled = false;
