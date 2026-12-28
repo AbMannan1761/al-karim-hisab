@@ -1593,8 +1593,7 @@
                 <!-- 4 Vibrant Gradient KPI Cards (Fintech Style) -->
                 <div class="dash-kpi-grid">
                     <div class="dash-kpi-card blue">
-                        <div class="dash-kpi-icon">💼</div>
-                        <div style="min-width: 0;">
+                        <div style="min-width: 0; width: 100%;">
                             <div class="dash-kpi-label">মোট কাজের পরিমাণ (বিক্রয়)</div>
                             <div class="dash-kpi-value" id="dashTotalSales">০ ৳</div>
                             <div class="dash-kpi-sub" style="font-weight: 600;" id="dashTotalSalesWords">শূন্য টাকা</div>
@@ -1603,8 +1602,7 @@
                     </div>
                     <div class="dash-kpi-card green">
                         <span id="dashPaidPercentBadge" style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.24); color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">০%</span>
-                        <div class="dash-kpi-icon">💰</div>
-                        <div style="min-width: 0;">
+                        <div style="min-width: 0; width: 100%;">
                             <div class="dash-kpi-label">মোট জমা / আদায়</div>
                             <div class="dash-kpi-value" id="dashTotalPaid">০ ৳</div>
                             <div class="dash-kpi-sub" style="font-weight: 600;" id="dashTotalPaidWords">শূন্য টাকা</div>
@@ -1612,16 +1610,14 @@
                     </div>
                     <div class="dash-kpi-card red">
                         <span id="dashDuePercentBadge" style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.24); color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">০%</span>
-                        <div class="dash-kpi-icon">⏳</div>
-                        <div style="min-width: 0;">
+                        <div style="min-width: 0; width: 100%;">
                             <div class="dash-kpi-label">মোট বকেয়া (বাকি)</div>
                             <div class="dash-kpi-value" id="dashTotalDue">০ ৳</div>
                             <div class="dash-kpi-sub" style="font-weight: 600;" id="dashTotalDueWords">শূন্য টাকা</div>
                         </div>
                     </div>
                     <div class="dash-kpi-card purple">
-                        <div class="dash-kpi-icon">🏢</div>
-                        <div style="min-width: 0;">
+                        <div style="min-width: 0; width: 100%;">
                             <div class="dash-kpi-label">মোট গ্রাহক সংখ্যা</div>
                             <div class="dash-kpi-value" id="dashTotalClients">০ জন</div>
                             <div class="dash-kpi-sub" id="dashActiveClientsText">সক্রিয় খতিয়ান</div>
@@ -1629,32 +1625,34 @@
                     </div>
                 </div>
 
-                <!-- Fintech Overview + Analytics Ring Row (2-column like reference image) -->
-                <div class="dash-two-col" style="grid-template-columns: 1.55fr 1fr;">
+                <!-- Circular Progress & Ratio Gauge Row (Previous Design) -->
+                <div class="dash-two-col-equal">
                     <div class="dash-card" style="display: flex; flex-direction: column; justify-content: space-between;">
-                        <div class="dash-card-title" style="margin-bottom: 10px;">
-                            <span>📈 কাজের ও আদায়ের গতিপ্রকৃতি (Analytics Wave)</span>
-                            <span style="font-size: 11px; color: #6366f1; font-weight: 700;">শীর্ষ ৮ কোম্পানি</span>
-                        </div>
-                        <div style="position: relative; height: 210px; width: 100%;">
-                            <canvas id="dashWaveChart"></canvas>
-                        </div>
-                    </div>
-                    <div class="dash-card" style="display: flex; flex-direction: column; justify-content: space-between;">
-                        <div class="dash-card-title" style="margin-bottom: 4px;">
-                            <span>🎯 সার্বিক প্রগ্রেস ও অনুপাত</span>
+                        <div class="dash-card-title" style="margin-bottom: 8px;">
+                            <span>🎯 সার্বিক টাকা আদায়ের প্রগ্রেস</span>
                             <span id="dashProgressBadge" class="dash-badge good">০% আদায়</span>
                         </div>
-                        <div style="position: relative; height: 185px; display: flex; justify-content: center; align-items: center;">
-                            <canvas id="dashPieChart"></canvas>
-                            <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; padding-bottom: 24px;">
-                                <span id="dashCirclePct" style="font-size: 24px; font-weight: 800; color: #0f172a; line-height: 1.1;">০%</span>
-                                <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">আদায় হয়েছে</span>
+                        <div style="display: flex; align-items: center; justify-content: space-around; gap: 16px; flex-wrap: wrap; padding: 6px 0;">
+                            <div style="position: relative; width: 132px; height: 132px; flex-shrink: 0;">
+                                <svg viewBox="0 0 120 120" style="width: 100%; height: 100%; transform: rotate(-90deg);">
+                                    <circle cx="60" cy="60" r="50" fill="none" stroke="#fee2e2" stroke-width="12"></circle>
+                                    <circle id="dashCircleArc" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset 0.7s ease;"></circle>
+                                </svg>
+                                <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                                    <span id="dashCirclePct" style="font-size: 20px; font-weight: 800; color: #059669; line-height: 1.1;">০%</span>
+                                    <span style="font-size: 10px; color: var(--text-muted); font-weight: 600;">আদায় হয়েছে</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 600;">
+                                <div id="dashProgressPaidLabel" style="color: #059669;">🟢 আদায়: ০ ৳ (০%)</div>
+                                <div id="dashProgressDueLabel" style="color: #dc2626;">🔴 বাকি: ০ ৳ (০%)</div>
                             </div>
                         </div>
-                        <div style="display: flex; justify-content: space-around; font-size: 11.5px; font-weight: 600; padding-top: 6px; border-top: 1px solid #f1f5f9;">
-                            <span id="dashProgressPaidLabel" style="color: #059669;">🟢 আদায়: ০ ৳</span>
-                            <span id="dashProgressDueLabel" style="color: #e11d48;">🔴 বাকি: ০ ৳</span>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-title" style="margin-bottom: 6px;">🥧 আদায় বনাম বকেয়া অনুপাত (%)</div>
+                        <div style="position: relative; height: 165px; display: flex; justify-content: center; align-items: center;">
+                            <canvas id="dashPieChart"></canvas>
                         </div>
                     </div>
                 </div>
@@ -2060,6 +2058,8 @@
             const activeCount = Object.values(clientMap).filter(c => c.sales > 0 || c.paid > 0).length;
             document.getElementById('dashActiveClientsText').innerText = `${translateToBengaliDigits(activeCount)}টি কোম্পানির লেনদেন সক্রিয়`;
 
+            const circumference = 2 * Math.PI * 50; // 314.16
+            document.getElementById('dashCircleArc').style.strokeDashoffset = (circumference * (1 - paidPct / 100)).toFixed(2);
             document.getElementById('dashCirclePct').innerText = `${translateToBengaliDigits(paidPct.toFixed(1))}%`;
             document.getElementById('dashProgressBadge').innerText = `${translateToBengaliDigits(paidPct.toFixed(1))}% আদায়`;
             document.getElementById('dashProgressPaidLabel').innerText = `🟢 আদায়: ${formatNumberBengali(totalPayments, true)} (${translateToBengaliDigits(paidPct.toFixed(1))}%)`;
@@ -2107,71 +2107,19 @@
                         labels: ['আদায় (জমা)', 'বকেয়া (বাকি)'],
                         datasets: [{
                             data: [totalPayments, totalDue],
-                            backgroundColor: ['#10b981', '#fb7185'],
-                            borderWidth: 0,
-                            borderRadius: 10,
-                            spacing: 3
+                            backgroundColor: ['#10b981', '#ef4444'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
                         }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        cutout: '74%',
+                        rotation: -90,
+                        circumference: 180,
+                        cutout: '68%',
                         plugins: {
-                            legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', font: { family: 'Nikosh, sans-serif', size: 12 } } }
-                        }
-                    }
-                });
-
-                const waveTop = [...companies].filter(c => c.sales > 0).sort((a, b) => b.sales - a.sales).slice(0, 8);
-                const waveCtx = document.getElementById('dashWaveChart').getContext('2d');
-                if (dashWaveChartInstance) dashWaveChartInstance.destroy();
-                const gradPurple = waveCtx.createLinearGradient(0, 0, 0, 200);
-                gradPurple.addColorStop(0, 'rgba(139, 92, 246, 0.42)');
-                gradPurple.addColorStop(1, 'rgba(139, 92, 246, 0.02)');
-                const gradOrange = waveCtx.createLinearGradient(0, 0, 0, 200);
-                gradOrange.addColorStop(0, 'rgba(251, 146, 60, 0.42)');
-                gradOrange.addColorStop(1, 'rgba(251, 146, 60, 0.02)');
-                dashWaveChartInstance = new Chart(waveCtx, {
-                    type: 'line',
-                    data: {
-                        labels: waveTop.map(c => c.displayName.length > 10 ? c.displayName.slice(0, 10) + '…' : c.displayName),
-                        datasets: [
-                            {
-                                label: 'মোট কাজ (বিল)',
-                                data: waveTop.map(c => c.sales),
-                                borderColor: '#8b5cf6',
-                                backgroundColor: gradPurple,
-                                fill: true,
-                                tension: 0.42,
-                                borderWidth: 2.5,
-                                pointRadius: 3.5,
-                                pointBackgroundColor: '#ffffff',
-                                pointBorderColor: '#8b5cf6'
-                            },
-                            {
-                                label: 'আদায় (জমা)',
-                                data: waveTop.map(c => c.paid),
-                                borderColor: '#fb923c',
-                                backgroundColor: gradOrange,
-                                fill: true,
-                                tension: 0.42,
-                                borderWidth: 2.5,
-                                pointRadius: 3.5,
-                                pointBackgroundColor: '#ffffff',
-                                pointBorderColor: '#fb923c'
-                            }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { position: 'top', align: 'end', labels: { usePointStyle: true, pointStyle: 'circle', font: { family: 'Nikosh, sans-serif', size: 11 } } }
-                        },
-                        scales: {
-                            x: { grid: { display: false }, ticks: { font: { family: 'Nikosh, sans-serif', size: 10.5 } } },
-                            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: (v) => formatNumberBengali(v) } }
+                            legend: { position: 'bottom', labels: { font: { family: 'Nikosh, sans-serif', size: 12 } } }
                         }
                     }
                 });
