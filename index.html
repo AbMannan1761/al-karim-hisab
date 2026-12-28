@@ -1075,9 +1075,9 @@
                 height: auto;
                 display: grid;
                 grid-template-columns: 1fr auto;
-                gap: 8px;
-                padding: 10px 12px;
-                align-items: center;
+                gap: 6px;
+                padding: 8px 12px;
+                align-items: start;
             }
 
             .header-left {
@@ -1094,14 +1094,13 @@
             .header-left h1 {
                 font-size: 14px;
                 text-align: center;
-                line-height: 1.3;
+                line-height: 1.25;
             }
 
             .header-sub-row {
                 width: 100%;
-                justify-content: space-between !important;
-                gap: 6px !important;
-                margin-top: 6px !important;
+                justify-content: center !important;
+                margin-top: 2px !important;
             }
 
             .header-managed-container {
@@ -1111,7 +1110,8 @@
                 align-items: flex-start !important;
                 justify-content: flex-start;
                 order: 2;
-                gap: 4px !important;
+                gap: 3px !important;
+                padding-top: 2px;
             }
 
             .logo-shine-wrap img {
@@ -1127,14 +1127,24 @@
                 line-height: 1.25;
             }
 
-            header > div:last-child {
+            .header-right-controls {
                 order: 3;
                 justify-self: end;
+                flex-direction: column !important;
+                align-items: flex-end !important;
+                gap: 4px !important;
+            }
+
+            .header-tools-group {
+                flex-direction: column !important;
+                align-items: flex-end !important;
+                gap: 4px !important;
             }
 
             #headerDashboardBtn {
-                padding: 6px 12px !important;
-                font-size: 12px !important;
+                padding: 5px 11px !important;
+                font-size: 11.5px !important;
+                margin-top: 2px;
             }
 
             .mobile-list-toggle {
@@ -1238,8 +1248,26 @@
                 font-size: 10.5px;
             }
 
+            .profile-banner-top {
+                align-items: flex-start !important;
+            }
+
+            .profile-banner-body {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .profile-banner-left {
+                flex: 1;
+                min-width: 0;
+            }
+
             .banner-actions {
+                flex-direction: column !important;
                 gap: 4px !important;
+                flex-shrink: 0;
             }
 
             .banner-actions button {
@@ -1283,10 +1311,13 @@
                 margin-bottom: 8px !important;
             }
 
-            th, td {
-                padding: 4px 5px;
-                font-size: 10px;
-                white-space: nowrap;
+            .table-section table th,
+            .table-section table td,
+            th,
+            td {
+                padding: 4px 5px !important;
+                font-size: 10px !important;
+                white-space: nowrap !important;
             }
         }
 
@@ -1697,27 +1728,27 @@
         <div class="header-left">
             <h1>📖 আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</h1>
             <div class="header-sub-row"
-                style="margin-top: 4px; display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                style="margin-top: 2px; display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap;">
                 <p
                     style="font-size: 11px; color: #a7f3d0; font-weight: 500; display: flex; align-items: center; gap: 4px; margin: 0;">
                     শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা</p>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <button id="ocrScannerBtn" onclick="openOcrModal()"
-                        style="background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.38); color: #fff; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: var(--transition);"
-                        onmouseover="this.style.background='rgba(255,255,255,0.35)'"
-                        onmouseout="this.style.background='rgba(255,255,255,0.22)'">📷 OCR</button>
-                    <a href="guide.html" target="_blank"
-                        style="background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.38); color: #fff; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: var(--transition); text-decoration: none;"
-                        onmouseover="this.style.background='rgba(255,255,255,0.35)'"
-                        onmouseout="this.style.background='rgba(255,255,255,0.22)'">📖 নির্দেশিকা</a>
-                    <button id="apiSettingsBtn" onclick="openSettingsModal()"
-                        style="background: transparent; border: none; color: #a7f3d0; font-size: 14px; cursor: pointer; display: flex; align-items: center; transition: transform 0.2s;"
-                        onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'"
-                        title="জেমিনি এপিআই কি সেটিং">⚙️</button>
-                </div>
             </div>
         </div>
-        <div style="display: flex; align-items: center; flex-shrink: 0;">
+        <div class="header-right-controls" style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+            <div class="header-tools-group" style="display: flex; align-items: center; gap: 6px;">
+                <button id="ocrScannerBtn" onclick="openOcrModal()"
+                    style="background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.38); color: #fff; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition);"
+                    onmouseover="this.style.background='rgba(255,255,255,0.35)'"
+                    onmouseout="this.style.background='rgba(255,255,255,0.22)'">OCR</button>
+                <a href="guide.html" target="_blank"
+                    style="background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.38); color: #fff; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: var(--transition); text-decoration: none;"
+                    onmouseover="this.style.background='rgba(255,255,255,0.35)'"
+                    onmouseout="this.style.background='rgba(255,255,255,0.22)'">নির্দেশিকা</a>
+                <button id="apiSettingsBtn" onclick="openSettingsModal()"
+                    style="background: transparent; border: none; color: #a7f3d0; font-size: 14px; cursor: pointer; display: flex; align-items: center; transition: transform 0.2s;"
+                    onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'"
+                    title="জেমিনি এপিআই কি সেটিং">⚙️</button>
+            </div>
             <button id="headerDashboardBtn" onclick="showDashboard()"
                 style="background: linear-gradient(135deg, #f59e0b, #fbbf24); border: 1.5px solid #fde68a; color: #0f172a; padding: 8px 18px; border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4); transition: var(--transition); white-space: nowrap;"
                 onmouseover="this.style.transform='translateY(-1px) scale(1.03)'; this.style.boxShadow='0 6px 18px rgba(245, 158, 11, 0.55)'"
@@ -1902,9 +1933,28 @@
             <div id="ledgerView" style="display: none;">
                 <!-- Profile Banner -->
                 <div class="profile-banner">
-                    <div
-                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
-                        <div class="profile-title" id="clientName" style="margin-bottom: 0;">গ্রাহকের নাম</div>
+                    <div class="profile-banner-body">
+                        <div class="profile-banner-left">
+                            <div class="profile-title" id="clientName" style="margin-bottom: 10px;">গ্রাহকের নাম</div>
+                            <div class="profile-grid">
+                                <div>
+                                    <div class="profile-label">ঠিকানা</div>
+                                    <div class="profile-value" id="clientAddress">ঠিকানা</div>
+                                </div>
+                                <div>
+                                    <div class="profile-label">লেজার পৃষ্ঠা</div>
+                                    <div class="profile-value" id="clientPage">লেজার পৃষ্ঠা</div>
+                                </div>
+                                <div>
+                                    <div class="profile-label">ফোন নম্বর (OCR)</div>
+                                    <div class="profile-value" id="clientPhone">ফোন নম্বর</div>
+                                </div>
+                                <div>
+                                    <div class="profile-label">ইনডেক্স মন্তব্য</div>
+                                    <div class="profile-value" id="clientNotes">মন্তব্য</div>
+                                </div>
+                            </div>
+                        </div>
                         <div class="banner-actions" style="display: flex; gap: 6px; flex-wrap: nowrap; align-items: center;">
                             <button onclick="showDashboard()" title="ড্যাশবোর্ড" aria-label="ড্যাশবোর্ড"
                                 style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: 1.5px solid #a7f3d0; background: #ecfdf5; color: #065f46;">
@@ -1922,24 +1972,6 @@
                                 style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                             </button>
-                        </div>
-                    </div>
-                    <div class="profile-grid">
-                        <div>
-                            <div class="profile-label">ঠিকানা</div>
-                            <div class="profile-value" id="clientAddress">ঠিকানা</div>
-                        </div>
-                        <div>
-                            <div class="profile-label">লেজার পৃষ্ঠা</div>
-                            <div class="profile-value" id="clientPage">লেজার পৃষ্ঠা</div>
-                        </div>
-                        <div>
-                            <div class="profile-label">ফোন নম্বর (OCR)</div>
-                            <div class="profile-value" id="clientPhone">ফোন নম্বর</div>
-                        </div>
-                        <div>
-                            <div class="profile-label">ইনডেক্স মন্তব্য</div>
-                            <div class="profile-value" id="clientNotes">মন্তব্য</div>
                         </div>
                     </div>
                 </div>
@@ -2521,10 +2553,12 @@
             }
         }
 
-        // Search filtering
+        // Search filtering (click toggles list when empty on mobile)
         const searchInputEl = document.getElementById('searchInput');
-        searchInputEl.addEventListener('focus', () => {
-            if (window.innerWidth <= 768) toggleClientList(true);
+        searchInputEl.addEventListener('click', () => {
+            if (window.innerWidth <= 768 && !searchInputEl.value.trim()) {
+                toggleClientList();
+            }
         });
         searchInputEl.addEventListener('input', (e) => {
             if (window.innerWidth <= 768) toggleClientList(true);
