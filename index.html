@@ -73,9 +73,17 @@
         }
 
         @keyframes fintechBgShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
         }
 
         @keyframes floatReveal {
@@ -83,6 +91,7 @@
                 opacity: 0;
                 transform: translateY(18px) scale(0.985);
             }
+
             100% {
                 opacity: 1;
                 transform: translateY(0) scale(1);
@@ -90,8 +99,15 @@
         }
 
         @keyframes orbFloat {
-            0%, 100% { transform: translate(0px, 0px) scale(1); }
-            50% { transform: translate(16px, -12px) scale(1.08); }
+
+            0%,
+            100% {
+                transform: translate(0px, 0px) scale(1);
+            }
+
+            50% {
+                transform: translate(16px, -12px) scale(1.08);
+            }
         }
 
         header {
@@ -556,7 +572,7 @@
             animation: orbFloat 9s ease-in-out infinite reverse;
         }
 
-        .dash-header-card > * {
+        .dash-header-card>* {
             position: relative;
             z-index: 1;
         }
@@ -582,10 +598,21 @@
             animation: floatReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        .dash-kpi-card:nth-child(1) { animation-delay: 0.06s; }
-        .dash-kpi-card:nth-child(2) { animation-delay: 0.12s; }
-        .dash-kpi-card:nth-child(3) { animation-delay: 0.18s; }
-        .dash-kpi-card:nth-child(4) { animation-delay: 0.24s; }
+        .dash-kpi-card:nth-child(1) {
+            animation-delay: 0.06s;
+        }
+
+        .dash-kpi-card:nth-child(2) {
+            animation-delay: 0.12s;
+        }
+
+        .dash-kpi-card:nth-child(3) {
+            animation-delay: 0.18s;
+        }
+
+        .dash-kpi-card:nth-child(4) {
+            animation-delay: 0.24s;
+        }
 
         .dash-kpi-card:hover {
             transform: translateY(-5px);
@@ -1023,21 +1050,33 @@
         }
 
         /* Responsive styling */
-        @media (max-width: 900px) {
+        @media (max-width: 1024px) {
+            header {
+                padding: 8px 14px;
+            }
+            .header-left h1 {
+                font-size: 15px;
+            }
+            .logo-shine-wrap img {
+                height: 36px;
+            }
+            .sidebar {
+                width: 260px;
+            }
+            .tables-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+        }
+
+        @media (max-width: 768px) {
             header {
                 position: relative;
                 height: auto;
                 flex-direction: column;
-                gap: 12px;
-                padding: 15px;
+                gap: 6px;
+                padding: 10px 12px;
                 align-items: center;
-            }
-
-            .header-managed-container {
-                width: 100%;
-                justify-content: center;
-                order: 2;
-                /* Put name below title on mobile */
             }
 
             .header-left {
@@ -1048,48 +1087,179 @@
                 width: 100%;
                 padding: 0;
                 order: 1;
-                /* Title first */
             }
 
-            .header-summary {
+            .header-left h1 {
+                font-size: 14.5px;
+                text-align: center;
+            }
+
+            .header-managed-container {
                 width: 100%;
-                justify-content: space-around;
-                margin-left: 0;
+                min-width: 0;
+                justify-content: center;
+                order: 2;
+                gap: 8px !important;
+            }
+
+            .logo-shine-wrap img {
+                height: 30px;
+            }
+
+            .header-divider {
+                height: 26px;
+            }
+
+            .managed-by {
+                font-size: 8.5px;
+                line-height: 1.25;
+            }
+
+            header > div:last-child {
                 order: 3;
-                /* Summary last */
+            }
+
+            #headerDashboardBtn {
+                padding: 5px 14px !important;
+                font-size: 12px !important;
             }
 
             .container {
                 flex-direction: column;
                 margin-top: 0;
+                height: auto;
                 min-height: auto;
             }
 
             .sidebar {
                 width: 100%;
                 border-right: none;
-                border-bottom: 1px solid var(--border);
+                border-bottom: 1.5px solid var(--border);
                 position: static;
                 height: auto;
                 max-height: none;
+                padding: 10px 12px;
             }
 
-            .client-list {
-                max-height: 200px;
+            .sidebar-header {
+                margin-bottom: 8px;
+            }
+
+            .search-box {
+                margin-bottom: 8px;
+                padding: 7px 10px;
+                font-size: 12px;
+            }
+
+            .client-list-container {
+                max-height: 195px;
             }
 
             .main-content {
-                padding: 16px;
+                padding: 10px;
+            }
+
+            .dashboard-view {
+                gap: 10px;
+                padding-bottom: 16px;
+            }
+
+            .dash-kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+
+            .dash-kpi-card {
+                padding: 10px 12px;
+                border-radius: 12px;
+            }
+
+            .dash-kpi-label {
+                font-size: 10.5px;
+            }
+
+            .dash-kpi-value {
+                font-size: 15px;
+            }
+
+            .dash-kpi-sub {
+                font-size: 9.5px;
+                line-height: 1.25;
+            }
+
+            .dash-card {
+                padding: 12px;
+                border-radius: 12px;
+            }
+
+            .dash-card-title {
+                font-size: 12.5px;
+                margin-bottom: 8px;
+            }
+
+            .profile-banner {
+                padding: 10px 12px;
+                margin-bottom: 10px;
+                border-radius: 12px;
+            }
+
+            .profile-title {
+                font-size: 15px;
+            }
+
+            .profile-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                font-size: 11px;
+            }
+
+            .banner-actions {
+                gap: 5px !important;
+            }
+
+            .banner-actions button {
+                padding: 5px 8px !important;
+                font-size: 10px !important;
             }
 
             .kpi-grid {
-                grid-template-columns: 1fr;
-                gap: 12px;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+                margin-bottom: 10px;
+            }
+
+            .kpi-card {
+                padding: 8px 10px;
+                border-radius: 10px;
+            }
+
+            .kpi-title {
+                font-size: 8.5px;
+                margin-bottom: 2px;
+            }
+
+            .kpi-value {
+                font-size: 13px;
             }
 
             .tables-grid {
                 grid-template-columns: 1fr;
-                gap: 20px;
+                gap: 10px;
+            }
+
+            .table-section {
+                padding: 10px;
+                border-radius: 12px;
+            }
+
+            .table-section h3 {
+                font-size: 12.5px;
+            }
+
+            th, td {
+                padding: 5px 4px;
+                font-size: 10.5px;
+                white-space: nowrap;
             }
         }
 
@@ -1252,7 +1422,7 @@
                 margin-bottom: 6px !important;
             }
 
-            .table-section h3 > div,
+            .table-section h3>div,
             .debit-action-col,
             .credit-action-col {
                 display: none !important;
@@ -1522,7 +1692,8 @@
             <button id="headerDashboardBtn" onclick="showDashboard()"
                 style="background: linear-gradient(135deg, #f59e0b, #fbbf24); border: 1.5px solid #fde68a; color: #0f172a; padding: 8px 18px; border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4); transition: var(--transition); white-space: nowrap;"
                 onmouseover="this.style.transform='translateY(-1px) scale(1.03)'; this.style.boxShadow='0 6px 18px rgba(245, 158, 11, 0.55)'"
-                onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 14px rgba(245, 158, 11, 0.4)'">📊 ড্যাশবোর্ড</button>
+                onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 14px rgba(245, 158, 11, 0.4)'">📊
+                ড্যাশবোর্ড</button>
         </div>
     </header>
 
@@ -1571,12 +1742,15 @@
                         <div style="min-width: 0; width: 100%;">
                             <div class="dash-kpi-label">মোট কাজের পরিমাণ (বিক্রয়)</div>
                             <div class="dash-kpi-value" id="dashTotalSales">০ ৳</div>
-                            <div class="dash-kpi-sub" style="font-weight: 600;" id="dashTotalSalesWords">শূন্য টাকা</div>
-                            <div class="dash-kpi-sub" style="opacity: 0.85;" id="dashTotalDebitRows">মোট ০টি বিল এন্ট্রি</div>
+                            <div class="dash-kpi-sub" style="font-weight: 600;" id="dashTotalSalesWords">শূন্য টাকা
+                            </div>
+                            <div class="dash-kpi-sub" style="opacity: 0.85;" id="dashTotalDebitRows">মোট ০টি বিল এন্ট্রি
+                            </div>
                         </div>
                     </div>
                     <div class="dash-kpi-card green">
-                        <span id="dashPaidPercentBadge" style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.24); color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">০%</span>
+                        <span id="dashPaidPercentBadge"
+                            style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.24); color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">০%</span>
                         <div style="min-width: 0; width: 100%;">
                             <div class="dash-kpi-label">মোট জমা / আদায়</div>
                             <div class="dash-kpi-value" id="dashTotalPaid">০ ৳</div>
@@ -1584,7 +1758,8 @@
                         </div>
                     </div>
                     <div class="dash-kpi-card red">
-                        <span id="dashDuePercentBadge" style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.24); color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">০%</span>
+                        <span id="dashDuePercentBadge"
+                            style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.24); color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">০%</span>
                         <div style="min-width: 0; width: 100%;">
                             <div class="dash-kpi-label">মোট বকেয়া (বাকি)</div>
                             <div class="dash-kpi-value" id="dashTotalDue">০ ৳</div>
@@ -1602,23 +1777,34 @@
 
                 <!-- Circular Progress & Ratio Gauge Row (Previous Design) -->
                 <div class="dash-two-col-equal">
-                    <div class="dash-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                    <div class="dash-card"
+                        style="display: flex; flex-direction: column; justify-content: space-between;">
                         <div class="dash-card-title" style="margin-bottom: 8px;">
                             <span>🎯 সার্বিক টাকা আদায়ের প্রগ্রেস</span>
                             <span id="dashProgressBadge" class="dash-badge good">০% আদায়</span>
                         </div>
-                        <div style="display: flex; align-items: center; justify-content: space-around; gap: 16px; flex-wrap: wrap; padding: 6px 0;">
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-around; gap: 16px; flex-wrap: wrap; padding: 6px 0;">
                             <div style="position: relative; width: 132px; height: 132px; flex-shrink: 0;">
-                                <svg viewBox="0 0 120 120" style="width: 100%; height: 100%; transform: rotate(-90deg);">
-                                    <circle cx="60" cy="60" r="50" fill="none" stroke="#fee2e2" stroke-width="12"></circle>
-                                    <circle id="dashCircleArc" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset 0.7s ease;"></circle>
+                                <svg viewBox="0 0 120 120"
+                                    style="width: 100%; height: 100%; transform: rotate(-90deg);">
+                                    <circle cx="60" cy="60" r="50" fill="none" stroke="#fee2e2" stroke-width="12">
+                                    </circle>
+                                    <circle id="dashCircleArc" cx="60" cy="60" r="50" fill="none" stroke="#10b981"
+                                        stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16"
+                                        stroke-dashoffset="314.16" style="transition: stroke-dashoffset 0.7s ease;">
+                                    </circle>
                                 </svg>
-                                <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
-                                    <span id="dashCirclePct" style="font-size: 20px; font-weight: 800; color: #059669; line-height: 1.1;">০%</span>
-                                    <span style="font-size: 10px; color: var(--text-muted); font-weight: 600;">আদায় হয়েছে</span>
+                                <div
+                                    style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                                    <span id="dashCirclePct"
+                                        style="font-size: 20px; font-weight: 800; color: #059669; line-height: 1.1;">০%</span>
+                                    <span style="font-size: 10px; color: var(--text-muted); font-weight: 600;">আদায়
+                                        হয়েছে</span>
                                 </div>
                             </div>
-                            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 600;">
+                            <div
+                                style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 600;">
                                 <div id="dashProgressPaidLabel" style="color: #059669;">🟢 আদায়: ০ ৳ (০%)</div>
                                 <div id="dashProgressDueLabel" style="color: #dc2626;">🔴 বাকি: ০ ৳ (০%)</div>
                             </div>
@@ -1626,7 +1812,8 @@
                     </div>
                     <div class="dash-card">
                         <div class="dash-card-title" style="margin-bottom: 6px;">🥧 আদায় বনাম বকেয়া অনুপাত (%)</div>
-                        <div style="position: relative; height: 165px; display: flex; justify-content: center; align-items: center;">
+                        <div
+                            style="position: relative; height: 165px; display: flex; justify-content: center; align-items: center;">
                             <canvas id="dashPieChart"></canvas>
                         </div>
                     </div>
@@ -1750,7 +1937,9 @@
                             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                             <span>📈 বিল (মোট সম্পাদিত বিল)</span>
                             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                <span id="debitHeaderTotalBadge" style="background: #dbeafe; color: #1e40af; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">মোট বিল: ০ ৳</span>
+                                <span id="debitHeaderTotalBadge"
+                                    style="background: #dbeafe; color: #1e40af; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">মোট
+                                    বিল: ০ ৳</span>
                                 <label
                                     style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
                                     <input type="checkbox" id="toggleDebitActions"
@@ -1803,7 +1992,9 @@
                                     style="background: var(--primary); border: none; color: white; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition);"
                                     onmouseover="this.style.filter='brightness(0.9)'"
                                     onmouseout="this.style.filter='none'">➕ নতুন ক্রেডিট যোগ</button>
-                                <span id="creditHeaderTotalBadge" style="background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">মোট জমা: ০ ৳</span>
+                                <span id="creditHeaderTotalBadge"
+                                    style="background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">মোট
+                                    জমা: ০ ৳</span>
                             </div>
                         </h3>
                         <table>
