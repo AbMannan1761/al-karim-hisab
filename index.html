@@ -1997,23 +1997,23 @@
                     <!-- Debit Left Table -->
                     <div class="table-section" id="debitTableSection">
                         <h3
-                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
                             <span>📈 বিল (মোট সম্পাদিত বিল)</span>
-                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
                                 <span id="debitHeaderTotalBadge"
-                                    style="background: #dbeafe; color: #1e40af; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">মোট
+                                    style="background: #dbeafe; color: #1e40af; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;">মোট
                                     বিল: ০ ৳</span>
                                 <label
-                                    style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
+                                    style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
                                     <input type="checkbox" id="toggleDebitActions"
                                         onchange="toggleTableActions('debit')"
-                                        style="width: 15px; height: 15px; cursor: pointer; accent-color: #3b82f6;">
+                                        style="width: 14px; height: 14px; cursor: pointer; accent-color: #3b82f6;">
                                     Edit
                                 </label>
                                 <button onclick="openTransactionModal('debit', true)"
-                                    style="background: #3b82f6; border: none; color: white; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition);"
+                                    style="background: #3b82f6; border: none; color: white; padding: 4px 9px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition); white-space: nowrap;"
                                     onmouseover="this.style.filter='brightness(0.9)'"
-                                    onmouseout="this.style.filter='none'">➕ নতুন ডেবিট যোগ</button>
+                                    onmouseout="this.style.filter='none'">+ নতুন ডেবিট যোগ</button>
                             </div>
                         </h3>
                         <table>
@@ -2041,23 +2041,23 @@
                     <!-- Credit Right Table -->
                     <div class="table-section" id="creditTableSection">
                         <h3
-                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
                             <span>📉 ক্রেডিট / খরচ প্রদান</span>
-                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+                                <span id="creditHeaderTotalBadge"
+                                    style="background: #dcfce7; color: #166534; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;">মোট
+                                    জমা: ০ ৳</span>
                                 <label
-                                    style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
+                                    style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
                                     <input type="checkbox" id="toggleCreditActions"
                                         onchange="toggleTableActions('credit')"
-                                        style="width: 15px; height: 15px; cursor: pointer; accent-color: var(--primary);">
+                                        style="width: 14px; height: 14px; cursor: pointer; accent-color: var(--primary);">
                                     Edit
                                 </label>
                                 <button onclick="openTransactionModal('credit', true)"
-                                    style="background: var(--primary); border: none; color: white; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition);"
+                                    style="background: var(--primary); border: none; color: white; padding: 4px 9px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition); white-space: nowrap;"
                                     onmouseover="this.style.filter='brightness(0.9)'"
-                                    onmouseout="this.style.filter='none'">➕ নতুন ক্রেডিট যোগ</button>
-                                <span id="creditHeaderTotalBadge"
-                                    style="background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">মোট
-                                    জমা: ০ ৳</span>
+                                    onmouseout="this.style.filter='none'">+ নতুন ক্রেডিট যোগ</button>
                             </div>
                         </h3>
                         <table>
