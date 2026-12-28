@@ -18,6 +18,8 @@
     <link href="https://fonts.maateen.me/nikosh/font.css" rel="stylesheet">
     <!-- Chart.js for Dashboard Graphs -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <!-- html2pdf.js for direct mobile/desktop PDF download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <!-- Load Local Gemini Trial Key (Ignored in Git) -->
     <script src="gemini_key.js"></script>
     <style>
@@ -2775,11 +2777,100 @@
         }
 
         function printClientLedger() {
+            const clientName = currentSelectedClient ? (currentSelectedClient.name || 'Hisab_Potro') : 'Hisab_Potro';
+            if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') {
+                window.AndroidBridge.printPage(clientName + ' - হিসাব');
+                return;
+            }
             window.print();
         }
 
-        function downloadClientPDF() {
-            window.print();
+        async function downloadClientPDF() {
+            const ledgerEl = document.getElementById('ledgerView');
+            if (!ledgerEl) return;
+
+            const clientName = currentSelectedClient
+                ? (currentSelectedClient.name || 'Hisab_Potro').replace(/[\\/:*?"<>|]+/g, '_')
+                : 'Hisab_Potro';
+            const filename = clientName + '_hisab.pdf';
+
+            if (typeof html2pdf === 'undefined') {
+                printClientLedger();
+                return;
+            }
+
+            const btn = document.getElementById('downloadBtn');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.style.opacity = '0.7';
+            }
+
+            // Build a clean off-screen clone sized for A4 so mobile layout doesn't squish tables
+            const wrapper = document.createElement('div');
+            wrapper.style.position = 'fixed';
+            wrapper.style.left = '-99999px';
+            wrapper.style.top = '0';
+            wrapper.style.width = '780px';
+            wrapper.style.background = '#ffffff';
+            wrapper.style.padding = '16px';
+            wrapper.style.color = '#000000';
+
+            const clone = ledgerEl.cloneNode(true);
+            clone.querySelectorAll('.banner-actions, .no-print, #debitEditModeCheck, #creditEditModeCheck, label[for="debitEditModeCheck"], label[for="creditEditModeCheck"], #addDebitBtn, #addCreditBtn, button').forEach(el => {
+                if (el.closest('.table-header-actions') || el.classList.contains('banner-actions') || el.classList.contains('no-print')) {
+                    el.style.display = 'none';
+                }
+            });
+            clone.querySelectorAll('.banner-actions, .no-print').forEach(el => el.remove());
+            clone.querySelectorAll('input[type="checkbox"], button').forEach(el => {
+                const parentLabel = el.closest('label');
+                if (parentLabel) parentLabel.remove();
+                else el.remove();
+            });
+            clone.querySelectorAll('.table-wrapper').forEach(el => {
+                el.style.overflow = 'visible';
+                el.style.maxHeight = 'none';
+            });
+            clone.querySelectorAll('.tables-grid').forEach(el => {
+                el.style.display = 'block';
+            });
+            clone.querySelectorAll('.kpi-grid').forEach(el => {
+                el.style.display = 'flex';
+                el.style.flexDirection = 'row';
+                el.style.gap = '10px';
+            });
+
+            wrapper.appendChild(clone);
+            document.body.appendChild(wrapper);
+
+            try {
+                const opt = {
+                    margin: [8, 8, 8, 8],
+                    filename: filename,
+                    image: { type: 'jpeg', quality: 0.96 },
+                    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: 780 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+                };
+
+                if (window.AndroidBridge && typeof window.AndroidBridge.savePdf === 'function') {
+                    const dataUri = await html2pdf().set(opt).from(wrapper).outputPdf('datauristring');
+                    window.AndroidBridge.savePdf(dataUri, filename);
+                } else {
+                    await html2pdf().set(opt).from(wrapper).save();
+                }
+            } catch (err) {
+                console.error('PDF generation failed:', err);
+                printClientLedger();
+            } finally {
+                wrapper.remove();
+                if (btn) {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    btn.innerHTML = origHtml;
+                }
+            }
         }
 
         // ==============================================
