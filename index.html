@@ -2157,8 +2157,8 @@
                                 style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #2563eb; padding-left: 8px;">
                                 সমস্ত বিল তালিকা (তারিখ অনুযায়ী)</h3>
                             <span id="allBillsSummaryBadge"
-                                style="background: #2563eb; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট:
-                                ০টি বিল | ০ ৳</span>
+                                style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #f8fafc; border: 1.5px solid #94a3b8; color: #000000; font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 10px; letter-spacing: 0.3px;">মোট:
+                                ০টি বিল | ০ পিস | ০ ৳</span>
                         </div>
                         <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 6px;">
                             <button id="allBillsPdfBtn" onclick="downloadAllBillsPDF()" title="ডাউনলোড (PDF)"
@@ -2884,7 +2884,7 @@
             const grandTotal = rows.reduce((sum, r) => sum + r.total, 0);
             const totalPieces = rows.reduce((sum, r) => sum + cleanNum(r.qty), 0);
             if (badge) {
-                badge.innerText = `মোট: ${translateToBengaliDigits(rows.length)}টি বিল | ${formatNumberBengali(totalPieces)} পিস | ${formatNumberBengali(grandTotal, true)}`;
+                badge.innerHTML = `<span>মোট: ${translateToBengaliDigits(rows.length)}টি বিল</span><span style="color:#64748b;">|</span><span>${formatNumberBengali(totalPieces)} পিস</span><span style="color:#64748b;">|</span><span>${formatNumberBengali(grandTotal, true)}</span>`;
             }
 
             if (rows.length === 0) {
