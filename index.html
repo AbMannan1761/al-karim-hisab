@@ -1947,11 +1947,6 @@
                     onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'"
                     title="জেমিনি এপিআই কি সেটিং">⚙️</button>
             </div>
-            <button id="headerDashboardBtn" onclick="showDashboard()"
-                style="background: linear-gradient(135deg, #f59e0b, #fbbf24); border: 1.5px solid #fde68a; color: #0f172a; padding: 8px 18px; border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4); transition: var(--transition); white-space: nowrap;"
-                onmouseover="this.style.transform='translateY(-1px) scale(1.03)'; this.style.boxShadow='0 6px 18px rgba(245, 158, 11, 0.55)'"
-                onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 14px rgba(245, 158, 11, 0.4)'">📊
-                ড্যাশবোর্ড</button>
         </div>
     </header>
 
@@ -1960,7 +1955,9 @@
         <div class="sidebar" id="sidebarPanel">
             <div class="sidebar-header">
                 <h2>👥 গ্রাহক তালিকা</h2>
-                <div style="display: flex; gap: 6px; align-items: center;">
+                <div style="display: flex; gap: 5px; align-items: center;">
+                    <button id="sidebarDashboardBtn" onclick="showDashboard()" title="ড্যাশবোর্ডে যান"
+                        style="background: linear-gradient(135deg, #f59e0b, #fbbf24); border: 1.5px solid #fde68a; color: #0f172a; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35); white-space: nowrap;">📊 ড্যাশবোর্ড</button>
                     <button id="toggleClientListBtn" class="mobile-list-toggle" onclick="toggleClientList()"
                         style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; align-items: center; gap: 3px;">📋
                         তালিকা</button>
