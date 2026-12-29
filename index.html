@@ -1441,6 +1441,11 @@
                 display: inline !important;
                 font-weight: 600 !important;
             }
+
+            .all-bills-filters,
+            .all-bills-actions {
+                display: none !important;
+            }
             body {
                 background: #ffffff !important;
                 color: #000000 !important;
@@ -1983,18 +1988,41 @@
             </div>
 
             <div id="allBillsView" style="display: none; flex-direction: column; gap: 12px;">
+                <div class="print-letterhead">
+                    <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
+                    <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | সমস্ত বিল তালিকা (তারিখ অনুযায়ী)</div>
+                </div>
                 <div class="table-section" style="padding: 14px 16px;">
                     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                             <h3 style="margin: 0; font-size: 16px; color: var(--text);">📋 সমস্ত বিল তালিকা (তারিখ অনুযায়ী)</h3>
                             <span id="allBillsSummaryBadge" style="background: #2563eb; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট: ০টি বিল | ০ ৳</span>
                         </div>
-                        <button onclick="showDashboard()"
-                            style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: #ecfdf5; color: #065f46; border: 1.5px solid #a7f3d0; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer;">
-                            ← ড্যাশবোর্ড
-                        </button>
+                        <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <button id="allBillsPdfBtn" onclick="downloadAllBillsPDF()" title="ডাউনলোড (PDF)" aria-label="ডাউনলোড (PDF)"
+                                style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: none; background: var(--primary); color: #ffffff;">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <path d="M12 18v-6" />
+                                    <path d="m9 15 3 3 3-3" />
+                                </svg>
+                            </button>
+                            <button id="allBillsPrintBtn" onclick="printAllBills()" title="প্রিন্ট করুন" aria-label="প্রিন্ট করুন"
+                                style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 6 2 18 2 18 9" />
+                                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                    <rect x="6" y="14" width="12" height="8" />
+                                </svg>
+                            </button>
+                            <button onclick="showDashboard()"
+                                style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: #ecfdf5; color: #065f46; border: 1.5px solid #a7f3d0; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer;">
+                                ← ড্যাশবোর্ড
+                            </button>
+                        </div>
                     </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
+                    <div class="all-bills-filters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
                         <div>
                             <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
                             <input type="text" id="allBillsSearch" oninput="renderAllBillsTable()" placeholder="গার্মেন্টস, বিবরণ, বিল নং..."
@@ -2443,6 +2471,114 @@
                     <td style="text-align:right;font-weight:700;">${formatNumberBengali(r.total)}</td>
                 </tr>
             `).join('');
+        }
+
+        function printAllBills() {
+            if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') {
+                window.AndroidBridge.printPage('সমস্ত বিল তালিকা - আল কারিম');
+                return;
+            }
+            if (/;\s*wv\)/i.test(navigator.userAgent)) {
+                alert('আপনার ফোনের অ্যাপটি পুরোনো ভার্সনের। প্রিন্ট ও পিডিএফ ব্যবহার করতে উপরের ⚙️ সেটিংস থেকে নতুন HisabPotro.apk আপডেট করে নিন।');
+                return;
+            }
+            window.print();
+        }
+
+        async function downloadAllBillsPDF() {
+            if (/;\s*wv\)/i.test(navigator.userAgent) && (!window.AndroidBridge || typeof window.AndroidBridge.savePdf !== 'function')) {
+                alert('আপনার ফোনের অ্যাপটি পুরোনো ভার্সনের। পিডিএফ ডাউনলোড করতে উপরের ⚙️ সেটিংস থেকে নতুন HisabPotro.apk আপডেট করে নিন।');
+                return;
+            }
+            if (typeof html2pdf === 'undefined') {
+                printAllBills();
+                return;
+            }
+
+            const btn = document.getElementById('allBillsPdfBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.style.opacity = '0.7';
+            }
+
+            const overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;';
+            overlay.innerText = '⏳ PDF তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...';
+            document.body.appendChild(overlay);
+
+            const summaryText = document.getElementById('allBillsSummaryBadge')?.innerText || '';
+            const clientFilter = (document.getElementById('allBillsClientFilter')?.value || '').trim();
+            const dateFrom = document.getElementById('allBillsDateFrom')?.value || '';
+            const dateTo = document.getElementById('allBillsDateTo')?.value || '';
+            const filterParts = [];
+            if (clientFilter) filterParts.push(`গার্মেন্টস: ${clientFilter}`);
+            if (dateFrom || dateTo) filterParts.push(`তারিখ: ${dateFrom || '...'} থেকে ${dateTo || '...'}`);
+            const filterNote = filterParts.length ? filterParts.join(' | ') : 'সকল গার্মেন্টস ও সকল তারিখ';
+
+            const tbodyHtml = document.getElementById('allBillsTableBody')?.innerHTML || '';
+            const filename = (clientFilter ? clientFilter.replace(/[\\/:*?"<>|]+/g, '_') + '_' : 'All_Bills_') + 'Hisab.pdf';
+
+            const pdfHtml = `
+                <div id="pdfAllRoot" style="width:720px;padding:12px;background:#ffffff;color:#000000;font-family:'Nikosh','Noto Sans Bengali',sans-serif;font-size:11px;line-height:1.4;">
+                    <style>
+                        #pdfAllRoot .pdf-all-table { width: 100%; border-collapse: collapse; font-size: 9px; }
+                        #pdfAllRoot .pdf-all-table th, #pdfAllRoot .pdf-all-table td { border: 1px solid #000000 !important; padding: 3px 4px !important; color: #000000 !important; }
+                        #pdfAllRoot .pdf-all-table th { background: #f1f5f9 !important; font-weight: 700 !important; }
+                        #pdfAllRoot .pdf-all-table tr { page-break-inside: avoid; break-inside: avoid; }
+                    </style>
+                    <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;">
+                        <div style="font-size:18px;font-weight:800;color:#000;">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
+                        <div style="font-size:11px;color:#333;">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | সমস্ত বিল তালিকা</div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid #000;padding:6px 8px;margin-bottom:8px;font-size:10.5px;">
+                        <div><strong>ফিল্টার:</strong> ${filterNote}</div>
+                        <div><strong>${summaryText}</strong></div>
+                    </div>
+                    <table class="pdf-all-table">
+                        <thead>
+                            <tr>
+                                <th>নং</th>
+                                <th>গার্মেন্টস / পার্টির নাম</th>
+                                <th>তারিখ</th>
+                                <th>বিবরণ</th>
+                                <th>কাপড়</th>
+                                <th>সাইজ</th>
+                                <th>বিল নং</th>
+                                <th>পিস</th>
+                                <th>দর</th>
+                                <th style="text-align:right;">মোট টাকা</th>
+                            </tr>
+                        </thead>
+                        <tbody>${tbodyHtml}</tbody>
+                    </table>
+                </div>
+            `;
+
+            try {
+                const opt = {
+                    margin: [8, 8, 8, 8],
+                    filename: filename,
+                    image: { type: 'jpeg', quality: 0.95 },
+                    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                    pagebreak: { mode: ['css', 'legacy'] }
+                };
+                if (window.AndroidBridge && typeof window.AndroidBridge.savePdf === 'function') {
+                    const dataUri = await html2pdf().set(opt).from(pdfHtml).outputPdf('datauristring');
+                    window.AndroidBridge.savePdf(dataUri, filename);
+                } else {
+                    await html2pdf().set(opt).from(pdfHtml).save();
+                }
+            } catch (err) {
+                console.error('All bills PDF failed:', err);
+                printAllBills();
+            } finally {
+                overlay.remove();
+                if (btn) {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                }
+            }
         }
 
         function openClientByName(partyName) {
