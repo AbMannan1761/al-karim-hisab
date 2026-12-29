@@ -597,50 +597,75 @@
             color: #ffffff;
             display: flex;
             align-items: center;
+        @property --card-angle {
+            syntax: '<angle>';
+            initial-value: 0deg;
+            inherits: false;
+        }
+
+        @keyframes spinCardBorder {
+            0% { --card-angle: 0deg; }
+            100% { --card-angle: 360deg; }
+        }
+
+        @keyframes cardFloatPulse {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-3px) scale(1.012); }
+        }
+
+        .dash-kpi-card {
+            border: 2.5px solid transparent;
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
             gap: 14px;
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-            animation: floatReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: floatReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both, spinCardBorder 4s linear infinite, cardFloatPulse 3.6s ease-in-out infinite;
         }
 
         .dash-kpi-card:nth-child(1) {
-            animation-delay: 0.06s;
+            animation-delay: 0.06s, 0s, 0s;
         }
 
         .dash-kpi-card:nth-child(2) {
-            animation-delay: 0.12s;
+            animation-delay: 0.12s, -1s, 0.4s;
         }
 
         .dash-kpi-card:nth-child(3) {
-            animation-delay: 0.18s;
+            animation-delay: 0.18s, -2s, 0.8s;
         }
 
         .dash-kpi-card:nth-child(4) {
-            animation-delay: 0.24s;
+            animation-delay: 0.24s, -3s, 1.2s;
         }
 
         .dash-kpi-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 34px -10px rgba(15, 23, 42, 0.28);
+            transform: translateY(-6px) scale(1.028) !important;
+            box-shadow: 0 22px 36px -10px rgba(15, 23, 42, 0.35);
+            z-index: 2;
+        }
+
+        .dash-kpi-card:active {
+            transform: translateY(-2px) scale(1.04) !important;
         }
 
         .dash-kpi-card.purple {
-            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            background-image: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%), conic-gradient(from var(--card-angle), #c4b5fd, #f472b6, #38bdf8, #a78bfa, #c4b5fd);
         }
 
         .dash-kpi-card.blue {
-            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            background-image: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%), conic-gradient(from var(--card-angle), #93c5fd, #34d399, #fde047, #60a5fa, #93c5fd);
         }
 
         .dash-kpi-card.green {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            background-image: linear-gradient(135deg, #10b981 0%, #059669 100%), conic-gradient(from var(--card-angle), #6ee7b7, #fde047, #38bdf8, #34d399, #6ee7b7);
         }
 
         .dash-kpi-card.red {
-            background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+            background-image: linear-gradient(135deg, #fb7185 0%, #e11d48 100%), conic-gradient(from var(--card-angle), #fda4af, #fbbf24, #c084fc, #fb7185, #fda4af);
         }
 
         .dash-kpi-card.orange {
-            background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+            background-image: linear-gradient(135deg, #fb923c 0%, #ea580c 100%), conic-gradient(from var(--card-angle), #fdba74, #fde047, #fb7185, #fb923c, #fdba74);
         }
 
         .dash-kpi-icon {
@@ -1429,6 +1454,11 @@
         }
 
         @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+
             .print-letterhead {
                 display: block !important;
                 text-align: center !important;
@@ -1450,7 +1480,7 @@
                 background: #ffffff !important;
                 color: #000000 !important;
                 font-size: 11px !important;
-                padding: 0 !important;
+                padding: 10mm 11mm !important;
                 margin: 0 !important;
             }
 
@@ -1997,7 +2027,7 @@
                 <div class="table-section" style="padding: 14px 16px;">
                     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <h3 style="margin: 0; font-size: 16px; color: var(--text);">📋 সমস্ত বিল তালিকা (তারিখ অনুযায়ী)</h3>
+                            <h3 style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #2563eb; padding-left: 8px;">সমস্ত বিল তালিকা (তারিখ অনুযায়ী)</h3>
                             <span id="allBillsSummaryBadge" style="background: #2563eb; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট: ০টি বিল | ০ ৳</span>
                         </div>
                         <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 6px;">
@@ -2092,7 +2122,7 @@
                 <div class="table-section" style="padding: 14px 16px;">
                     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <h3 style="margin: 0; font-size: 16px; color: var(--text);">💰 সমস্ত আদায় / জমা তালিকা (তারিখ অনুযায়ী)</h3>
+                            <h3 style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #059669; padding-left: 8px;">সমস্ত আদায় / জমা তালিকা (তারিখ অনুযায়ী)</h3>
                             <span id="allCreditsSummaryBadge" style="background: #059669; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট: ০টি আদায় | ০ ৳</span>
                         </div>
                         <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 6px;">
@@ -2157,15 +2187,15 @@
                             </button>
                         </div>
                     </div>
-                    <div class="table-wrapper" style="max-height: 68vh; overflow: auto;">
+                    <div class="table-wrapper" style="max-height: 68vh; overflow: auto; max-width: 880px; margin: 0 auto; border: 1.5px solid #cbd5e1; border-radius: 10px;">
                         <table style="width: 100%; border-collapse: collapse;">
                             <thead>
                                 <tr>
-                                    <th>নং</th>
+                                    <th style="width: 48px; text-align: center;">নং</th>
                                     <th>গার্মেন্টস / পার্টির নাম</th>
-                                    <th>তারিখ</th>
+                                    <th style="text-align: center; width: 110px;">তারিখ</th>
+                                    <th style="text-align: right; min-width: 130px;">জমা / আদায় (৳)</th>
                                     <th>মন্তব্য</th>
-                                    <th style="text-align: right;">জমা / আদায় পরিমাণ</th>
                                 </tr>
                             </thead>
                             <tbody id="allCreditsTableBody"></tbody>
@@ -2834,11 +2864,11 @@
 
             tbody.innerHTML = rows.map((r, i) => `
                 <tr>
-                    <td>${translateToBengaliDigits(i + 1)}</td>
+                    <td style="text-align:center;">${translateToBengaliDigits(i + 1)}</td>
                     <td style="font-weight:700;color:#059669;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${r.clientName.replace(/'/g, "\\'")}')">${r.clientName}</td>
-                    <td style="white-space:nowrap;">${translateToBengaliDigits(r.dateFmt)}</td>
+                    <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.dateFmt)}</td>
+                    <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(r.amount)}</td>
                     <td>${r.remarks}</td>
-                    <td style="text-align:right;font-weight:700;">${formatNumberBengali(r.amount)}</td>
                 </tr>
             `).join('');
         }
@@ -2854,7 +2884,7 @@
                 title: 'সমস্ত আদায় / খরচ প্রদান তালিকা',
                 filterNote: filterParts.length ? filterParts.join(' | ') : 'সকল গার্মেন্টস ও সকল তারিখ',
                 summaryText: document.getElementById('allCreditsSummaryBadge')?.innerText || '',
-                theadHtml: `<tr><th>নং</th><th>গার্মেন্টস / পার্টির নাম</th><th>তারিখ</th><th>মন্তব্য</th><th style="text-align:right;">জমা / আদায় পরিমাণ</th></tr>`,
+                theadHtml: `<tr><th style="text-align:center;">নং</th><th>গার্মেন্টস / পার্টির নাম</th><th style="text-align:center;">তারিখ</th><th style="text-align:right;">জমা / আদায় (৳)</th><th>মন্তব্য</th></tr>`,
                 tbodyHtml: document.getElementById('allCreditsTableBody')?.innerHTML || '',
                 filename: (clientFilter ? clientFilter.replace(/[\\/:*?"<>|]+/g, '_') + '_' : 'All_Credits_') + 'Hisab.pdf',
                 btnId: 'allCreditsPdfBtn',
@@ -2892,7 +2922,7 @@
             const sortBy = document.getElementById('allSummarySort')?.value || 'due_desc';
 
             if (titleEl) {
-                titleEl.innerText = mode === 'due' ? '🔴 বকেয়া তালিকা (সকল বাকি)' : '👥 সকল গ্রাহকের হিসাব সারসংক্ষেপ';
+                titleEl.innerText = mode === 'due' ? 'বকেয়া তালিকা (সকল বাকি)' : 'সকল গ্রাহকের হিসাব সারসংক্ষেপ';
             }
             if (badge) {
                 badge.style.background = mode === 'due' ? '#dc2626' : '#7c3aed';
