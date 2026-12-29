@@ -1877,25 +1877,27 @@
                             </div>
                         </div>
                     </div>
-                    <div class="dash-kpi-card green">
+                    <div class="dash-kpi-card green" onclick="openAllCreditsView()" style="cursor: pointer;" title="সব জমা / আদায় তারিখ অনুযায়ী দেখুন">
                         <span id="dashPaidPercentBadge"
                             style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.24); color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">০%</span>
                         <div style="min-width: 0; width: 100%;">
-                            <div class="dash-kpi-label">মোট জমা / আদায়</div>
+                            <div class="dash-kpi-label">মোট জমা / আদায় <span style="font-size:10px;opacity:0.85;">↗</span></div>
                             <div class="dash-kpi-value" id="dashTotalPaid">০ ৳</div>
                             <div class="dash-kpi-sub" style="font-weight: 600;" id="dashTotalPaidWords">শূন্য টাকা</div>
                         </div>
                     </div>
-                    <div class="dash-kpi-card red">
+                    <div class="dash-kpi-card red" onclick="openAllSummaryView('due')" style="cursor: pointer;" title="বকেয়ার পূর্ণাঙ্গ তালিকা দেখুন">
                         <span id="dashDuePercentBadge"
                             style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.24); color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">০%</span>
                         <div style="min-width: 0; width: 100%;">
-                            <div class="dash-kpi-label">মোট বকেয়া (বাকি)</div>
+                            <div class="dash-kpi-label">মোট বকেয়া (বাকি) <span style="font-size:10px;opacity:0.85;">↗</span></div>
                             <div class="dash-kpi-value" id="dashTotalDue">০ ৳</div>
                             <div class="dash-kpi-sub" style="font-weight: 600;" id="dashTotalDueWords">শূন্য টাকা</div>
                         </div>
                     </div>
-                    <div class="dash-kpi-card purple">
+                    <div class="dash-kpi-card purple" onclick="openAllSummaryView('all')" style="cursor: pointer;" title="সব গ্রাহকের হিসাব সারসংক্ষেপ দেখুন">
+                        <span
+                            style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.22); color: #ffffff; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">সব গ্রাহক ↗</span>
                         <div style="min-width: 0; width: 100%;">
                             <div class="dash-kpi-label">মোট গ্রাহক সংখ্যা</div>
                             <div class="dash-kpi-value" id="dashTotalClients">০ জন</div>
@@ -2077,6 +2079,181 @@
                                 </tr>
                             </thead>
                             <tbody id="allBillsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="allCreditsView" style="display: none; flex-direction: column; gap: 12px;">
+                <div class="print-letterhead">
+                    <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
+                    <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | সমস্ত আদায় / খরচ প্রদান তালিকা</div>
+                </div>
+                <div class="table-section" style="padding: 14px 16px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <h3 style="margin: 0; font-size: 16px; color: var(--text);">💰 সমস্ত আদায় / জমা তালিকা (তারিখ অনুযায়ী)</h3>
+                            <span id="allCreditsSummaryBadge" style="background: #059669; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট: ০টি আদায় | ০ ৳</span>
+                        </div>
+                        <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <button id="allCreditsPdfBtn" onclick="downloadAllCreditsPDF()" title="ডাউনলোড (PDF)" aria-label="ডাউনলোড (PDF)"
+                                style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: none; background: var(--primary); color: #ffffff;">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <path d="M12 18v-6" />
+                                    <path d="m9 15 3 3 3-3" />
+                                </svg>
+                            </button>
+                            <button onclick="printMasterView('সমস্ত আদায় তালিকা - আল কারিম')" title="প্রিন্ট করুন" aria-label="প্রিন্ট করুন"
+                                style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 6 2 18 2 18 9" />
+                                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                    <rect x="6" y="14" width="12" height="8" />
+                                </svg>
+                            </button>
+                            <button onclick="showDashboard()"
+                                style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: #ecfdf5; color: #065f46; border: 1.5px solid #a7f3d0; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer;">
+                                ← ড্যাশবোর্ড
+                            </button>
+                        </div>
+                    </div>
+                    <div class="all-bills-filters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
+                            <input type="text" id="allCreditsSearch" oninput="renderAllCreditsTable()" placeholder="গার্মেন্টস বা মন্তব্য লিখুন..."
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">গার্মেন্টস / পার্টি</label>
+                            <select id="allCreditsClientFilter" onchange="renderAllCreditsTable()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
+                                <option value="">সব গার্মেন্টস / পার্টি</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">শুরুর তারিখ</label>
+                            <input type="date" id="allCreditsDateFrom" onchange="renderAllCreditsTable()"
+                                style="width: 100%; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">শেষের তারিখ</label>
+                            <input type="date" id="allCreditsDateTo" onchange="renderAllCreditsTable()"
+                                style="width: 100%; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">তারিখের ক্রম</label>
+                            <select id="allCreditsSort" onchange="renderAllCreditsTable()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
+                                <option value="desc">নতুন তারিখ আগে</option>
+                                <option value="asc">পুরোনো তারিখ আগে</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button onclick="resetAllCreditsFilters()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer;">
+                                রিসেট ফিল্টার
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper" style="max-height: 68vh; overflow: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th>নং</th>
+                                    <th>গার্মেন্টস / পার্টির নাম</th>
+                                    <th>তারিখ</th>
+                                    <th>মন্তব্য</th>
+                                    <th style="text-align: right;">জমা / আদায় পরিমাণ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allCreditsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="allSummaryView" style="display: none; flex-direction: column; gap: 12px;">
+                <div class="print-letterhead">
+                    <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
+                    <div class="print-company-sub" id="allSummaryPrintSub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | বকেয়া ও গ্রাহক হিসাব সারসংক্ষেপ</div>
+                </div>
+                <div class="table-section" style="padding: 14px 16px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <h3 id="allSummaryTitle" style="margin: 0; font-size: 16px; color: var(--text);">📊 গ্রাহক ও বকেয়া সারসংক্ষেপ</h3>
+                            <span id="allSummaryBadge" style="background: #dc2626; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট: ০ জন</span>
+                        </div>
+                        <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <button id="allSummaryPdfBtn" onclick="downloadAllSummaryPDF()" title="ডাউনলোড (PDF)" aria-label="ডাউনলোড (PDF)"
+                                style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: none; background: var(--primary); color: #ffffff;">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <path d="M12 18v-6" />
+                                    <path d="m9 15 3 3 3-3" />
+                                </svg>
+                            </button>
+                            <button onclick="printMasterView('বকেয়া ও গ্রাহক সারসংক্ষেপ - আল কারিম')" title="প্রিন্ট করুন" aria-label="প্রিন্ট করুন"
+                                style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 6 2 18 2 18 9" />
+                                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                    <rect x="6" y="14" width="12" height="8" />
+                                </svg>
+                            </button>
+                            <button onclick="showDashboard()"
+                                style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: #ecfdf5; color: #065f46; border: 1.5px solid #a7f3d0; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer;">
+                                ← ড্যাশবোর্ড
+                            </button>
+                        </div>
+                    </div>
+                    <div class="all-bills-filters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
+                            <input type="text" id="allSummarySearch" oninput="renderAllSummaryTable()" placeholder="গার্মেন্টস বা ঠিকানা লিখুন..."
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">তালিকার ধরন</label>
+                            <select id="allSummaryModeFilter" onchange="renderAllSummaryTable()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
+                                <option value="due">শুধু বকেয়া আছে (বাকি &gt; ০)</option>
+                                <option value="all">সকল গ্রাহক</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">সাজানোর ক্রম</label>
+                            <select id="allSummarySort" onchange="renderAllSummaryTable()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
+                                <option value="due_desc">বকেয়া বেশি → কম</option>
+                                <option value="sales_desc">মোট কাজ বেশি → কম</option>
+                                <option value="paid_desc">আদায় বেশি → কম</option>
+                                <option value="name_asc">নাম অনুযায়ী (ক → হ)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button onclick="resetAllSummaryFilters()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer;">
+                                রিসেট ফিল্টার
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper" style="max-height: 68vh; overflow: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th>নং</th>
+                                    <th>গার্মেন্টস / পার্টির নাম</th>
+                                    <th>ঠিকানা</th>
+                                    <th style="text-align: right;">মোট কাজ (বিল)</th>
+                                    <th style="text-align: right;">মোট জমা (আদায়)</th>
+                                    <th style="text-align: right;">বকেয়া (বাকি)</th>
+                                    <th style="text-align: right;">আদায় %</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allSummaryTableBody"></tbody>
                         </table>
                     </div>
                 </div>
@@ -2361,6 +2538,8 @@
             document.querySelectorAll('.client-row').forEach(item => item.classList.remove('active'));
             document.getElementById('ledgerView').style.display = 'none';
             document.getElementById('allBillsView').style.display = 'none';
+            document.getElementById('allCreditsView').style.display = 'none';
+            document.getElementById('allSummaryView').style.display = 'none';
             document.getElementById('noSelectionView').style.display = 'flex';
             renderDashboard();
         }
@@ -2385,6 +2564,8 @@
         function openAllBillsView() {
             document.getElementById('noSelectionView').style.display = 'none';
             document.getElementById('ledgerView').style.display = 'none';
+            document.getElementById('allCreditsView').style.display = 'none';
+            document.getElementById('allSummaryView').style.display = 'none';
             document.getElementById('allBillsView').style.display = 'flex';
 
             const selectEl = document.getElementById('allBillsClientFilter');
@@ -2473,9 +2654,9 @@
             `).join('');
         }
 
-        function printAllBills() {
+        function printMasterView(jobTitle) {
             if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') {
-                window.AndroidBridge.printPage('সমস্ত বিল তালিকা - আল কারিম');
+                window.AndroidBridge.printPage(jobTitle || 'হিসাব - আল কারিম');
                 return;
             }
             if (/;\s*wv\)/i.test(navigator.userAgent)) {
@@ -2485,17 +2666,21 @@
             window.print();
         }
 
-        async function downloadAllBillsPDF() {
+        function printAllBills() {
+            printMasterView('সমস্ত বিল তালিকা - আল কারিম');
+        }
+
+        async function exportMasterTablePDF({ title, filterNote, summaryText, theadHtml, tbodyHtml, filename, btnId, fallbackPrintTitle }) {
             if (/;\s*wv\)/i.test(navigator.userAgent) && (!window.AndroidBridge || typeof window.AndroidBridge.savePdf !== 'function')) {
                 alert('আপনার ফোনের অ্যাপটি পুরোনো ভার্সনের। পিডিএফ ডাউনলোড করতে উপরের ⚙️ সেটিংস থেকে নতুন HisabPotro.apk আপডেট করে নিন।');
                 return;
             }
             if (typeof html2pdf === 'undefined') {
-                printAllBills();
+                printMasterView(fallbackPrintTitle || title);
                 return;
             }
 
-            const btn = document.getElementById('allBillsPdfBtn');
+            const btn = btnId ? document.getElementById(btnId) : null;
             if (btn) {
                 btn.disabled = true;
                 btn.style.opacity = '0.7';
@@ -2505,18 +2690,6 @@
             overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;';
             overlay.innerText = '⏳ PDF তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...';
             document.body.appendChild(overlay);
-
-            const summaryText = document.getElementById('allBillsSummaryBadge')?.innerText || '';
-            const clientFilter = (document.getElementById('allBillsClientFilter')?.value || '').trim();
-            const dateFrom = document.getElementById('allBillsDateFrom')?.value || '';
-            const dateTo = document.getElementById('allBillsDateTo')?.value || '';
-            const filterParts = [];
-            if (clientFilter) filterParts.push(`গার্মেন্টস: ${clientFilter}`);
-            if (dateFrom || dateTo) filterParts.push(`তারিখ: ${dateFrom || '...'} থেকে ${dateTo || '...'}`);
-            const filterNote = filterParts.length ? filterParts.join(' | ') : 'সকল গার্মেন্টস ও সকল তারিখ';
-
-            const tbodyHtml = document.getElementById('allBillsTableBody')?.innerHTML || '';
-            const filename = (clientFilter ? clientFilter.replace(/[\\/:*?"<>|]+/g, '_') + '_' : 'All_Bills_') + 'Hisab.pdf';
 
             const pdfHtml = `
                 <div id="pdfAllRoot" style="width:720px;padding:12px;background:#ffffff;color:#000000;font-family:'Nikosh','Noto Sans Bengali',sans-serif;font-size:11px;line-height:1.4;">
@@ -2528,27 +2701,14 @@
                     </style>
                     <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;">
                         <div style="font-size:18px;font-weight:800;color:#000;">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
-                        <div style="font-size:11px;color:#333;">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | সমস্ত বিল তালিকা</div>
+                        <div style="font-size:11px;color:#333;">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | ${title}</div>
                     </div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid #000;padding:6px 8px;margin-bottom:8px;font-size:10.5px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid #000;padding:6px 8px;margin-bottom:8px;font-size:10.5px;gap:8px;flex-wrap:wrap;">
                         <div><strong>ফিল্টার:</strong> ${filterNote}</div>
                         <div><strong>${summaryText}</strong></div>
                     </div>
                     <table class="pdf-all-table">
-                        <thead>
-                            <tr>
-                                <th>নং</th>
-                                <th>গার্মেন্টস / পার্টির নাম</th>
-                                <th>তারিখ</th>
-                                <th>বিবরণ</th>
-                                <th>কাপড়</th>
-                                <th>সাইজ</th>
-                                <th>বিল নং</th>
-                                <th>পিস</th>
-                                <th>দর</th>
-                                <th style="text-align:right;">মোট টাকা</th>
-                            </tr>
-                        </thead>
+                        <thead>${theadHtml}</thead>
                         <tbody>${tbodyHtml}</tbody>
                     </table>
                 </div>
@@ -2570,8 +2730,8 @@
                     await html2pdf().set(opt).from(pdfHtml).save();
                 }
             } catch (err) {
-                console.error('All bills PDF failed:', err);
-                printAllBills();
+                console.error('Master PDF failed:', err);
+                printMasterView(fallbackPrintTitle || title);
             } finally {
                 overlay.remove();
                 if (btn) {
@@ -2579,6 +2739,245 @@
                     btn.style.opacity = '1';
                 }
             }
+        }
+
+        async function downloadAllBillsPDF() {
+            const clientFilter = (document.getElementById('allBillsClientFilter')?.value || '').trim();
+            const dateFrom = document.getElementById('allBillsDateFrom')?.value || '';
+            const dateTo = document.getElementById('allBillsDateTo')?.value || '';
+            const filterParts = [];
+            if (clientFilter) filterParts.push(`গার্মেন্টস: ${clientFilter}`);
+            if (dateFrom || dateTo) filterParts.push(`তারিখ: ${dateFrom || '...'} থেকে ${dateTo || '...'}`);
+            await exportMasterTablePDF({
+                title: 'সমস্ত বিল তালিকা',
+                filterNote: filterParts.length ? filterParts.join(' | ') : 'সকল গার্মেন্টস ও সকল তারিখ',
+                summaryText: document.getElementById('allBillsSummaryBadge')?.innerText || '',
+                theadHtml: `<tr><th>নং</th><th>গার্মেন্টস / পার্টির নাম</th><th>তারিখ</th><th>বিবরণ</th><th>কাপড়</th><th>সাইজ</th><th>বিল নং</th><th>পিস</th><th>দর</th><th style="text-align:right;">মোট টাকা</th></tr>`,
+                tbodyHtml: document.getElementById('allBillsTableBody')?.innerHTML || '',
+                filename: (clientFilter ? clientFilter.replace(/[\\/:*?"<>|]+/g, '_') + '_' : 'All_Bills_') + 'Hisab.pdf',
+                btnId: 'allBillsPdfBtn',
+                fallbackPrintTitle: 'সমস্ত বিল তালিকা - আল কারিম'
+            });
+        }
+
+        function openAllCreditsView() {
+            document.getElementById('noSelectionView').style.display = 'none';
+            document.getElementById('ledgerView').style.display = 'none';
+            document.getElementById('allBillsView').style.display = 'none';
+            document.getElementById('allSummaryView').style.display = 'none';
+            document.getElementById('allCreditsView').style.display = 'flex';
+
+            const selectEl = document.getElementById('allCreditsClientFilter');
+            if (selectEl && sheetsDB) {
+                const prevVal = selectEl.value;
+                const names = Array.from(new Set((sheetsDB.Credit_Transactions || []).map(r => String(r["Client Name"] || '').trim()).filter(Boolean)))
+                    .sort((a, b) => a.localeCompare(b, 'bn'));
+                selectEl.innerHTML = '<option value="">সব গার্মেন্টস / পার্টি</option>' +
+                    names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
+                if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
+            }
+            renderAllCreditsTable();
+        }
+
+        function resetAllCreditsFilters() {
+            document.getElementById('allCreditsSearch').value = '';
+            document.getElementById('allCreditsClientFilter').value = '';
+            document.getElementById('allCreditsDateFrom').value = '';
+            document.getElementById('allCreditsDateTo').value = '';
+            document.getElementById('allCreditsSort').value = 'desc';
+            renderAllCreditsTable();
+        }
+
+        function renderAllCreditsTable() {
+            const tbody = document.getElementById('allCreditsTableBody');
+            const badge = document.getElementById('allCreditsSummaryBadge');
+            if (!tbody || !sheetsDB) return;
+
+            const q = (document.getElementById('allCreditsSearch')?.value || '').trim().toLowerCase();
+            const clientFilter = (document.getElementById('allCreditsClientFilter')?.value || '').trim();
+            const dateFromVal = document.getElementById('allCreditsDateFrom')?.value || '';
+            const dateToVal = document.getElementById('allCreditsDateTo')?.value || '';
+            const sortDir = document.getElementById('allCreditsSort')?.value || 'desc';
+
+            const fromKey = dateFromVal ? parseInt(dateFromVal.replace(/-/g, ''), 10) : 0;
+            const toKey = dateToVal ? parseInt(dateToVal.replace(/-/g, ''), 10) : 99999999;
+
+            const rows = (sheetsDB.Credit_Transactions || []).map(r => {
+                const clientName = String(r["Client Name"] || '').trim();
+                const dateFmt = formatDateString(String(r["Date"] || ''));
+                const dateKey = parseBillDateKey(dateFmt);
+                const remarks = String(r["Remarks"] || '');
+                const amount = cleanNum(r["Amount"]);
+                return { clientName, dateFmt, dateKey, remarks, amount };
+            }).filter(item => {
+                if (clientFilter && item.clientName !== clientFilter) return false;
+                if (fromKey && item.dateKey && item.dateKey < fromKey) return false;
+                if (toKey < 99999999 && item.dateKey && item.dateKey > toKey) return false;
+                if (q) {
+                    const hay = `${item.clientName} ${item.dateFmt} ${item.remarks}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            rows.sort((a, b) => sortDir === 'asc' ? (a.dateKey - b.dateKey) : (b.dateKey - a.dateKey));
+
+            const grandTotal = rows.reduce((sum, r) => sum + r.amount, 0);
+            if (badge) {
+                badge.innerText = `মোট: ${translateToBengaliDigits(rows.length)}টি আদায় | ${formatNumberBengali(grandTotal, true)}`;
+            }
+
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো আদায় পাওয়া যায়নি</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map((r, i) => `
+                <tr>
+                    <td>${translateToBengaliDigits(i + 1)}</td>
+                    <td style="font-weight:700;color:#059669;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${r.clientName.replace(/'/g, "\\'")}')">${r.clientName}</td>
+                    <td style="white-space:nowrap;">${translateToBengaliDigits(r.dateFmt)}</td>
+                    <td>${r.remarks}</td>
+                    <td style="text-align:right;font-weight:700;">${formatNumberBengali(r.amount)}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function downloadAllCreditsPDF() {
+            const clientFilter = (document.getElementById('allCreditsClientFilter')?.value || '').trim();
+            const dateFrom = document.getElementById('allCreditsDateFrom')?.value || '';
+            const dateTo = document.getElementById('allCreditsDateTo')?.value || '';
+            const filterParts = [];
+            if (clientFilter) filterParts.push(`গার্মেন্টস: ${clientFilter}`);
+            if (dateFrom || dateTo) filterParts.push(`তারিখ: ${dateFrom || '...'} থেকে ${dateTo || '...'}`);
+            await exportMasterTablePDF({
+                title: 'সমস্ত আদায় / খরচ প্রদান তালিকা',
+                filterNote: filterParts.length ? filterParts.join(' | ') : 'সকল গার্মেন্টস ও সকল তারিখ',
+                summaryText: document.getElementById('allCreditsSummaryBadge')?.innerText || '',
+                theadHtml: `<tr><th>নং</th><th>গার্মেন্টস / পার্টির নাম</th><th>তারিখ</th><th>মন্তব্য</th><th style="text-align:right;">জমা / আদায় পরিমাণ</th></tr>`,
+                tbodyHtml: document.getElementById('allCreditsTableBody')?.innerHTML || '',
+                filename: (clientFilter ? clientFilter.replace(/[\\/:*?"<>|]+/g, '_') + '_' : 'All_Credits_') + 'Hisab.pdf',
+                btnId: 'allCreditsPdfBtn',
+                fallbackPrintTitle: 'সমস্ত আদায় তালিকা - আল কারিম'
+            });
+        }
+
+        function openAllSummaryView(mode = 'due') {
+            document.getElementById('noSelectionView').style.display = 'none';
+            document.getElementById('ledgerView').style.display = 'none';
+            document.getElementById('allBillsView').style.display = 'none';
+            document.getElementById('allCreditsView').style.display = 'none';
+            document.getElementById('allSummaryView').style.display = 'flex';
+
+            const modeEl = document.getElementById('allSummaryModeFilter');
+            if (modeEl) modeEl.value = mode === 'all' ? 'all' : 'due';
+            renderAllSummaryTable();
+        }
+
+        function resetAllSummaryFilters() {
+            document.getElementById('allSummarySearch').value = '';
+            document.getElementById('allSummaryModeFilter').value = 'all';
+            document.getElementById('allSummarySort').value = 'due_desc';
+            renderAllSummaryTable();
+        }
+
+        function renderAllSummaryTable() {
+            const tbody = document.getElementById('allSummaryTableBody');
+            const badge = document.getElementById('allSummaryBadge');
+            const titleEl = document.getElementById('allSummaryTitle');
+            if (!tbody || !sheetsDB) return;
+
+            const q = (document.getElementById('allSummarySearch')?.value || '').trim().toLowerCase();
+            const mode = document.getElementById('allSummaryModeFilter')?.value || 'due';
+            const sortBy = document.getElementById('allSummarySort')?.value || 'due_desc';
+
+            if (titleEl) {
+                titleEl.innerText = mode === 'due' ? '🔴 বকেয়া তালিকা (সকল বাকি)' : '👥 সকল গ্রাহকের হিসাব সারসংক্ষেপ';
+            }
+            if (badge) {
+                badge.style.background = mode === 'due' ? '#dc2626' : '#7c3aed';
+            }
+
+            const clientMap = {};
+            indexData.forEach(c => {
+                clientMap[c.party_name] = {
+                    party_name: c.party_name,
+                    address: c.address || 'N/A',
+                    sales: 0,
+                    paid: 0
+                };
+            });
+            (sheetsDB.Debit_Transactions || []).forEach(row => {
+                const cname = String(row["Client Name"] || '').trim();
+                if (!cname) return;
+                if (!clientMap[cname]) clientMap[cname] = { party_name: cname, address: 'N/A', sales: 0, paid: 0 };
+                clientMap[cname].sales += getDebitRowAmount(row);
+            });
+            (sheetsDB.Credit_Transactions || []).forEach(row => {
+                const cname = String(row["Client Name"] || '').trim();
+                if (!cname) return;
+                if (!clientMap[cname]) clientMap[cname] = { party_name: cname, address: 'N/A', sales: 0, paid: 0 };
+                clientMap[cname].paid += cleanNum(row["Amount"]);
+            });
+
+            const rows = Object.values(clientMap).map(c => {
+                const due = Math.max(0, c.sales - c.paid);
+                const pct = c.sales > 0 ? Math.min(100, (c.paid / c.sales) * 100) : (c.paid > 0 ? 100 : 0);
+                return { ...c, due, pct };
+            }).filter(item => {
+                if (mode === 'due' && item.due <= 0) return false;
+                if (q) {
+                    const hay = `${item.party_name} ${item.address}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            rows.sort((a, b) => {
+                if (sortBy === 'sales_desc') return b.sales - a.sales;
+                if (sortBy === 'paid_desc') return b.paid - a.paid;
+                if (sortBy === 'name_asc') return a.party_name.localeCompare(b.party_name, 'bn');
+                return b.due - a.due;
+            });
+
+            const sumSales = rows.reduce((s, r) => s + r.sales, 0);
+            const sumPaid = rows.reduce((s, r) => s + r.paid, 0);
+            const sumDue = rows.reduce((s, r) => s + r.due, 0);
+
+            if (badge) {
+                badge.innerText = `${translateToBengaliDigits(rows.length)} জন | কাজ: ${formatNumberBengali(sumSales, true)} | আদায়: ${formatNumberBengali(sumPaid, true)} | বকেয়া: ${formatNumberBengali(sumDue, true)}`;
+            }
+
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো গ্রাহক পাওয়া যায়নি</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map((r, i) => `
+                <tr>
+                    <td>${translateToBengaliDigits(i + 1)}</td>
+                    <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${r.party_name.replace(/'/g, "\\'")}')">${r.party_name}</td>
+                    <td>${r.address}</td>
+                    <td style="text-align:right;font-weight:600;">${formatNumberBengali(r.sales)}</td>
+                    <td style="text-align:right;font-weight:600;color:#059669;">${formatNumberBengali(r.paid)}</td>
+                    <td style="text-align:right;font-weight:700;color:#dc2626;">${formatNumberBengali(r.due)}</td>
+                    <td style="text-align:right;font-weight:600;">${translateToBengaliDigits(r.pct.toFixed(1))}%</td>
+                </tr>
+            `).join('');
+        }
+
+        async function downloadAllSummaryPDF() {
+            const mode = document.getElementById('allSummaryModeFilter')?.value || 'due';
+            await exportMasterTablePDF({
+                title: mode === 'due' ? 'বকেয়া তালিকা (সকল বাকি)' : 'সকল গ্রাহকের হিসাব সারসংক্ষেপ',
+                filterNote: mode === 'due' ? 'শুধু বকেয়া আছে এমন গ্রাহক' : 'সকল গ্রাহক তালিকা',
+                summaryText: document.getElementById('allSummaryBadge')?.innerText || '',
+                theadHtml: `<tr><th>নং</th><th>গার্মেন্টস / পার্টির নাম</th><th>ঠিকানা</th><th style="text-align:right;">মোট কাজ</th><th style="text-align:right;">মোট আদায়</th><th style="text-align:right;">বকেয়া</th><th style="text-align:right;">আদায় %</th></tr>`,
+                tbodyHtml: document.getElementById('allSummaryTableBody')?.innerHTML || '',
+                filename: (mode === 'due' ? 'All_Due_' : 'All_Clients_Summary_') + 'Hisab.pdf',
+                btnId: 'allSummaryPdfBtn',
+                fallbackPrintTitle: 'গ্রাহক ও বকেয়া সারসংক্ষেপ - আল কারিম'
+            });
         }
 
         function openClientByName(partyName) {
@@ -3136,6 +3535,8 @@
             // Show Ledger View and Hide No Selection
             document.getElementById('noSelectionView').style.display = 'none';
             document.getElementById('allBillsView').style.display = 'none';
+            document.getElementById('allCreditsView').style.display = 'none';
+            document.getElementById('allSummaryView').style.display = 'none';
             document.getElementById('ledgerView').style.display = 'block';
         }
 
@@ -3567,6 +3968,8 @@
                     clientToDelete = null;
                     document.getElementById('ledgerView').style.display = 'none';
                     document.getElementById('allBillsView').style.display = 'none';
+                    document.getElementById('allCreditsView').style.display = 'none';
+                    document.getElementById('allSummaryView').style.display = 'none';
                     document.getElementById('noSelectionView').style.display = 'flex';
                     await loadData(true);
                 } else {
