@@ -599,8 +599,8 @@
         }
 
         @keyframes cardFloatPulse {
-            0%, 100% { transform: translateY(0) scale(1); }
-            50% { transform: translateY(-3px) scale(1.012); }
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -2.5px, 0); }
         }
 
         .dash-kpi-card {
@@ -616,8 +616,11 @@
             background-origin: border-box;
             background-clip: padding-box, border-box;
             gap: 14px;
+            will-change: transform;
+            backface-visibility: hidden;
+            -webkit-font-smoothing: antialiased;
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-            animation: floatReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both, spinCardBorder 4s linear infinite, cardFloatPulse 3.6s ease-in-out infinite;
+            animation: floatReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both, spinCardBorder 6s linear infinite, cardFloatPulse 6s ease-in-out infinite;
         }
 
         .dash-kpi-card:nth-child(1) {
