@@ -1078,6 +1078,59 @@
             font-weight: 700;
         }
 
+        /* Executive Master Report Tables (All Bills, All Credits, Due/Clients Summary) */
+        .master-table-wrap {
+            max-height: 68vh;
+            overflow: auto;
+            margin: 0 auto;
+            border: 1.5px solid #334155;
+            border-radius: 10px;
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+        }
+
+        .master-report-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .master-report-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            background: linear-gradient(135deg, #065f46 0%, #047857 100%) !important;
+            color: #ffffff !important;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+            padding: 10px 10px !important;
+            border: 1px solid #064e3b !important;
+            white-space: nowrap !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .master-report-table td {
+            border: 1px solid #475569 !important;
+            padding: 7px 10px !important;
+            font-size: 12.5px;
+            color: #0f172a;
+        }
+
+        .master-report-table th:nth-child(5),
+        .master-report-table td:nth-child(5) {
+            max-width: none !important;
+            width: auto !important;
+            word-break: normal !important;
+        }
+
+        .master-report-table tbody tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        .master-report-table tbody tr:hover td {
+            background-color: #ecfdf5 !important;
+        }
+
         /* Responsive styling */
         @media (max-width: 1024px) {
             header {
@@ -1591,9 +1644,27 @@
 
             th,
             td {
-                border: 1px solid #000000 !important;
+                border: 1px solid #1e293b !important;
                 padding: 3px 5px !important;
                 color: #000000 !important;
+            }
+
+            .master-table-wrap {
+                max-width: none !important;
+                max-height: none !important;
+                overflow: visible !important;
+                border: 1.5px solid #064e3b !important;
+                box-shadow: none !important;
+            }
+
+            .master-report-table thead th {
+                background: #065f46 !important;
+                color: #ffffff !important;
+                font-size: 10.5px !important;
+                font-weight: 800 !important;
+                border: 1px solid #064e3b !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
         }
 
@@ -2092,11 +2163,11 @@
                             </button>
                         </div>
                     </div>
-                    <div class="table-wrapper" style="max-height: 68vh; overflow: auto;">
-                        <table style="width: 100%; border-collapse: collapse;">
+                    <div class="table-wrapper master-table-wrap" style="max-width: 1060px;">
+                        <table class="master-report-table">
                             <thead>
                                 <tr>
-                                    <th>নং</th>
+                                    <th style="width: 48px; text-align: center;">নং</th>
                                     <th>গার্মেন্টস / পার্টির নাম</th>
                                     <th>তারিখ</th>
                                     <th>বিবরণ</th>
@@ -2187,8 +2258,8 @@
                             </button>
                         </div>
                     </div>
-                    <div class="table-wrapper" style="max-height: 68vh; overflow: auto; max-width: 880px; margin: 0 auto; border: 1.5px solid #cbd5e1; border-radius: 10px;">
-                        <table style="width: 100%; border-collapse: collapse;">
+                    <div class="table-wrapper master-table-wrap" style="max-width: 880px;">
+                        <table class="master-report-table">
                             <thead>
                                 <tr>
                                     <th style="width: 48px; text-align: center;">নং</th>
@@ -2270,11 +2341,11 @@
                             </button>
                         </div>
                     </div>
-                    <div class="table-wrapper" style="max-height: 68vh; overflow: auto;">
-                        <table style="width: 100%; border-collapse: collapse;">
+                    <div class="table-wrapper master-table-wrap" style="max-width: 960px;">
+                        <table class="master-report-table">
                             <thead>
                                 <tr>
-                                    <th>নং</th>
+                                    <th style="width: 48px; text-align: center;">নং</th>
                                     <th>গার্মেন্টস / পার্টির নাম</th>
                                     <th>ঠিকানা</th>
                                     <th style="text-align: right;">মোট কাজ (বিল)</th>
@@ -2724,9 +2795,10 @@
             const pdfHtml = `
                 <div id="pdfAllRoot" style="width:720px;padding:12px;background:#ffffff;color:#000000;font-family:'Nikosh','Noto Sans Bengali',sans-serif;font-size:11px;line-height:1.4;">
                     <style>
-                        #pdfAllRoot .pdf-all-table { width: 100%; border-collapse: collapse; font-size: 9px; }
-                        #pdfAllRoot .pdf-all-table th, #pdfAllRoot .pdf-all-table td { border: 1px solid #000000 !important; padding: 3px 4px !important; color: #000000 !important; }
-                        #pdfAllRoot .pdf-all-table th { background: #f1f5f9 !important; font-weight: 700 !important; }
+                        #pdfAllRoot .pdf-all-table { width: 100%; border-collapse: collapse; font-size: 9.5px; border: 1.5px solid #064e3b; }
+                        #pdfAllRoot .pdf-all-table th, #pdfAllRoot .pdf-all-table td { border: 1px solid #334155 !important; padding: 4px 5px !important; color: #0f172a !important; }
+                        #pdfAllRoot .pdf-all-table th { background: #065f46 !important; color: #ffffff !important; font-weight: 800 !important; font-size: 10px !important; }
+                        #pdfAllRoot .pdf-all-table tbody tr:nth-child(even) td { background: #f8fafc !important; }
                         #pdfAllRoot .pdf-all-table tr { page-break-inside: avoid; break-inside: avoid; }
                     </style>
                     <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;">
@@ -2985,13 +3057,13 @@
 
             tbody.innerHTML = rows.map((r, i) => `
                 <tr>
-                    <td>${translateToBengaliDigits(i + 1)}</td>
+                    <td style="text-align:center;">${translateToBengaliDigits(i + 1)}</td>
                     <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${r.party_name.replace(/'/g, "\\'")}')">${r.party_name}</td>
                     <td>${r.address}</td>
-                    <td style="text-align:right;font-weight:600;">${formatNumberBengali(r.sales)}</td>
-                    <td style="text-align:right;font-weight:600;color:#059669;">${formatNumberBengali(r.paid)}</td>
-                    <td style="text-align:right;font-weight:700;color:#dc2626;">${formatNumberBengali(r.due)}</td>
-                    <td style="text-align:right;font-weight:600;">${translateToBengaliDigits(r.pct.toFixed(1))}%</td>
+                    <td style="text-align:right;font-weight:600;white-space:nowrap;">${formatNumberBengali(r.sales)}</td>
+                    <td style="text-align:right;font-weight:700;color:#059669;white-space:nowrap;">${formatNumberBengali(r.paid)}</td>
+                    <td style="text-align:right;font-weight:700;color:#dc2626;white-space:nowrap;">${formatNumberBengali(r.due)}</td>
+                    <td style="text-align:right;font-weight:600;white-space:nowrap;">${translateToBengaliDigits(r.pct.toFixed(1))}%</td>
                 </tr>
             `).join('');
         }
