@@ -2404,7 +2404,7 @@
                 const billNo = String(r["Bill No"] || '');
                 const qty = r["Qty"] ?? '';
                 const rate = r["Rate"] ?? '';
-                const total = parseAmount(r["PD"] || r["মোট"] || r["মোট টাকা"] || r["Total"] || 0);
+                const total = getDebitRowAmount(r);
                 return { clientName, dateFmt, dateKey, details, fabric, size, billNo, qty, rate, total };
             }).filter(item => {
                 if (clientFilter && item.clientName !== clientFilter) return false;
@@ -2421,7 +2421,7 @@
 
             const grandTotal = rows.reduce((sum, r) => sum + r.total, 0);
             if (badge) {
-                badge.innerText = `মোট: ${toBengaliDigits(rows.length)}টি বিল | ${formatNumberBengali(grandTotal, true)}`;
+                badge.innerText = `মোট: ${translateToBengaliDigits(rows.length)}টি বিল | ${formatNumberBengali(grandTotal, true)}`;
             }
 
             if (rows.length === 0) {
@@ -2431,15 +2431,15 @@
 
             tbody.innerHTML = rows.map((r, i) => `
                 <tr>
-                    <td>${toBengaliDigits(i + 1)}</td>
+                    <td>${translateToBengaliDigits(i + 1)}</td>
                     <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${r.clientName.replace(/'/g, "\\'")}')">${r.clientName}</td>
-                    <td style="white-space:nowrap;">${toBengaliDigits(r.dateFmt)}</td>
+                    <td style="white-space:nowrap;">${translateToBengaliDigits(r.dateFmt)}</td>
                     <td>${r.details}</td>
                     <td>${r.fabric}</td>
                     <td>${r.size}</td>
-                    <td>${toBengaliDigits(r.billNo)}</td>
-                    <td>${toBengaliDigits(r.qty)}</td>
-                    <td>${toBengaliDigits(r.rate)}</td>
+                    <td>${translateToBengaliDigits(r.billNo)}</td>
+                    <td>${translateToBengaliDigits(r.qty)}</td>
+                    <td>${translateToBengaliDigits(r.rate)}</td>
                     <td style="text-align:right;font-weight:700;">${formatNumberBengali(r.total)}</td>
                 </tr>
             `).join('');
