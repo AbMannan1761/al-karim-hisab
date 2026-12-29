@@ -11,6 +11,7 @@ __pycache__/
 # Large files
 *.pdf
 *.zip
+data/memo_951_1000_pages/
 
 # Local config & IDEs
 .gemini/

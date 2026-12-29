@@ -1946,6 +1946,10 @@
         </div>
         <div class="header-right-controls" style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
             <div class="header-tools-group" style="display: flex; align-items: center; gap: 6px;">
+                <button id="memoDraftBtn" onclick="openMemoDraftView()"
+                    style="background: rgba(251, 191, 36, 0.28); border: 1px solid rgba(253, 230, 138, 0.7); color: #fef3c7; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition);"
+                    onmouseover="this.style.background='rgba(251, 191, 36, 0.45)'"
+                    onmouseout="this.style.background='rgba(251, 191, 36, 0.28)'">মেমো</button>
                 <button id="ocrScannerBtn" onclick="openOcrModal()"
                     style="background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.38); color: #fff; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition);"
                     onmouseover="this.style.background='rgba(255,255,255,0.35)'"
@@ -2500,6 +2504,99 @@
                 </div>
             </div>
 
+            <div id="memoDraftView" style="display: none; flex-direction: column; gap: 12px;">
+                <div class="print-letterhead">
+                    <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
+                    <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | ক্যাশ মেমো ড্রাফট তালিকা (৯৫২–১০০০)</div>
+                    <div class="print-datetime"></div>
+                </div>
+                <div class="table-section" style="padding: 14px 16px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <h3 style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #f59e0b; padding-left: 8px;">ক্যাশ মেমো ড্রাফট (মেমো ৯৫২–১০০০)</h3>
+                            <span id="memoDraftSummaryBadge"
+                                style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fffbeb; border: 1.5px solid #f59e0b; color: #000000; font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 10px; letter-spacing: 0.3px;">মোট: ০টি এন্ট্রি</span>
+                        </div>
+                        <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <button id="memoDraftPdfBtn" onclick="downloadMemoDraftPDF()" title="ডাউনলোড (PDF)" aria-label="ডাউনলোড (PDF)"
+                                style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: none; background: var(--primary); color: #ffffff;">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <path d="M12 18v-6" />
+                                    <path d="m9 15 3 3 3-3" />
+                                </svg>
+                            </button>
+                            <button onclick="printMasterView('ক্যাশ মেমো ড্রাফট - আল কারিম')" title="প্রিন্ট করুন" aria-label="প্রিন্ট করুন"
+                                style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 6 2 18 2 18 9" />
+                                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                    <rect x="6" y="14" width="12" height="8" />
+                                </svg>
+                            </button>
+                            <button onclick="showDashboard()"
+                                style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; background: linear-gradient(135deg, #065f46, #047857); color: #ffffff; border: 1.5px solid #064e3b; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 3px 10px rgba(6, 95, 70, 0.35); letter-spacing: 0.2px;">
+                                ← ড্যাশবোর্ড
+                            </button>
+                        </div>
+                    </div>
+                    <div class="all-bills-filters" style="background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-bottom: 10px;">
+                        খসড়া (Draft) তালিকা — এটি এখনও লাইভ ডাটাবেজের সাথে যুক্ত হয়নি। যাচাই করে নিশ্চিত করলে মূল ডাটাবেজে যোগ করা হবে। (নোট: মেমো ৯৫৫ দুইবার স্ক্যান থাকায় একবার রাখা হয়েছে, এবং ৯৫১ নম্বর পাতাটি PDF-এ ছিল না।)
+                    </div>
+                    <div class="all-bills-filters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
+                            <input type="text" id="memoDraftSearch" oninput="renderMemoDraftTable()" placeholder="মেমো নং, পার্টি, মডেল..."
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">পার্টির নাম</label>
+                            <select id="memoDraftPartyFilter" onchange="renderMemoDraftTable()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
+                                <option value="">সব পার্টি / প্রতিষ্ঠান</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">মেমো সিরিয়াল</label>
+                            <select id="memoDraftSort" onchange="renderMemoDraftTable()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
+                                <option value="memo_desc">১০০০ → ৯৫২ (বড় থেকে ছোট)</option>
+                                <option value="memo_asc">৯৫২ → ১০০০ (ছোট থেকে বড়)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button onclick="resetMemoDraftFilters()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer;">
+                                রিসেট ফিল্টার
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper master-table-wrap" style="max-width: 1120px;">
+                        <table class="master-report-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: center;">তারিখ</th>
+                                    <th style="text-align: center;">মেমো নং</th>
+                                    <th>পার্টির নাম (প্রতিষ্ঠান)</th>
+                                    <th>ঠিকানা</th>
+                                    <th>মালের বিবরণ</th>
+                                    <th>মডেল নং</th>
+                                    <th style="text-align: right;">পরিমাণ</th>
+                                    <th style="text-align: right;">দর</th>
+                                    <th style="text-align: right;">টাকা</th>
+                                </tr>
+                            </thead>
+                            <tbody id="memoDraftTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="print-signature-footer">
+                    <div class="print-sig-box"><div class="print-sig-line">গ্রাহকের স্বাক্ষর</div></div>
+                    <div class="print-sig-box"><div class="print-sig-line">প্রেরকের স্বাক্ষর</div></div>
+                </div>
+            </div>
+
             <div id="ledgerView" style="display: none;">
                 <!-- Print / PDF Letterhead -->
                 <div class="print-letterhead">
@@ -2792,6 +2889,7 @@
             document.getElementById('allBillsView').style.display = 'none';
             document.getElementById('allCreditsView').style.display = 'none';
             document.getElementById('allSummaryView').style.display = 'none';
+            document.getElementById('memoDraftView').style.display = 'none';
             document.getElementById('noSelectionView').style.display = 'flex';
             renderDashboard();
         }
@@ -2818,6 +2916,7 @@
             document.getElementById('ledgerView').style.display = 'none';
             document.getElementById('allCreditsView').style.display = 'none';
             document.getElementById('allSummaryView').style.display = 'none';
+            document.getElementById('memoDraftView').style.display = 'none';
             document.getElementById('allBillsView').style.display = 'flex';
 
             const selectEl = document.getElementById('allBillsClientFilter');
@@ -3046,6 +3145,7 @@
             document.getElementById('ledgerView').style.display = 'none';
             document.getElementById('allBillsView').style.display = 'none';
             document.getElementById('allSummaryView').style.display = 'none';
+            document.getElementById('memoDraftView').style.display = 'none';
             document.getElementById('allCreditsView').style.display = 'flex';
 
             const selectEl = document.getElementById('allCreditsClientFilter');
@@ -3148,6 +3248,7 @@
             document.getElementById('ledgerView').style.display = 'none';
             document.getElementById('allBillsView').style.display = 'none';
             document.getElementById('allCreditsView').style.display = 'none';
+            document.getElementById('memoDraftView').style.display = 'none';
             document.getElementById('allSummaryView').style.display = 'flex';
 
             const modeEl = document.getElementById('allSummaryModeFilter');
@@ -3262,6 +3363,106 @@
                 filename: (mode === 'due' ? 'All_Due_' : 'All_Clients_Summary_') + 'Hisab.pdf',
                 btnId: 'allSummaryPdfBtn',
                 fallbackPrintTitle: 'গ্রাহক ও বকেয়া সারসংক্ষেপ - আল কারিম'
+            });
+        }
+
+        let memoDraftData = [];
+
+        async function openMemoDraftView() {
+            document.getElementById('noSelectionView').style.display = 'none';
+            document.getElementById('ledgerView').style.display = 'none';
+            document.getElementById('allBillsView').style.display = 'none';
+            document.getElementById('allCreditsView').style.display = 'none';
+            document.getElementById('allSummaryView').style.display = 'none';
+            document.getElementById('memoDraftView').style.display = 'flex';
+
+            if (!memoDraftData.length) {
+                try {
+                    const res = await fetch('./data/memo_draft_951_1000.json?v=' + Date.now());
+                    if (res.ok) memoDraftData = await res.json();
+                } catch (e) { console.error(e); }
+            }
+
+            const selectEl = document.getElementById('memoDraftPartyFilter');
+            if (selectEl && memoDraftData.length) {
+                const prevVal = selectEl.value;
+                const names = Array.from(new Set(memoDraftData.map(r => String(r.party_name || '').trim()).filter(Boolean)))
+                    .sort((a, b) => a.localeCompare(b, 'bn'));
+                selectEl.innerHTML = '<option value="">সব পার্টি / প্রতিষ্ঠান</option>' +
+                    names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
+                if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
+            }
+            renderMemoDraftTable();
+        }
+
+        function resetMemoDraftFilters() {
+            document.getElementById('memoDraftSearch').value = '';
+            document.getElementById('memoDraftPartyFilter').value = '';
+            document.getElementById('memoDraftSort').value = 'memo_desc';
+            renderMemoDraftTable();
+        }
+
+        function renderMemoDraftTable() {
+            const tbody = document.getElementById('memoDraftTableBody');
+            const badge = document.getElementById('memoDraftSummaryBadge');
+            if (!tbody) return;
+
+            const q = (document.getElementById('memoDraftSearch')?.value || '').trim().toLowerCase();
+            const partyFilter = (document.getElementById('memoDraftPartyFilter')?.value || '').trim();
+            const sortDir = document.getElementById('memoDraftSort')?.value || 'memo_desc';
+
+            const rows = memoDraftData.filter(r => {
+                if (partyFilter && r.party_name !== partyFilter) return false;
+                if (q) {
+                    const hay = `${r.date} ${r.memo_no} ${r.party_name} ${r.address} ${r.description} ${r.model}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            rows.sort((a, b) => {
+                const ma = parseInt(a.memo_no, 10) || 0;
+                const mb = parseInt(b.memo_no, 10) || 0;
+                return sortDir === 'memo_asc' ? (ma - mb) : (mb - ma);
+            });
+
+            const totalQty = rows.reduce((s, r) => s + cleanNum(r.qty), 0);
+            const totalAmt = rows.reduce((s, r) => s + cleanNum(r.amount), 0);
+            if (badge) {
+                badge.innerHTML = `<span>মোট: ${translateToBengaliDigits(rows.length)}টি এন্ট্রি</span><span style="color:#64748b;">|</span><span>${formatNumberBengali(totalQty)} পিস</span><span style="color:#64748b;">|</span><span>${formatNumberBengali(totalAmt, true)}</span>`;
+            }
+
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map(r => `
+                <tr>
+                    <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.date || '')}</td>
+                    <td style="text-align:center;font-weight:700;">${translateToBengaliDigits(r.memo_no || '')}</td>
+                    <td style="font-weight:700;white-space:nowrap;">${r.party_name || ''}</td>
+                    <td>${r.address || ''}</td>
+                    <td>${r.description || ''}</td>
+                    <td style="white-space:nowrap;">${r.model || ''}</td>
+                    <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.qty))}</td>
+                    <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.rate))}</td>
+                    <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(cleanNum(r.amount))}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function downloadMemoDraftPDF() {
+            const partyFilter = (document.getElementById('memoDraftPartyFilter')?.value || '').trim();
+            await exportMasterTablePDF({
+                title: 'ক্যাশ মেমো ড্রাফট তালিকা (৯৫২–১০০০)',
+                filterNote: partyFilter ? `পার্টি: ${partyFilter}` : 'সকল পার্টি (মেমো ৯৫২–১০০০)',
+                summaryText: document.getElementById('memoDraftSummaryBadge')?.innerText || '',
+                theadHtml: `<tr><th style="text-align:center;">তারিখ</th><th style="text-align:center;">মেমো নং</th><th>পার্টির নাম</th><th>ঠিকানা</th><th>মালের বিবরণ</th><th>মডেল নং</th><th style="text-align:right;">পরিমাণ</th><th style="text-align:right;">দর</th><th style="text-align:right;">টাকা</th></tr>`,
+                tbodyHtml: document.getElementById('memoDraftTableBody')?.innerHTML || '',
+                filename: (partyFilter ? partyFilter.replace(/[\\/:*?"<>|]+/g, '_') + '_' : 'Memo_Draft_952_1000_') + 'Hisab.pdf',
+                btnId: 'memoDraftPdfBtn',
+                fallbackPrintTitle: 'ক্যাশ মেমো ড্রাফট - আল কারিম'
             });
         }
 
@@ -3828,6 +4029,7 @@
             document.getElementById('allBillsView').style.display = 'none';
             document.getElementById('allCreditsView').style.display = 'none';
             document.getElementById('allSummaryView').style.display = 'none';
+            document.getElementById('memoDraftView').style.display = 'none';
             document.getElementById('ledgerView').style.display = 'block';
         }
 
@@ -4279,6 +4481,7 @@
                     document.getElementById('allBillsView').style.display = 'none';
                     document.getElementById('allCreditsView').style.display = 'none';
                     document.getElementById('allSummaryView').style.display = 'none';
+                    document.getElementById('memoDraftView').style.display = 'none';
                     document.getElementById('noSelectionView').style.display = 'flex';
                     await loadData(true);
                 } else {
@@ -5069,11 +5272,13 @@
                     <div class="form-group">
                         <label for="transDateInput">তারিখ (Date) *</label>
                         <div style="display: flex; align-items: center; gap: 6px; position: relative;">
-                            <input type="text" id="transDateInput" class="form-control" required placeholder="DD/MM/YYYY" style="flex: 1;" oninput="syncTransDatePickerFromText()">
+                            <input type="text" id="transDateInput" class="form-control" required
+                                placeholder="DD/MM/YYYY" style="flex: 1;" oninput="syncTransDatePickerFromText()">
                             <input type="date" id="transDatePicker" onchange="applyTransDatePicker(this.value)"
                                 style="position: absolute; right: 0; top: 0; width: 38px; height: 100%; opacity: 0; cursor: pointer; z-index: 2;"
                                 title="ক্যালেন্ডার থেকে তারিখ বাছাই করুন">
-                            <button type="button" onclick="openTransDatePicker()" title="ক্যালেন্ডার থেকে তারিখ বাছাই করুন"
+                            <button type="button" onclick="openTransDatePicker()"
+                                title="ক্যালেন্ডার থেকে তারিখ বাছাই করুন"
                                 style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1.5px solid var(--border); background: #f8fafc; color: #065f46; border-radius: 8px; cursor: pointer; flex-shrink: 0; font-size: 16px;">
                                 📅
                             </button>
