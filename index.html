@@ -4333,6 +4333,38 @@
             document.getElementById('transTotalInput').value = prevTotal + rowTotal;
         }
 
+        function syncTransDatePickerFromText() {
+            const textVal = (document.getElementById('transDateInput')?.value || '').trim();
+            const picker = document.getElementById('transDatePicker');
+            if (!picker) return;
+            const en = textVal.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+            const m = en.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
+            if (m) {
+                let y = parseInt(m[3], 10);
+                if (y < 100) y += 2000;
+                picker.value = `${y}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+            }
+        }
+
+        function openTransDatePicker() {
+            syncTransDatePickerFromText();
+            const picker = document.getElementById('transDatePicker');
+            if (!picker) return;
+            if (typeof picker.showPicker === 'function') {
+                try { picker.showPicker(); return; } catch (e) { }
+            }
+            picker.focus();
+            picker.click();
+        }
+
+        function applyTransDatePicker(isoVal) {
+            if (!isoVal) return;
+            const parts = isoVal.split('-');
+            if (parts.length === 3) {
+                document.getElementById('transDateInput').value = `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+        }
+
         let editingTransRowId = null;
 
         function openTransactionModal(type, isNew, rowData = null) {
@@ -4414,6 +4446,7 @@
                 }
             }
             document.getElementById('transNoVal').value = isNew ? '' : rowData.no;
+            syncTransDatePickerFromText();
             openModal('transactionModal');
         }
 
@@ -5035,7 +5068,16 @@
                     </div>
                     <div class="form-group">
                         <label for="transDateInput">তারিখ (Date) *</label>
-                        <input type="text" id="transDateInput" class="form-control" required placeholder="DD.MM.YY">
+                        <div style="display: flex; align-items: center; gap: 6px; position: relative;">
+                            <input type="text" id="transDateInput" class="form-control" required placeholder="DD/MM/YYYY" style="flex: 1;" oninput="syncTransDatePickerFromText()">
+                            <input type="date" id="transDatePicker" onchange="applyTransDatePicker(this.value)"
+                                style="position: absolute; right: 0; top: 0; width: 38px; height: 100%; opacity: 0; cursor: pointer; z-index: 2;"
+                                title="ক্যালেন্ডার থেকে তারিখ বাছাই করুন">
+                            <button type="button" onclick="openTransDatePicker()" title="ক্যালেন্ডার থেকে তারিখ বাছাই করুন"
+                                style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1.5px solid var(--border); background: #f8fafc; color: #065f46; border-radius: 8px; cursor: pointer; flex-shrink: 0; font-size: 16px;">
+                                📅
+                            </button>
+                        </div>
                     </div>
                 </div>
 
