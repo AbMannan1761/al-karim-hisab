@@ -3540,6 +3540,7 @@
                         "Notes": r.notes || ""
                     })),
                     Debit_Transactions: (debits || []).map(r => ({
+                        id: r.id,
                         "Client Name": r.client_name,
                         "Ledger Page": r.ledger_page,
                         "No": r.row_no,
@@ -3556,6 +3557,7 @@
                         "Remarks": r.remarks || ""
                     })),
                     Credit_Transactions: (credits || []).map(r => ({
+                        id: r.id,
                         "Client Name": r.client_name,
                         "Ledger Page": r.ledger_page,
                         "No": r.row_no,
@@ -3678,6 +3680,7 @@
 
             if (googleSheetsURL && sheetsDB) {
                 debitTable = (sheetsDB.Debit_Transactions || []).filter(x => String(x["Client Name"]) === name).map(row => ({
+                    id: row.id || null,
                     no: String(row["No"] || ""),
                     date: formatDateString(String(row["Date"] || "")),
                     bi_ka: String(row["Details"] || row["বিবরণ"] || ""),
@@ -3693,6 +3696,7 @@
                 }));
 
                 creditTable = (sheetsDB.Credit_Transactions || []).filter(x => String(x["Client Name"]) === name).map(row => ({
+                    id: row.id || null,
                     no: String(row["No"] || ""),
                     date: formatDateString(String(row["Date"] || "")),
                     amount: String(row["Amount"] || ""),
@@ -4083,7 +4087,10 @@
                     });
                 } else if (action === 'edit_debit') {
                     const encName = encodeURIComponent(payload.party_name);
-                    await sbRequest(`al_karim_debits?client_name=eq.${encName}&ledger_page=eq.${cleanNum(payload.ledger_page)}&row_no=eq.${cleanNum(payload.no)}`, 'PATCH', {
+                    const filter = payload.id
+                        ? `id=eq.${cleanNum(payload.id)}`
+                        : `client_name=eq.${encName}&row_no=eq.${cleanNum(payload.no)}`;
+                    await sbRequest(`al_karim_debits?${filter}`, 'PATCH', {
                         date: String(payload.date || ''),
                         bi_ka: String(payload.bi_ka || ''),
                         description: String(payload.description || ''),
@@ -4098,7 +4105,10 @@
                     });
                 } else if (action === 'delete_debit') {
                     const encName = encodeURIComponent(payload.party_name);
-                    await sbRequest(`al_karim_debits?client_name=eq.${encName}&ledger_page=eq.${cleanNum(payload.ledger_page)}&row_no=eq.${cleanNum(payload.no)}`, 'DELETE');
+                    const filter = payload.id
+                        ? `id=eq.${cleanNum(payload.id)}`
+                        : `client_name=eq.${encName}&row_no=eq.${cleanNum(payload.no)}`;
+                    await sbRequest(`al_karim_debits?${filter}`, 'DELETE');
                 } else if (action === 'add_credit') {
                     await sbRequest('al_karim_credits', 'POST', {
                         client_name: payload.party_name,
@@ -4110,14 +4120,20 @@
                     });
                 } else if (action === 'edit_credit') {
                     const encName = encodeURIComponent(payload.party_name);
-                    await sbRequest(`al_karim_credits?client_name=eq.${encName}&ledger_page=eq.${cleanNum(payload.ledger_page)}&row_no=eq.${cleanNum(payload.no)}`, 'PATCH', {
+                    const filter = payload.id
+                        ? `id=eq.${cleanNum(payload.id)}`
+                        : `client_name=eq.${encName}&row_no=eq.${cleanNum(payload.no)}`;
+                    await sbRequest(`al_karim_credits?${filter}`, 'PATCH', {
                         date: String(payload.date || ''),
                         amount: cleanNum(payload.amount),
                         remarks: String(payload.remarks || '')
                     });
                 } else if (action === 'delete_credit') {
                     const encName = encodeURIComponent(payload.party_name);
-                    await sbRequest(`al_karim_credits?client_name=eq.${encName}&ledger_page=eq.${cleanNum(payload.ledger_page)}&row_no=eq.${cleanNum(payload.no)}`, 'DELETE');
+                    const filter = payload.id
+                        ? `id=eq.${cleanNum(payload.id)}`
+                        : `client_name=eq.${encName}&row_no=eq.${cleanNum(payload.no)}`;
+                    await sbRequest(`al_karim_credits?${filter}`, 'DELETE');
                 } else if (action === 'bulk_add_debit') {
                     const rows = (payload.rows || []).map(r => ({
                         client_name: payload.party_name,
@@ -4272,8 +4288,9 @@
                 const isDebit = transToDelete.type === 'debit';
                 const payload = {
                     action: isDebit ? 'delete_debit' : 'delete_credit',
+                    id: transToDelete.id || null,
                     party_name: currentSelectedClient.party_name,
-                    ledger_page: isDebit ? currentSelectedClient.page : (currentSelectedClient.page + 1),
+                    ledger_page: currentSelectedClient.page,
                     no: String(transToDelete.no)
                 };
                 const res = await callSheetsAPI(payload);
@@ -4316,7 +4333,10 @@
             document.getElementById('transTotalInput').value = prevTotal + rowTotal;
         }
 
+        let editingTransRowId = null;
+
         function openTransactionModal(type, isNew, rowData = null) {
+            editingTransRowId = isNew ? null : (rowData?.id || null);
             document.getElementById('transTypeVal').value = type;
             const titleEl = document.getElementById('transactionModalTitle');
             const noEl = document.getElementById('transNoDisplay');
@@ -4413,6 +4433,7 @@
             saveBtn.innerText = 'সেভ হচ্ছে...';
 
             let payload = {
+                id: isEdit ? editingTransRowId : null,
                 party_name: currentSelectedClient.party_name,
                 no: no,
                 date: date
@@ -4444,7 +4465,7 @@
                 }
 
                 payload.action = isEdit ? 'edit_credit' : 'add_credit';
-                payload.ledger_page = currentSelectedClient.page + 1;
+                payload.ledger_page = currentSelectedClient.page;
                 payload.amount = parseFloat(amt);
                 payload.remarks = document.getElementById('transCreditRemarksInput').value.trim();
             }
@@ -4480,7 +4501,7 @@
         function deleteDebitRow(idx) {
             const rowData = currentSelectedDebits[idx];
             clientToDelete = null;
-            transToDelete = { type: 'debit', no: rowData.no };
+            transToDelete = { type: 'debit', id: rowData.id || null, no: rowData.no };
             document.getElementById('deleteModalMsg').innerText = `আপনি কি নিশ্চিতভাবে ডেবিট এন্ট্রি নং "${rowData.no}" ডিলিট করতে চান?`;
             openModal('deleteModal');
         }
@@ -4493,7 +4514,7 @@
         function deleteCreditRow(idx) {
             const rowData = currentSelectedCredits[idx];
             clientToDelete = null;
-            transToDelete = { type: 'credit', no: rowData.no };
+            transToDelete = { type: 'credit', id: rowData.id || null, no: rowData.no };
             document.getElementById('deleteModalMsg').innerText = `আপনি কি নিশ্চিতভাবে ক্রেডিট এন্ট্রি নং "${rowData.no}" ডিলিট করতে চান?`;
             openModal('deleteModal');
         }
