@@ -1505,10 +1505,44 @@
             display: none;
         }
 
+        .print-datetime {
+            font-size: 10.5px;
+            color: #475569;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        .print-signature-footer {
+            display: none;
+        }
+
         @media print {
             @page {
                 size: A4 portrait;
                 margin: 0;
+            }
+
+            .print-signature-footer {
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: flex-end !important;
+                margin-top: 36px !important;
+                padding: 12px 24px 0 24px !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            .print-sig-box {
+                text-align: center !important;
+                min-width: 170px !important;
+                font-size: 11px !important;
+                color: #000000 !important;
+            }
+
+            .print-sig-line {
+                border-top: 1.5px solid #000000 !important;
+                padding-top: 5px !important;
+                font-weight: 700 !important;
             }
 
             .print-letterhead {
@@ -2093,6 +2127,7 @@
                 <div class="print-letterhead">
                     <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
                     <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | সমস্ত বিল তালিকা (তারিখ অনুযায়ী)</div>
+                    <div class="print-datetime"></div>
                 </div>
                 <div class="table-section" style="padding: 14px 16px;">
                     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
@@ -2182,12 +2217,17 @@
                         </table>
                     </div>
                 </div>
+                <div class="print-signature-footer">
+                    <div class="print-sig-box"><div class="print-sig-line">গ্রাহকের স্বাক্ষর</div></div>
+                    <div class="print-sig-box"><div class="print-sig-line">প্রেরকের স্বাক্ষর</div></div>
+                </div>
             </div>
 
             <div id="allCreditsView" style="display: none; flex-direction: column; gap: 12px;">
                 <div class="print-letterhead">
                     <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
                     <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | সমস্ত আদায় / খরচ প্রদান তালিকা</div>
+                    <div class="print-datetime"></div>
                 </div>
                 <div class="table-section" style="padding: 14px 16px;">
                     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
@@ -2272,12 +2312,17 @@
                         </table>
                     </div>
                 </div>
+                <div class="print-signature-footer">
+                    <div class="print-sig-box"><div class="print-sig-line">গ্রাহকের স্বাক্ষর</div></div>
+                    <div class="print-sig-box"><div class="print-sig-line">প্রেরকের স্বাক্ষর</div></div>
+                </div>
             </div>
 
             <div id="allSummaryView" style="display: none; flex-direction: column; gap: 12px;">
                 <div class="print-letterhead">
                     <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
                     <div class="print-company-sub" id="allSummaryPrintSub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | বকেয়া ও গ্রাহক হিসাব সারসংক্ষেপ</div>
+                    <div class="print-datetime"></div>
                 </div>
                 <div class="table-section" style="padding: 14px 16px;">
                     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
@@ -2351,11 +2396,16 @@
                                     <th style="text-align: right;">মোট জমা (আদায়)</th>
                                     <th style="text-align: right;">বকেয়া (বাকি)</th>
                                     <th style="text-align: right;">আদায় %</th>
+                                    <th style="text-align: right;">বাকি %</th>
                                 </tr>
                             </thead>
                             <tbody id="allSummaryTableBody"></tbody>
                         </table>
                     </div>
+                </div>
+                <div class="print-signature-footer">
+                    <div class="print-sig-box"><div class="print-sig-line">গ্রাহকের স্বাক্ষর</div></div>
+                    <div class="print-sig-box"><div class="print-sig-line">প্রেরকের স্বাক্ষর</div></div>
                 </div>
             </div>
 
@@ -2364,6 +2414,7 @@
                 <div class="print-letterhead">
                     <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
                     <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | হিসাব বিবরণী (লেজার)</div>
+                    <div class="print-datetime"></div>
                 </div>
                 <!-- Profile Banner -->
                 <div class="profile-banner">
@@ -2535,6 +2586,10 @@
                             </tbody>
                         </table>
                     </div>
+                </div>
+                <div class="print-signature-footer">
+                    <div class="print-sig-box"><div class="print-sig-line">গ্রাহকের স্বাক্ষর</div></div>
+                    <div class="print-sig-box"><div class="print-sig-line">প্রেরকের স্বাক্ষর</div></div>
                 </div>
             </div>
         </div>
@@ -2754,7 +2809,29 @@
             `).join('');
         }
 
+        function getPrintDateTimeText() {
+            const now = new Date();
+            const dd = String(now.getDate()).padStart(2, '0');
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const yyyy = now.getFullYear();
+            let hrs = now.getHours();
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            const ampm = hrs >= 12 ? 'PM' : 'AM';
+            hrs = hrs % 12 || 12;
+            const dateStr = translateToBengaliDigits(`${dd}/${mm}/${yyyy}`);
+            const timeStr = translateToBengaliDigits(`${String(hrs).padStart(2, '0')}:${mins}`) + ' ' + ampm;
+            return `প্রিন্ট তারিখ ও সময়: ${dateStr}, ${timeStr}`;
+        }
+
+        function updatePrintDateTime() {
+            const text = getPrintDateTimeText();
+            document.querySelectorAll('.print-datetime').forEach(el => {
+                el.innerText = text;
+            });
+        }
+
         function printMasterView(jobTitle) {
+            updatePrintDateTime();
             if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') {
                 window.AndroidBridge.printPage(jobTitle || 'হিসাব - আল কারিম');
                 return;
@@ -2803,6 +2880,7 @@
                     <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;">
                         <div style="font-size:18px;font-weight:800;color:#000;">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
                         <div style="font-size:11px;color:#333;">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | ${title}</div>
+                        <div style="font-size:10px;color:#475569;margin-top:2px;font-weight:600;">${getPrintDateTimeText()}</div>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid #000;padding:6px 8px;margin-bottom:8px;font-size:10.5px;gap:8px;flex-wrap:wrap;">
                         <div><strong>ফিল্টার:</strong> ${filterNote}</div>
@@ -2812,6 +2890,10 @@
                         <thead>${theadHtml}</thead>
                         <tbody>${tbodyHtml}</tbody>
                     </table>
+                    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:34px;padding:0 20px;page-break-inside:avoid;">
+                        <div style="text-align:center;min-width:160px;font-size:11px;"><div style="border-top:1.5px solid #000;padding-top:4px;font-weight:700;">গ্রাহকের স্বাক্ষর</div></div>
+                        <div style="text-align:center;min-width:160px;font-size:11px;"><div style="border-top:1.5px solid #000;padding-top:4px;font-weight:700;">প্রেরকের স্বাক্ষর</div></div>
+                    </div>
                 </div>
             `;
 
@@ -3050,11 +3132,13 @@
             }
 
             if (rows.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো গ্রাহক পাওয়া যায়নি</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো গ্রাহক পাওয়া যায়নি</td></tr>';
                 return;
             }
 
-            tbody.innerHTML = rows.map((r, i) => `
+            tbody.innerHTML = rows.map((r, i) => {
+                const duePct = r.sales > 0 ? Math.max(0, 100 - r.pct) : 0;
+                return `
                 <tr>
                     <td style="text-align:center;">${translateToBengaliDigits(i + 1)}</td>
                     <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${r.party_name.replace(/'/g, "\\'")}')">${r.party_name}</td>
@@ -3062,9 +3146,11 @@
                     <td style="text-align:right;font-weight:600;white-space:nowrap;">${formatNumberBengali(r.sales)}</td>
                     <td style="text-align:right;font-weight:700;color:#059669;white-space:nowrap;">${formatNumberBengali(r.paid)}</td>
                     <td style="text-align:right;font-weight:700;color:#dc2626;white-space:nowrap;">${formatNumberBengali(r.due)}</td>
-                    <td style="text-align:right;font-weight:600;white-space:nowrap;">${translateToBengaliDigits(r.pct.toFixed(1))}%</td>
+                    <td style="text-align:right;font-weight:600;color:#059669;white-space:nowrap;">${translateToBengaliDigits(r.pct.toFixed(1))}%</td>
+                    <td style="text-align:right;font-weight:700;color:#dc2626;white-space:nowrap;">${translateToBengaliDigits(duePct.toFixed(1))}%</td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
         }
 
         async function downloadAllSummaryPDF() {
@@ -3073,7 +3159,7 @@
                 title: mode === 'due' ? 'বকেয়া তালিকা (সকল বাকি)' : 'সকল গ্রাহকের হিসাব সারসংক্ষেপ',
                 filterNote: mode === 'due' ? 'শুধু বকেয়া আছে এমন গ্রাহক' : 'সকল গ্রাহক তালিকা',
                 summaryText: document.getElementById('allSummaryBadge')?.innerText || '',
-                theadHtml: `<tr><th>নং</th><th>গার্মেন্টস / পার্টির নাম</th><th>ঠিকানা</th><th style="text-align:right;">মোট কাজ</th><th style="text-align:right;">মোট আদায়</th><th style="text-align:right;">বকেয়া</th><th style="text-align:right;">আদায় %</th></tr>`,
+                theadHtml: `<tr><th>নং</th><th>গার্মেন্টস / পার্টির নাম</th><th>ঠিকানা</th><th style="text-align:right;">মোট কাজ</th><th style="text-align:right;">মোট আদায়</th><th style="text-align:right;">বকেয়া</th><th style="text-align:right;">আদায় %</th><th style="text-align:right;">বাকি %</th></tr>`,
                 tbodyHtml: document.getElementById('allSummaryTableBody')?.innerHTML || '',
                 filename: (mode === 'due' ? 'All_Due_' : 'All_Clients_Summary_') + 'Hisab.pdf',
                 btnId: 'allSummaryPdfBtn',
@@ -3642,6 +3728,7 @@
         }
 
         function printClientLedger() {
+            updatePrintDateTime();
             const clientName = currentSelectedClient ? (currentSelectedClient.name || 'Hisab_Potro') : 'Hisab_Potro';
             if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') {
                 window.AndroidBridge.printPage(clientName + ' - হিসাব');
@@ -3711,6 +3798,7 @@
                     <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px;">
                         <div style="font-size:18px;font-weight:800;color:#000;">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
                         <div style="font-size:11px;color:#333;">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | হিসাব বিবরণী (লেজার)</div>
+                        <div style="font-size:10px;color:#475569;margin-top:2px;font-weight:600;">${getPrintDateTimeText()}</div>
                     </div>
                     <div style="border:1px solid #000;padding:8px 10px;margin-bottom:10px;border-radius:4px;">
                         <div style="font-size:15px;font-weight:700;margin-bottom:6px;">পার্টির নাম: ${cName}</div>
@@ -3769,6 +3857,10 @@
                         </thead>
                         <tbody>${creditTbodyClone ? creditTbodyClone.innerHTML : ''}</tbody>
                     </table>
+                    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:34px;padding:0 20px;page-break-inside:avoid;">
+                        <div style="text-align:center;min-width:160px;font-size:11px;"><div style="border-top:1.5px solid #000;padding-top:4px;font-weight:700;">গ্রাহকের স্বাক্ষর</div></div>
+                        <div style="text-align:center;min-width:160px;font-size:11px;"><div style="border-top:1.5px solid #000;padding-top:4px;font-weight:700;">প্রেরকের স্বাক্ষর</div></div>
+                    </div>
                 </div>
             `;
 
