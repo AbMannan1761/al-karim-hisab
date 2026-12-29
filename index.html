@@ -594,13 +594,25 @@
         }
 
         @keyframes spinCardBorder {
-            0% { --card-angle: 0deg; }
-            100% { --card-angle: 360deg; }
+            0% {
+                --card-angle: 0deg;
+            }
+
+            100% {
+                --card-angle: 360deg;
+            }
         }
 
         @keyframes cardFloatPulse {
-            0%, 100% { transform: translate3d(0, 0, 0); }
-            50% { transform: translate3d(0, -2.5px, 0); }
+
+            0%,
+            100% {
+                transform: translate3d(0, 0, 0);
+            }
+
+            50% {
+                transform: translate3d(0, -2.5px, 0);
+            }
         }
 
         .dash-kpi-card {
@@ -1562,6 +1574,7 @@
             .all-bills-actions {
                 display: none !important;
             }
+
             body {
                 background: #ffffff !important;
                 color: #000000 !important;
@@ -1957,7 +1970,8 @@
                 <h2>👥 গ্রাহক তালিকা</h2>
                 <div style="display: flex; gap: 5px; align-items: center;">
                     <button id="sidebarDashboardBtn" onclick="showDashboard()" title="ড্যাশবোর্ডে যান"
-                        style="background: linear-gradient(135deg, #f59e0b, #fbbf24); border: 1.5px solid #fde68a; color: #0f172a; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35); white-space: nowrap;">📊 ড্যাশবোর্ড</button>
+                        style="background: linear-gradient(135deg, #f59e0b, #fbbf24); border: 1.5px solid #fde68a; color: #0f172a; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35); white-space: nowrap;">📊
+                        ড্যাশবোর্ড</button>
                     <button id="toggleClientListBtn" class="mobile-list-toggle" onclick="toggleClientList()"
                         style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; align-items: center; gap: 3px;">📋
                         তালিকা</button>
@@ -1996,9 +2010,11 @@
                 <!-- Welcome / Overview Header -->
                 <!-- 4 Vibrant Gradient KPI Cards (Fintech Style) -->
                 <div class="dash-kpi-grid">
-                    <div class="dash-kpi-card blue" onclick="openAllBillsView()" style="cursor: pointer;" title="সব বিল তারিখ অনুযায়ী দেখুন">
+                    <div class="dash-kpi-card blue" onclick="openAllBillsView()" style="cursor: pointer;"
+                        title="সব বিল তারিখ অনুযায়ী দেখুন">
                         <span
-                            style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.22); color: #ffffff; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">সব বিল দেখুন ↗</span>
+                            style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.22); color: #ffffff; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">সব
+                            বিল দেখুন ↗</span>
                         <div style="min-width: 0; width: 100%;">
                             <div class="dash-kpi-label">মোট কাজের পরিমাণ (বিক্রয়)</div>
                             <div class="dash-kpi-value" id="dashTotalSales">০ ৳</div>
@@ -2008,27 +2024,33 @@
                             </div>
                         </div>
                     </div>
-                    <div class="dash-kpi-card green" onclick="openAllCreditsView()" style="cursor: pointer;" title="সব জমা / আদায় তারিখ অনুযায়ী দেখুন">
+                    <div class="dash-kpi-card green" onclick="openAllCreditsView()" style="cursor: pointer;"
+                        title="সব জমা / আদায় তারিখ অনুযায়ী দেখুন">
                         <span id="dashPaidPercentBadge"
                             style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.24); color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">০%</span>
                         <div style="min-width: 0; width: 100%;">
-                            <div class="dash-kpi-label">মোট জমা / আদায় <span style="font-size:10px;opacity:0.85;">↗</span></div>
+                            <div class="dash-kpi-label">মোট জমা / আদায় <span
+                                    style="font-size:10px;opacity:0.85;">↗</span></div>
                             <div class="dash-kpi-value" id="dashTotalPaid">০ ৳</div>
                             <div class="dash-kpi-sub" style="font-weight: 600;" id="dashTotalPaidWords">শূন্য টাকা</div>
                         </div>
                     </div>
-                    <div class="dash-kpi-card red" onclick="openAllSummaryView('due')" style="cursor: pointer;" title="বকেয়ার পূর্ণাঙ্গ তালিকা দেখুন">
+                    <div class="dash-kpi-card red" onclick="openAllSummaryView('due')" style="cursor: pointer;"
+                        title="বকেয়ার পূর্ণাঙ্গ তালিকা দেখুন">
                         <span id="dashDuePercentBadge"
                             style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.24); color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">০%</span>
                         <div style="min-width: 0; width: 100%;">
-                            <div class="dash-kpi-label">মোট বকেয়া (বাকি) <span style="font-size:10px;opacity:0.85;">↗</span></div>
+                            <div class="dash-kpi-label">মোট বকেয়া (বাকি) <span
+                                    style="font-size:10px;opacity:0.85;">↗</span></div>
                             <div class="dash-kpi-value" id="dashTotalDue">০ ৳</div>
                             <div class="dash-kpi-sub" style="font-weight: 600;" id="dashTotalDueWords">শূন্য টাকা</div>
                         </div>
                     </div>
-                    <div class="dash-kpi-card purple" onclick="openAllSummaryView('all')" style="cursor: pointer;" title="সব গ্রাহকের হিসাব সারসংক্ষেপ দেখুন">
+                    <div class="dash-kpi-card purple" onclick="openAllSummaryView('all')" style="cursor: pointer;"
+                        title="সব গ্রাহকের হিসাব সারসংক্ষেপ দেখুন">
                         <span
-                            style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.22); color: #ffffff; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">সব গ্রাহক ↗</span>
+                            style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.22); color: #ffffff; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">সব
+                            গ্রাহক ↗</span>
                         <div style="min-width: 0; width: 100%;">
                             <div class="dash-kpi-label">মোট গ্রাহক সংখ্যা</div>
                             <div class="dash-kpi-value" id="dashTotalClients">০ জন</div>
@@ -2123,30 +2145,41 @@
             <div id="allBillsView" style="display: none; flex-direction: column; gap: 12px;">
                 <div class="print-letterhead">
                     <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
-                    <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | সমস্ত বিল তালিকা (তারিখ অনুযায়ী)</div>
+                    <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | সমস্ত বিল তালিকা (তারিখ অনুযায়ী)
+                    </div>
                     <div class="print-datetime"></div>
                 </div>
                 <div class="table-section" style="padding: 14px 16px;">
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
+                    <div
+                        style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <h3 style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #2563eb; padding-left: 8px;">সমস্ত বিল তালিকা (তারিখ অনুযায়ী)</h3>
-                            <span id="allBillsSummaryBadge" style="background: #2563eb; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট: ০টি বিল | ০ ৳</span>
+                            <h3
+                                style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #2563eb; padding-left: 8px;">
+                                সমস্ত বিল তালিকা (তারিখ অনুযায়ী)</h3>
+                            <span id="allBillsSummaryBadge"
+                                style="background: #2563eb; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট:
+                                ০টি বিল | ০ ৳</span>
                         </div>
                         <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 6px;">
-                            <button id="allBillsPdfBtn" onclick="downloadAllBillsPDF()" title="ডাউনলোড (PDF)" aria-label="ডাউনলোড (PDF)"
+                            <button id="allBillsPdfBtn" onclick="downloadAllBillsPDF()" title="ডাউনলোড (PDF)"
+                                aria-label="ডাউনলোড (PDF)"
                                 style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: none; background: var(--primary); color: #ffffff;">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                     <polyline points="14 2 14 8 20 8" />
                                     <path d="M12 18v-6" />
                                     <path d="m9 15 3 3 3-3" />
                                 </svg>
                             </button>
-                            <button id="allBillsPrintBtn" onclick="printAllBills()" title="প্রিন্ট করুন" aria-label="প্রিন্ট করুন"
+                            <button id="allBillsPrintBtn" onclick="printAllBills()" title="প্রিন্ট করুন"
+                                aria-label="প্রিন্ট করুন"
                                 style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="6 9 6 2 18 2 18 9" />
-                                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                    <path
+                                        d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
                                     <rect x="6" y="14" width="12" height="8" />
                                 </svg>
                             </button>
@@ -2156,31 +2189,42 @@
                             </button>
                         </div>
                     </div>
-                    <div class="all-bills-filters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
+                    <div class="all-bills-filters"
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
-                            <input type="text" id="allBillsSearch" oninput="renderAllBillsTable()" placeholder="গার্মেন্টস, বিবরণ, বিল নং..."
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
+                            <input type="text" id="allBillsSearch" oninput="renderAllBillsTable()"
+                                placeholder="গার্মেন্টস, বিবরণ, বিল নং..."
                                 style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">গার্মেন্টস / পার্টি</label>
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">গার্মেন্টস
+                                / পার্টি</label>
                             <select id="allBillsClientFilter" onchange="renderAllBillsTable()"
                                 style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
                                 <option value="">সব গার্মেন্টস / পার্টি</option>
                             </select>
                         </div>
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">শুরুর তারিখ</label>
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">শুরুর
+                                তারিখ</label>
                             <input type="date" id="allBillsDateFrom" onchange="renderAllBillsTable()"
                                 style="width: 100%; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">শেষের তারিখ</label>
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">শেষের
+                                তারিখ</label>
                             <input type="date" id="allBillsDateTo" onchange="renderAllBillsTable()"
                                 style="width: 100%; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">তারিখের ক্রম</label>
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">তারিখের
+                                ক্রম</label>
                             <select id="allBillsSort" onchange="renderAllBillsTable()"
                                 style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
                                 <option value="desc">নতুন তারিখ আগে</option>
@@ -2215,38 +2259,53 @@
                     </div>
                 </div>
                 <div class="print-signature-footer">
-                    <div class="print-sig-box"><div class="print-sig-line">গ্রাহকের স্বাক্ষর</div></div>
-                    <div class="print-sig-box"><div class="print-sig-line">প্রেরকের স্বাক্ষর</div></div>
+                    <div class="print-sig-box">
+                        <div class="print-sig-line">গ্রাহকের স্বাক্ষর</div>
+                    </div>
+                    <div class="print-sig-box">
+                        <div class="print-sig-line">প্রেরকের স্বাক্ষর</div>
+                    </div>
                 </div>
             </div>
 
             <div id="allCreditsView" style="display: none; flex-direction: column; gap: 12px;">
                 <div class="print-letterhead">
                     <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
-                    <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | সমস্ত আদায় / খরচ প্রদান তালিকা</div>
+                    <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | সমস্ত আদায় / খরচ প্রদান তালিকা
+                    </div>
                     <div class="print-datetime"></div>
                 </div>
                 <div class="table-section" style="padding: 14px 16px;">
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
+                    <div
+                        style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <h3 style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #059669; padding-left: 8px;">সমস্ত আদায় / জমা তালিকা (তারিখ অনুযায়ী)</h3>
-                            <span id="allCreditsSummaryBadge" style="background: #059669; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট: ০টি আদায় | ০ ৳</span>
+                            <h3
+                                style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #059669; padding-left: 8px;">
+                                সমস্ত আদায় / জমা তালিকা (তারিখ অনুযায়ী)</h3>
+                            <span id="allCreditsSummaryBadge"
+                                style="background: #059669; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট:
+                                ০টি আদায় | ০ ৳</span>
                         </div>
                         <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 6px;">
-                            <button id="allCreditsPdfBtn" onclick="downloadAllCreditsPDF()" title="ডাউনলোড (PDF)" aria-label="ডাউনলোড (PDF)"
+                            <button id="allCreditsPdfBtn" onclick="downloadAllCreditsPDF()" title="ডাউনলোড (PDF)"
+                                aria-label="ডাউনলোড (PDF)"
                                 style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: none; background: var(--primary); color: #ffffff;">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                     <polyline points="14 2 14 8 20 8" />
                                     <path d="M12 18v-6" />
                                     <path d="m9 15 3 3 3-3" />
                                 </svg>
                             </button>
-                            <button onclick="printMasterView('সমস্ত আদায় তালিকা - আল কারিম')" title="প্রিন্ট করুন" aria-label="প্রিন্ট করুন"
+                            <button onclick="printMasterView('সমস্ত আদায় তালিকা - আল কারিম')" title="প্রিন্ট করুন"
+                                aria-label="প্রিন্ট করুন"
                                 style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="6 9 6 2 18 2 18 9" />
-                                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                    <path
+                                        d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
                                     <rect x="6" y="14" width="12" height="8" />
                                 </svg>
                             </button>
@@ -2256,31 +2315,42 @@
                             </button>
                         </div>
                     </div>
-                    <div class="all-bills-filters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
+                    <div class="all-bills-filters"
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
-                            <input type="text" id="allCreditsSearch" oninput="renderAllCreditsTable()" placeholder="গার্মেন্টস বা মন্তব্য লিখুন..."
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
+                            <input type="text" id="allCreditsSearch" oninput="renderAllCreditsTable()"
+                                placeholder="গার্মেন্টস বা মন্তব্য লিখুন..."
                                 style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">গার্মেন্টস / পার্টি</label>
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">গার্মেন্টস
+                                / পার্টি</label>
                             <select id="allCreditsClientFilter" onchange="renderAllCreditsTable()"
                                 style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
                                 <option value="">সব গার্মেন্টস / পার্টি</option>
                             </select>
                         </div>
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">শুরুর তারিখ</label>
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">শুরুর
+                                তারিখ</label>
                             <input type="date" id="allCreditsDateFrom" onchange="renderAllCreditsTable()"
                                 style="width: 100%; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">শেষের তারিখ</label>
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">শেষের
+                                তারিখ</label>
                             <input type="date" id="allCreditsDateTo" onchange="renderAllCreditsTable()"
                                 style="width: 100%; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">তারিখের ক্রম</label>
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">তারিখের
+                                ক্রম</label>
                             <select id="allCreditsSort" onchange="renderAllCreditsTable()"
                                 style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
                                 <option value="desc">নতুন তারিখ আগে</option>
@@ -2310,38 +2380,52 @@
                     </div>
                 </div>
                 <div class="print-signature-footer">
-                    <div class="print-sig-box"><div class="print-sig-line">গ্রাহকের স্বাক্ষর</div></div>
-                    <div class="print-sig-box"><div class="print-sig-line">প্রেরকের স্বাক্ষর</div></div>
+                    <div class="print-sig-box">
+                        <div class="print-sig-line">গ্রাহকের স্বাক্ষর</div>
+                    </div>
+                    <div class="print-sig-box">
+                        <div class="print-sig-line">প্রেরকের স্বাক্ষর</div>
+                    </div>
                 </div>
             </div>
 
             <div id="allSummaryView" style="display: none; flex-direction: column; gap: 12px;">
                 <div class="print-letterhead">
                     <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
-                    <div class="print-company-sub" id="allSummaryPrintSub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | বকেয়া ও গ্রাহক হিসাব সারসংক্ষেপ</div>
+                    <div class="print-company-sub" id="allSummaryPrintSub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | বকেয়া ও
+                        গ্রাহক হিসাব সারসংক্ষেপ</div>
                     <div class="print-datetime"></div>
                 </div>
                 <div class="table-section" style="padding: 14px 16px;">
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
+                    <div
+                        style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <h3 id="allSummaryTitle" style="margin: 0; font-size: 16px; color: var(--text);">📊 গ্রাহক ও বকেয়া সারসংক্ষেপ</h3>
-                            <span id="allSummaryBadge" style="background: #dc2626; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট: ০ জন</span>
+                            <h3 id="allSummaryTitle" style="margin: 0; font-size: 16px; color: var(--text);">📊 গ্রাহক ও
+                                বকেয়া সারসংক্ষেপ</h3>
+                            <span id="allSummaryBadge"
+                                style="background: #dc2626; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট:
+                                ০ জন</span>
                         </div>
                         <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 6px;">
-                            <button id="allSummaryPdfBtn" onclick="downloadAllSummaryPDF()" title="ডাউনলোড (PDF)" aria-label="ডাউনলোড (PDF)"
+                            <button id="allSummaryPdfBtn" onclick="downloadAllSummaryPDF()" title="ডাউনলোড (PDF)"
+                                aria-label="ডাউনলোড (PDF)"
                                 style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: none; background: var(--primary); color: #ffffff;">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                     <polyline points="14 2 14 8 20 8" />
                                     <path d="M12 18v-6" />
                                     <path d="m9 15 3 3 3-3" />
                                 </svg>
                             </button>
-                            <button onclick="printMasterView('বকেয়া ও গ্রাহক সারসংক্ষেপ - আল কারিম')" title="প্রিন্ট করুন" aria-label="প্রিন্ট করুন"
+                            <button onclick="printMasterView('বকেয়া ও গ্রাহক সারসংক্ষেপ - আল কারিম')"
+                                title="প্রিন্ট করুন" aria-label="প্রিন্ট করুন"
                                 style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="6 9 6 2 18 2 18 9" />
-                                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                    <path
+                                        d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
                                     <rect x="6" y="14" width="12" height="8" />
                                 </svg>
                             </button>
@@ -2351,14 +2435,19 @@
                             </button>
                         </div>
                     </div>
-                    <div class="all-bills-filters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
+                    <div class="all-bills-filters"
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
-                            <input type="text" id="allSummarySearch" oninput="renderAllSummaryTable()" placeholder="গার্মেন্টস বা ঠিকানা লিখুন..."
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
+                            <input type="text" id="allSummarySearch" oninput="renderAllSummaryTable()"
+                                placeholder="গার্মেন্টস বা ঠিকানা লিখুন..."
                                 style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">তালিকার ধরন</label>
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">তালিকার
+                                ধরন</label>
                             <select id="allSummaryModeFilter" onchange="renderAllSummaryTable()"
                                 style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
                                 <option value="due">শুধু বকেয়া আছে (বাকি &gt; ০)</option>
@@ -2366,7 +2455,9 @@
                             </select>
                         </div>
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">সাজানোর ক্রম</label>
+                            <label
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">সাজানোর
+                                ক্রম</label>
                             <select id="allSummarySort" onchange="renderAllSummaryTable()"
                                 style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
                                 <option value="due_desc">বকেয়া বেশি → কম</option>
@@ -2401,8 +2492,12 @@
                     </div>
                 </div>
                 <div class="print-signature-footer">
-                    <div class="print-sig-box"><div class="print-sig-line">গ্রাহকের স্বাক্ষর</div></div>
-                    <div class="print-sig-box"><div class="print-sig-line">প্রেরকের স্বাক্ষর</div></div>
+                    <div class="print-sig-box">
+                        <div class="print-sig-line">গ্রাহকের স্বাক্ষর</div>
+                    </div>
+                    <div class="print-sig-box">
+                        <div class="print-sig-line">প্রেরকের স্বাক্ষর</div>
+                    </div>
                 </div>
             </div>
 
@@ -2417,7 +2512,9 @@
                 <div class="profile-banner">
                     <div class="profile-banner-body">
                         <div class="profile-banner-left">
-                            <div class="profile-title" style="margin-bottom: 10px;"><span class="print-party-prefix">পার্টির নাম: </span><span id="clientName">গ্রাহকের নাম</span></div>
+                            <div class="profile-title" style="margin-bottom: 10px;"><span
+                                    class="print-party-prefix">পার্টির নাম: </span><span id="clientName">গ্রাহকের
+                                    নাম</span></div>
                             <div class="profile-grid">
                                 <div>
                                     <div class="profile-label">ঠিকানা</div>
@@ -2585,8 +2682,12 @@
                     </div>
                 </div>
                 <div class="print-signature-footer">
-                    <div class="print-sig-box"><div class="print-sig-line">গ্রাহকের স্বাক্ষর</div></div>
-                    <div class="print-sig-box"><div class="print-sig-line">প্রেরকের স্বাক্ষর</div></div>
+                    <div class="print-sig-box">
+                        <div class="print-sig-line">গ্রাহকের স্বাক্ষর</div>
+                    </div>
+                    <div class="print-sig-box">
+                        <div class="print-sig-line">প্রেরকের স্বাক্ষর</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2781,8 +2882,9 @@
             rows.sort((a, b) => sortDir === 'asc' ? (a.dateKey - b.dateKey) : (b.dateKey - a.dateKey));
 
             const grandTotal = rows.reduce((sum, r) => sum + r.total, 0);
+            const totalPieces = rows.reduce((sum, r) => sum + cleanNum(r.qty), 0);
             if (badge) {
-                badge.innerText = `মোট: ${translateToBengaliDigits(rows.length)}টি বিল | ${formatNumberBengali(grandTotal, true)}`;
+                badge.innerText = `মোট: ${translateToBengaliDigits(rows.length)}টি বিল | ${formatNumberBengali(totalPieces)} পিস | ${formatNumberBengali(grandTotal, true)}`;
             }
 
             if (rows.length === 0) {
@@ -3235,9 +3337,11 @@
                 };
             });
 
+            let totalDebitPieces = 0;
             debits.forEach(row => {
                 const cname = String(row["Client Name"] || "");
                 const amt = getDebitRowAmount(row);
+                totalDebitPieces += cleanNum(row["Qty"] !== undefined ? row["Qty"] : row.qty);
                 totalSales += amt;
                 if (!clientMap[cname]) {
                     clientMap[cname] = { party_name: cname, displayName: formatPartyName(cname), sales: 0, paid: 0 };
@@ -3261,7 +3365,7 @@
 
             document.getElementById('dashTotalSales').innerText = formatNumberBengali(totalSales, true);
             document.getElementById('dashTotalSalesWords').innerText = numberToBengaliWords(totalSales);
-            document.getElementById('dashTotalDebitRows').innerText = `মোট ${translateToBengaliDigits(debits.length)}টি বিল এন্ট্রি`;
+            document.getElementById('dashTotalDebitRows').innerText = `মোট ${translateToBengaliDigits(debits.length)}টি বিল • ${formatNumberBengali(totalDebitPieces)} পিস`;
             document.getElementById('dashTotalPaid').innerText = formatNumberBengali(totalPayments, true);
             document.getElementById('dashTotalPaidWords').innerText = numberToBengaliWords(totalPayments);
             document.getElementById('dashPaidPercentBadge').innerText = `${translateToBengaliDigits(paidPct.toFixed(1))}%`;
@@ -4822,14 +4926,19 @@
                             style="color: var(--primary); font-weight: bold; display: none;"><br>🎁 ফ্রি ট্রায়াল এপিআই
                             কি উপলব্ধ রয়েছে।</span></p>
                 </div>
-                <div style="margin-top: 14px; padding: 12px; border-radius: 10px; background: #f0fdf4; border: 1.5px solid #bbf7d0;">
-                    <div style="font-weight: 700; font-size: 13px; color: #065f46; margin-bottom: 4px;">📱 অ্যান্ড্রয়েড অ্যাপ (APK) আপডেট</div>
-                    <p style="font-size: 11.5px; color: #166534; margin: 0 0 10px 0;">মোবাইল অ্যাপের সর্বশেষ ভার্সন ডাউনলোড বা আপডেট করতে নিচের বাটনে ক্লিক করুন:</p>
-                    <a href="https://hisabpotro-pi.vercel.app/HisabPotro.apk" download="HisabPotro.apk" target="_blank" rel="noopener"
+                <div
+                    style="margin-top: 14px; padding: 12px; border-radius: 10px; background: #f0fdf4; border: 1.5px solid #bbf7d0;">
+                    <div style="font-weight: 700; font-size: 13px; color: #065f46; margin-bottom: 4px;">📱 অ্যান্ড্রয়েড
+                        অ্যাপ (APK) আপডেট</div>
+                    <p style="font-size: 11.5px; color: #166534; margin: 0 0 10px 0;">মোবাইল অ্যাপের সর্বশেষ ভার্সন
+                        ডাউনলোড বা আপডেট করতে নিচের বাটনে ক্লিক করুন:</p>
+                    <a href="https://hisabpotro-pi.vercel.app/HisabPotro.apk" download="HisabPotro.apk" target="_blank"
+                        rel="noopener"
                         style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: #059669; color: #ffffff; border-radius: 8px; font-weight: 700; font-size: 12.5px; text-decoration: none;">
                         ⬇️ HisabPotro.apk ডাউনলোড / আপডেট করুন
                     </a>
-                    <div style="font-size: 10.5px; color: #475569; margin-top: 6px; word-break: break-all;">লিংক: https://hisabpotro-pi.vercel.app/HisabPotro.apk</div>
+                    <div style="font-size: 10.5px; color: #475569; margin-top: 6px; word-break: break-all;">লিংক:
+                        https://hisabpotro-pi.vercel.app/HisabPotro.apk</div>
                 </div>
             </div>
             <div class="modal-footer">
