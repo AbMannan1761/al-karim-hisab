@@ -1860,7 +1860,9 @@
                 <!-- Welcome / Overview Header -->
                 <!-- 4 Vibrant Gradient KPI Cards (Fintech Style) -->
                 <div class="dash-kpi-grid">
-                    <div class="dash-kpi-card blue">
+                    <div class="dash-kpi-card blue" onclick="openAllBillsView()" style="cursor: pointer;" title="সব বিল তারিখ অনুযায়ী দেখুন">
+                        <span
+                            style="position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.22); color: #ffffff; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">সব বিল দেখুন ↗</span>
                         <div style="min-width: 0; width: 100%;">
                             <div class="dash-kpi-label">মোট কাজের পরিমাণ (বিক্রয়)</div>
                             <div class="dash-kpi-value" id="dashTotalSales">০ ৳</div>
@@ -1975,6 +1977,78 @@
                                 </tr>
                             </thead>
                             <tbody id="dashDueCompaniesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="allBillsView" style="display: none; flex-direction: column; gap: 12px;">
+                <div class="table-section" style="padding: 14px 16px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <h3 style="margin: 0; font-size: 16px; color: var(--text);">📋 সমস্ত বিল তালিকা (তারিখ অনুযায়ী)</h3>
+                            <span id="allBillsSummaryBadge" style="background: #2563eb; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট: ০টি বিল | ০ ৳</span>
+                        </div>
+                        <button onclick="showDashboard()"
+                            style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: #ecfdf5; color: #065f46; border: 1.5px solid #a7f3d0; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer;">
+                            ← ড্যাশবোর্ড
+                        </button>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
+                            <input type="text" id="allBillsSearch" oninput="renderAllBillsTable()" placeholder="গার্মেন্টস, বিবরণ, বিল নং..."
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">গার্মেন্টস / পার্টি</label>
+                            <select id="allBillsClientFilter" onchange="renderAllBillsTable()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
+                                <option value="">সব গার্মেন্টস / পার্টি</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">শুরুর তারিখ</label>
+                            <input type="date" id="allBillsDateFrom" onchange="renderAllBillsTable()"
+                                style="width: 100%; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">শেষের তারিখ</label>
+                            <input type="date" id="allBillsDateTo" onchange="renderAllBillsTable()"
+                                style="width: 100%; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">তারিখের ক্রম</label>
+                            <select id="allBillsSort" onchange="renderAllBillsTable()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
+                                <option value="desc">নতুন তারিখ আগে</option>
+                                <option value="asc">পুরোনো তারিখ আগে</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button onclick="resetAllBillsFilters()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer;">
+                                রিসেট ফিল্টার
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper" style="max-height: 68vh; overflow: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th>নং</th>
+                                    <th>গার্মেন্টস / পার্টির নাম</th>
+                                    <th>তারিখ</th>
+                                    <th>বিবরণ</th>
+                                    <th>কাপড়</th>
+                                    <th>সাইজ</th>
+                                    <th>বিল নং</th>
+                                    <th>পিস</th>
+                                    <th>দর</th>
+                                    <th style="text-align: right;">মোট টাকা</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allBillsTableBody"></tbody>
                         </table>
                     </div>
                 </div>
@@ -2258,8 +2332,117 @@
         function showDashboard() {
             document.querySelectorAll('.client-row').forEach(item => item.classList.remove('active'));
             document.getElementById('ledgerView').style.display = 'none';
+            document.getElementById('allBillsView').style.display = 'none';
             document.getElementById('noSelectionView').style.display = 'flex';
             renderDashboard();
+        }
+
+        function parseBillDateKey(dateStr) {
+            if (!dateStr) return 0;
+            const enDigits = String(dateStr).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+            const s = formatDateString(enDigits);
+            let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+            if (m) {
+                let y = parseInt(m[3], 10);
+                if (y < 100) y += 2000;
+                return y * 10000 + parseInt(m[2], 10) * 100 + parseInt(m[1], 10);
+            }
+            m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+            if (m) {
+                return parseInt(m[1], 10) * 10000 + parseInt(m[2], 10) * 100 + parseInt(m[3], 10);
+            }
+            return 0;
+        }
+
+        function openAllBillsView() {
+            document.getElementById('noSelectionView').style.display = 'none';
+            document.getElementById('ledgerView').style.display = 'none';
+            document.getElementById('allBillsView').style.display = 'flex';
+
+            const selectEl = document.getElementById('allBillsClientFilter');
+            if (selectEl && sheetsDB) {
+                const prevVal = selectEl.value;
+                const names = Array.from(new Set((sheetsDB.Debit_Transactions || []).map(r => String(r["Client Name"] || '').trim()).filter(Boolean)))
+                    .sort((a, b) => a.localeCompare(b, 'bn'));
+                selectEl.innerHTML = '<option value="">সব গার্মেন্টস / পার্টি</option>' +
+                    names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
+                if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
+            }
+            renderAllBillsTable();
+        }
+
+        function resetAllBillsFilters() {
+            document.getElementById('allBillsSearch').value = '';
+            document.getElementById('allBillsClientFilter').value = '';
+            document.getElementById('allBillsDateFrom').value = '';
+            document.getElementById('allBillsDateTo').value = '';
+            document.getElementById('allBillsSort').value = 'desc';
+            renderAllBillsTable();
+        }
+
+        function renderAllBillsTable() {
+            const tbody = document.getElementById('allBillsTableBody');
+            const badge = document.getElementById('allBillsSummaryBadge');
+            if (!tbody || !sheetsDB) return;
+
+            const q = (document.getElementById('allBillsSearch')?.value || '').trim().toLowerCase();
+            const clientFilter = (document.getElementById('allBillsClientFilter')?.value || '').trim();
+            const dateFromVal = document.getElementById('allBillsDateFrom')?.value || '';
+            const dateToVal = document.getElementById('allBillsDateTo')?.value || '';
+            const sortDir = document.getElementById('allBillsSort')?.value || 'desc';
+
+            const fromKey = dateFromVal ? parseInt(dateFromVal.replace(/-/g, ''), 10) : 0;
+            const toKey = dateToVal ? parseInt(dateToVal.replace(/-/g, ''), 10) : 99999999;
+
+            const rows = (sheetsDB.Debit_Transactions || []).map(r => {
+                const clientName = String(r["Client Name"] || '').trim();
+                const dateFmt = formatDateString(String(r["Date"] || ''));
+                const dateKey = parseBillDateKey(dateFmt);
+                const details = String(r["Details"] || r["বিবরণ"] || '');
+                const fabric = String(r["Description"] || r["কাপড়"] || '');
+                const size = String(r["Size"] || '');
+                const billNo = String(r["Bill No"] || '');
+                const qty = r["Qty"] ?? '';
+                const rate = r["Rate"] ?? '';
+                const total = parseAmount(r["PD"] || r["মোট"] || r["মোট টাকা"] || r["Total"] || 0);
+                return { clientName, dateFmt, dateKey, details, fabric, size, billNo, qty, rate, total };
+            }).filter(item => {
+                if (clientFilter && item.clientName !== clientFilter) return false;
+                if (fromKey && item.dateKey && item.dateKey < fromKey) return false;
+                if (toKey < 99999999 && item.dateKey && item.dateKey > toKey) return false;
+                if (q) {
+                    const hay = `${item.clientName} ${item.dateFmt} ${item.details} ${item.fabric} ${item.size} ${item.billNo}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            rows.sort((a, b) => sortDir === 'asc' ? (a.dateKey - b.dateKey) : (b.dateKey - a.dateKey));
+
+            const grandTotal = rows.reduce((sum, r) => sum + r.total, 0);
+            if (badge) {
+                badge.innerText = `মোট: ${toBengaliDigits(rows.length)}টি বিল | ${formatNumberBengali(grandTotal, true)}`;
+            }
+
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো বিল পাওয়া যায়নি</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map((r, i) => `
+                <tr>
+                    <td>${toBengaliDigits(i + 1)}</td>
+                    <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${r.clientName.replace(/'/g, "\\'")}')">${r.clientName}</td>
+                    <td style="white-space:nowrap;">${toBengaliDigits(r.dateFmt)}</td>
+                    <td>${r.details}</td>
+                    <td>${r.fabric}</td>
+                    <td>${r.size}</td>
+                    <td>${toBengaliDigits(r.billNo)}</td>
+                    <td>${toBengaliDigits(r.qty)}</td>
+                    <td>${toBengaliDigits(r.rate)}</td>
+                    <td style="text-align:right;font-weight:700;">${formatNumberBengali(r.total)}</td>
+                </tr>
+            `).join('');
         }
 
         function openClientByName(partyName) {
@@ -2816,6 +2999,7 @@
 
             // Show Ledger View and Hide No Selection
             document.getElementById('noSelectionView').style.display = 'none';
+            document.getElementById('allBillsView').style.display = 'none';
             document.getElementById('ledgerView').style.display = 'block';
         }
 
@@ -3246,6 +3430,7 @@
                     alert('গ্রাহক ডিলিট করা হয়েছে!');
                     clientToDelete = null;
                     document.getElementById('ledgerView').style.display = 'none';
+                    document.getElementById('allBillsView').style.display = 'none';
                     document.getElementById('noSelectionView').style.display = 'flex';
                     await loadData(true);
                 } else {
