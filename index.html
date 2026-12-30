@@ -2574,6 +2574,8 @@
                             <h3 style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #f59e0b; padding-left: 8px;">ক্যাশ মেমো ড্রাফট (মেমো ৯৫২–১০০০)</h3>
                             <span id="memoDraftSummaryBadge"
                                 style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fffbeb; border: 1.5px solid #f59e0b; color: #000000; font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 10px; letter-spacing: 0.3px;">মোট: ০টি এন্ট্রি</span>
+                            <span id="memoDraftSelectionSum"
+                                style="display: none; flex-wrap: wrap; align-items: center; gap: 10px; background: #d9f99d; border: 1.5px solid #4d7c0f; color: #052e16; font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 10px;"></span>
                         </div>
                         <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 8px;">
                             <label
@@ -2643,6 +2645,10 @@
                             style="margin-left: auto; padding: 3px 9px; border: 1px solid #94a3b8; background: #ffffff; color: #0f172a; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">
                             সব দেখান
                         </button>
+                        <label style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; border: 1px solid #059669; background: #ecfdf5; color: #065f46; user-select: none;">
+                            <input type="checkbox" id="toggleMemoSubtotals" checked onchange="renderMemoDraftTable()" style="width: 12px; height: 12px; accent-color: #059669; cursor: pointer;">
+                            প্রতি মেমো সামারি
+                        </label>
                     </div>
                     <style id="memoDraftColHideStyle"></style>
                     <div class="table-wrapper master-table-wrap" style="width: fit-content; max-width: 100%;">
@@ -3760,11 +3766,18 @@
 
             if (!rows.length) {
                 tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
+                updateMemoDraftSelectionSum();
                 return;
             }
 
-            tbody.innerHTML = rows.map(r => `
-                <tr>
+            const showSubtotals = document.getElementById('toggleMemoSubtotals')?.checked !== false;
+            let html = '';
+            for (let i = 0; i < rows.length; i++) {
+                const r = rows[i];
+                const qVal = cleanNum(r.qty);
+                const aVal = cleanNum(r.amount);
+                html += `
+                <tr data-qty="${qVal}" data-amt="${aVal}">
                     <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.date || '')}</td>
                     <td style="text-align:center;font-weight:700;">${translateToBengaliDigits(r.memo_no || '')}</td>
                     <td style="font-weight:700;white-space:nowrap;">${r.party_name || ''}</td>
@@ -3773,9 +3786,9 @@
                     <td>${r.fabric || ''}</td>
                     <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.size || '')}</td>
                     <td style="white-space:nowrap;">${r.model || ''}</td>
-                    <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.qty))}</td>
+                    <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(qVal)}</td>
                     <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.rate))}</td>
-                    <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(cleanNum(r.amount))}</td>
+                    <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(aVal)}</td>
                     <td class="memo-draft-action-col" style="text-align:center;white-space:nowrap;">
                         <button onclick="editMemoDraftRow(${r._idx})" class="btn-action-icon edit" title="এডিট">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -3784,8 +3797,53 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                         </button>
                     </td>
-                </tr>
-            `).join('');
+                </tr>`;
+
+                const nextRow = rows[i + 1];
+                if (showSubtotals && (!nextRow || nextRow.memo_no !== r.memo_no)) {
+                    const groupRows = rows.filter(x => x.memo_no === r.memo_no);
+                    if (groupRows.length > 1) {
+                        const gQty = groupRows.reduce((s, x) => s + cleanNum(x.qty), 0);
+                        const gAmt = groupRows.reduce((s, x) => s + cleanNum(x.amount), 0);
+                        html += `
+                        <tr class="memo-subtotal-row" style="background:#ecfdf5 !important;">
+                            <td style="background:#ecfdf5;font-weight:800;color:#065f46;text-align:center;">মোট</td>
+                            <td style="background:#ecfdf5;font-weight:800;color:#065f46;text-align:center;">${translateToBengaliDigits(r.memo_no)}</td>
+                            <td style="background:#ecfdf5;font-weight:800;color:#065f46;white-space:nowrap;">${translateToBengaliDigits(groupRows.length)}টি আইটেমের যোগফল</td>
+                            <td style="background:#ecfdf5;"></td>
+                            <td style="background:#ecfdf5;"></td>
+                            <td style="background:#ecfdf5;"></td>
+                            <td style="background:#ecfdf5;"></td>
+                            <td style="background:#ecfdf5;"></td>
+                            <td style="background:#ecfdf5;text-align:right;font-weight:800;color:#065f46;white-space:nowrap;">${formatNumberBengali(gQty)}</td>
+                            <td style="background:#ecfdf5;"></td>
+                            <td style="background:#ecfdf5;text-align:right;font-weight:900;color:#065f46;white-space:nowrap;">${formatNumberBengali(gAmt, true)}</td>
+                            <td class="memo-draft-action-col" style="background:#ecfdf5;"></td>
+                        </tr>`;
+                    }
+                }
+            }
+            tbody.innerHTML = html;
+            updateMemoDraftSelectionSum();
+        }
+
+        function updateMemoDraftSelectionSum() {
+            const sumEl = document.getElementById('memoDraftSelectionSum');
+            const tbody = document.getElementById('memoDraftTableBody');
+            if (!sumEl || !tbody) return;
+            const selected = tbody.querySelectorAll('tr.row-selected:not(.memo-subtotal-row)');
+            if (!selected.length) {
+                sumEl.style.display = 'none';
+                sumEl.innerHTML = '';
+                return;
+            }
+            let sQty = 0, sAmt = 0;
+            selected.forEach(tr => {
+                sQty += parseFloat(tr.getAttribute('data-qty')) || 0;
+                sAmt += parseFloat(tr.getAttribute('data-amt')) || 0;
+            });
+            sumEl.style.display = 'inline-flex';
+            sumEl.innerHTML = `<span>সিলেক্টেড: ${translateToBengaliDigits(selected.length)}টি রো</span><span>|</span><span>${formatNumberBengali(sQty)} পিস</span><span>|</span><span>${formatNumberBengali(sAmt, true)}</span>`;
         }
 
         function calcMemoDraftEditAmount() {
@@ -4319,17 +4377,19 @@
 
         document.addEventListener('click', (e) => {
             if (e.target.closest('button, a, input, select')) return;
-            const tr = e.target.closest('#memoDraftTableBody tr, #allBillsTableBody tr, #allCreditsTableBody tr, #allSummaryTableBody tr, #debitTableBody tr, #creditTableBody tr');
+            const tr = e.target.closest('#memoDraftTableBody tr:not(.memo-subtotal-row), #allBillsTableBody tr, #allCreditsTableBody tr, #allSummaryTableBody tr, #debitTableBody tr, #creditTableBody tr');
             if (!tr || !tr.parentElement) return;
             if (e.ctrlKey || e.metaKey) {
                 tr.classList.toggle('row-selected');
                 window.getSelection()?.removeAllRanges();
+                updateMemoDraftSelectionSum();
                 return;
             }
             const selectedSiblings = tr.parentElement.querySelectorAll('tr.row-selected');
             const alreadyOnly = tr.classList.contains('row-selected') && selectedSiblings.length === 1;
             selectedSiblings.forEach(r => r.classList.remove('row-selected'));
             if (!alreadyOnly) tr.classList.add('row-selected');
+            updateMemoDraftSelectionSum();
         });
 
         function toggleClientList(forceState) {
