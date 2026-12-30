@@ -4009,7 +4009,68 @@
             document.getElementById('mdAmountInput').value = Math.round(q * r);
         }
 
+        function populateMemoClientDatalist() {
+            const dl = document.getElementById('mdClientDatalist');
+            if (!dl) return;
+            dl.innerHTML = indexData.map(c => `<option value="${c.party_name.replace(/"/g, '&quot;')}">${c.address || ''}</option>`).join('');
+        }
+
+        function findExistingClientMatch(inputName) {
+            const raw = String(inputName || '').trim();
+            if (!raw) return null;
+            const norm = formatPartyName(raw).toLowerCase();
+            return indexData.find(c =>
+                c.party_name.toLowerCase() === raw.toLowerCase() ||
+                formatPartyName(c.party_name).toLowerCase() === norm
+            ) || null;
+        }
+
+        function checkMemoDraftPartyMatch() {
+            const val = (document.getElementById('mdPartyInput')?.value || '').trim();
+            const statusEl = document.getElementById('mdPartyMatchStatus');
+            const addrEl = document.getElementById('mdAddressInput');
+            if (!statusEl) return;
+            if (!val) {
+                statusEl.innerHTML = '<span style="color:#64748b;">সার্চ করে বিদ্যমান গ্রাহক সিলেক্ট করুন অথবা নতুন নাম লিখুন।</span>';
+                return;
+            }
+            const match = findExistingClientMatch(val);
+            if (match) {
+                statusEl.innerHTML = `<span style="color:#059669;">✓ বিদ্যমান গ্রাহক: ${match.party_name}</span>`;
+                if (addrEl && !addrEl.value.trim() && match.address) {
+                    addrEl.value = match.address;
+                }
+            } else {
+                statusEl.innerHTML = `<span style="color:#d97706;">⚠️ তালিকায় নেই (নতুন গ্রাহক)</span> <button type="button" onclick="quickAddNewClientFromMemo()" style="margin-left:6px;padding:2px 8px;border:1px solid #059669;background:#ecfdf5;color:#065f46;border-radius:5px;font-size:10.5px;font-weight:800;cursor:pointer;">+ নতুন গ্রাহক হিসেবে যোগ করুন</button>`;
+            }
+        }
+
+        async function quickAddNewClientFromMemo() {
+            const partyName = (document.getElementById('mdPartyInput')?.value || '').trim();
+            const address = (document.getElementById('mdAddressInput')?.value || '').trim();
+            if (!partyName) return;
+            const statusEl = document.getElementById('mdPartyMatchStatus');
+            if (statusEl) statusEl.innerHTML = '<span style="color:#2563eb;">⏳ নতুন গ্রাহক যোগ হচ্ছে...</span>';
+            const res = await callSheetsAPI({
+                action: 'add_client',
+                party_name: partyName,
+                address: address,
+                ledger_page: 1,
+                pdf_page: null,
+                notes: 'মেমো থেকে যুক্ত'
+            });
+            if (res && res.status === 'success') {
+                await loadData(false);
+                populateMemoClientDatalist();
+                checkMemoDraftPartyMatch();
+            } else {
+                alert('নতুন গ্রাহক যোগ করতে ব্যর্থ হয়েছে!');
+                checkMemoDraftPartyMatch();
+            }
+        }
+
         function addMemoDraftRow() {
+            populateMemoClientDatalist();
             const titleEl = document.getElementById('memoDraftModalTitle');
             if (titleEl) titleEl.innerText = '➕ নতুন ড্রাফট মেমো যোগ';
             document.getElementById('mdEditIdx').value = '-1';
@@ -4027,12 +4088,14 @@
             document.getElementById('mdRateInput').value = '';
             document.getElementById('mdAmountInput').value = '';
             syncDatePickerPair('mdDateInput', 'mdDatePicker');
+            checkMemoDraftPartyMatch();
             openModal('memoDraftEditModal');
         }
 
         function editMemoDraftRow(idx) {
             const row = memoDraftData[idx];
             if (!row) return;
+            populateMemoClientDatalist();
             const titleEl = document.getElementById('memoDraftModalTitle');
             if (titleEl) titleEl.innerText = '✏️ ড্রাফট মেমো সংশোধন';
             document.getElementById('mdEditIdx').value = idx;
@@ -4048,6 +4111,7 @@
             document.getElementById('mdRateInput').value = cleanNum(row.rate);
             document.getElementById('mdAmountInput').value = cleanNum(row.amount);
             syncDatePickerPair('mdDateInput', 'mdDatePicker');
+            checkMemoDraftPartyMatch();
             openModal('memoDraftEditModal');
         }
 
@@ -6197,8 +6261,12 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="mdPartyInput">পার্টির নাম</label>
-                        <input type="text" id="mdPartyInput" class="form-control">
+                        <label for="mdPartyInput">পার্টির নাম (গ্রাহক সার্চ/সিলেক্ট)</label>
+                        <input type="text" id="mdPartyInput" list="mdClientDatalist" class="form-control"
+                            placeholder="গ্রাহকের নাম লিখুন বা সার্চ করে সিলেক্ট করুন..."
+                            oninput="checkMemoDraftPartyMatch()" onchange="checkMemoDraftPartyMatch()">
+                        <datalist id="mdClientDatalist"></datalist>
+                        <div id="mdPartyMatchStatus" style="margin-top: 4px; font-size: 11px; font-weight: 700;"></div>
                     </div>
                     <div class="form-group">
                         <label for="mdAddressInput">ঠিকানা</label>
