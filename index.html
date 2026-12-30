@@ -1143,11 +1143,11 @@
 
         tbody tr.row-selected td,
         .master-report-table tbody tr.row-selected td {
-            background-color: #fef08a !important;
+            background-color: #d9f99d !important;
             font-weight: 800 !important;
-            color: #0f172a !important;
-            border-top: 2px solid #d97706 !important;
-            border-bottom: 2px solid #d97706 !important;
+            color: #052e16 !important;
+            border-top: 2px solid #4d7c0f !important;
+            border-bottom: 2px solid #4d7c0f !important;
         }
 
         /* Responsive styling */
@@ -4043,9 +4043,15 @@
             if (e.target.closest('button, a, input, select')) return;
             const tr = e.target.closest('#memoDraftTableBody tr, #allBillsTableBody tr, #allCreditsTableBody tr, #allSummaryTableBody tr, #debitTableBody tr, #creditTableBody tr');
             if (!tr || !tr.parentElement) return;
-            const already = tr.classList.contains('row-selected');
-            tr.parentElement.querySelectorAll('tr.row-selected').forEach(r => r.classList.remove('row-selected'));
-            if (!already) tr.classList.add('row-selected');
+            if (e.ctrlKey || e.metaKey) {
+                tr.classList.toggle('row-selected');
+                window.getSelection()?.removeAllRanges();
+                return;
+            }
+            const selectedSiblings = tr.parentElement.querySelectorAll('tr.row-selected');
+            const alreadyOnly = tr.classList.contains('row-selected') && selectedSiblings.length === 1;
+            selectedSiblings.forEach(r => r.classList.remove('row-selected'));
+            if (!alreadyOnly) tr.classList.add('row-selected');
         });
 
         function toggleClientList(forceState) {
