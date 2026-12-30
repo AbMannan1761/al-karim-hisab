@@ -2274,8 +2274,17 @@
                             </button>
                         </div>
                     </div>
+                    <div class="all-bills-filters" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; padding: 8px 10px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 9px;">
+                        <span style="font-size: 11.5px; font-weight: 800; color: #065f46; margin-right: 4px;">👁️ কলাম দেখান/লুকান:</span>
+                        <div id="allBillsColToggles" style="display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center;"></div>
+                        <button type="button" onclick="showAllMasterTableCols('bills')"
+                            style="margin-left: auto; padding: 3px 9px; border: 1px solid #94a3b8; background: #ffffff; color: #0f172a; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                            সব দেখান
+                        </button>
+                    </div>
+                    <style id="masterColsHideStyle"></style>
                     <div class="table-wrapper master-table-wrap" style="max-width: 1060px;">
-                        <table class="master-report-table">
+                        <table id="allBillsTable" class="master-report-table">
                             <thead>
                                 <tr>
                                     <th style="width: 48px; text-align: center;">নং</th>
@@ -2400,8 +2409,16 @@
                             </button>
                         </div>
                     </div>
+                    <div class="all-bills-filters" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; padding: 8px 10px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 9px;">
+                        <span style="font-size: 11.5px; font-weight: 800; color: #065f46; margin-right: 4px;">👁️ কলাম দেখান/লুকান:</span>
+                        <div id="allCreditsColToggles" style="display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center;"></div>
+                        <button type="button" onclick="showAllMasterTableCols('credits')"
+                            style="margin-left: auto; padding: 3px 9px; border: 1px solid #94a3b8; background: #ffffff; color: #0f172a; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                            সব দেখান
+                        </button>
+                    </div>
                     <div class="table-wrapper master-table-wrap" style="max-width: 880px;">
-                        <table class="master-report-table">
+                        <table id="allCreditsTable" class="master-report-table">
                             <thead>
                                 <tr>
                                     <th style="width: 48px; text-align: center;">নং</th>
@@ -2509,8 +2526,16 @@
                             </button>
                         </div>
                     </div>
+                    <div class="all-bills-filters" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; padding: 8px 10px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 9px;">
+                        <span style="font-size: 11.5px; font-weight: 800; color: #065f46; margin-right: 4px;">👁️ কলাম দেখান/লুকান:</span>
+                        <div id="allSummaryColToggles" style="display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center;"></div>
+                        <button type="button" onclick="showAllMasterTableCols('summary')"
+                            style="margin-left: auto; padding: 3px 9px; border: 1px solid #94a3b8; background: #ffffff; color: #0f172a; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                            সব দেখান
+                        </button>
+                    </div>
                     <div class="table-wrapper master-table-wrap" style="max-width: 960px;">
-                        <table class="master-report-table">
+                        <table id="allSummaryTable" class="master-report-table">
                             <thead>
                                 <tr>
                                     <th style="width: 48px; text-align: center;">নং</th>
@@ -2962,6 +2987,124 @@
             return 0;
         }
 
+        const MASTER_COL_CONFIG = {
+            bills: {
+                tableId: 'allBillsTable',
+                tbodyId: 'allBillsTableBody',
+                toggleBoxId: 'allBillsColToggles',
+                storageKey: 'al_karim_bills_hidden_cols_v1',
+                cols: [
+                    { idx: 1, label: 'নং' },
+                    { idx: 2, label: 'গার্মেন্টস / পার্টি' },
+                    { idx: 3, label: 'তারিখ' },
+                    { idx: 4, label: 'বিবরণ' },
+                    { idx: 5, label: 'কাপড়' },
+                    { idx: 6, label: 'সাইজ' },
+                    { idx: 7, label: 'বিল নং' },
+                    { idx: 8, label: 'পিস' },
+                    { idx: 9, label: 'দর' },
+                    { idx: 10, label: 'মোট টাকা' }
+                ]
+            },
+            credits: {
+                tableId: 'allCreditsTable',
+                tbodyId: 'allCreditsTableBody',
+                toggleBoxId: 'allCreditsColToggles',
+                storageKey: 'al_karim_credits_hidden_cols_v1',
+                cols: [
+                    { idx: 1, label: 'নং' },
+                    { idx: 2, label: 'গার্মেন্টস / পার্টি' },
+                    { idx: 3, label: 'তারিখ' },
+                    { idx: 4, label: 'জমা / আদায়' },
+                    { idx: 5, label: 'মন্তব্য' }
+                ]
+            },
+            summary: {
+                tableId: 'allSummaryTable',
+                tbodyId: 'allSummaryTableBody',
+                toggleBoxId: 'allSummaryColToggles',
+                storageKey: 'al_karim_summary_hidden_cols_v1',
+                cols: [
+                    { idx: 1, label: 'নং' },
+                    { idx: 2, label: 'গার্মেন্টস / পার্টি' },
+                    { idx: 3, label: 'ঠিকানা' },
+                    { idx: 4, label: 'মোট কাজ' },
+                    { idx: 5, label: 'মোট জমা' },
+                    { idx: 6, label: 'বকেয়া' },
+                    { idx: 7, label: 'আদায় %' },
+                    { idx: 8, label: 'বাকি %' }
+                ]
+            }
+        };
+
+        const masterHiddenCols = {
+            bills: (() => { try { return JSON.parse(localStorage.getItem(MASTER_COL_CONFIG.bills.storageKey) || '[]'); } catch (e) { return []; } })(),
+            credits: (() => { try { return JSON.parse(localStorage.getItem(MASTER_COL_CONFIG.credits.storageKey) || '[]'); } catch (e) { return []; } })(),
+            summary: (() => { try { return JSON.parse(localStorage.getItem(MASTER_COL_CONFIG.summary.storageKey) || '[]'); } catch (e) { return []; } })()
+        };
+
+        function applyMasterTableCols(key) {
+            const cfg = MASTER_COL_CONFIG[key];
+            if (!cfg) return;
+            const hidden = masterHiddenCols[key] || [];
+            const box = document.getElementById(cfg.toggleBoxId);
+            if (box) {
+                box.innerHTML = cfg.cols.map(col => {
+                    const isHidden = hidden.includes(col.idx);
+                    return `<label style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;user-select:none;border:1px solid ${isHidden ? '#cbd5e1' : '#10b981'};background:${isHidden ? '#ffffff' : '#ecfdf5'};color:${isHidden ? '#64748b' : '#065f46'};text-decoration:${isHidden ? 'line-through' : 'none'};">
+                        <input type="checkbox" ${isHidden ? '' : 'checked'} onchange="toggleMasterTableCol('${key}', ${col.idx})" style="width:12px;height:12px;accent-color:#059669;cursor:pointer;">
+                        ${col.label}
+                    </label>`;
+                }).join('');
+            }
+            const styleEl = document.getElementById('masterColsHideStyle');
+            if (styleEl) {
+                let css = '';
+                Object.keys(MASTER_COL_CONFIG).forEach(k => {
+                    const c = MASTER_COL_CONFIG[k];
+                    (masterHiddenCols[k] || []).forEach(idx => {
+                        css += `#${c.tableId} th:nth-child(${idx}), #${c.tableId} td:nth-child(${idx}) { display: none !important; }\n`;
+                    });
+                });
+                styleEl.textContent = css;
+            }
+        }
+
+        function toggleMasterTableCol(key, colIdx) {
+            const list = masterHiddenCols[key] || [];
+            if (list.includes(colIdx)) {
+                masterHiddenCols[key] = list.filter(c => c !== colIdx);
+            } else {
+                masterHiddenCols[key] = [...list, colIdx];
+            }
+            try { localStorage.setItem(MASTER_COL_CONFIG[key].storageKey, JSON.stringify(masterHiddenCols[key])); } catch (e) { }
+            applyMasterTableCols(key);
+        }
+
+        function showAllMasterTableCols(key) {
+            masterHiddenCols[key] = [];
+            try { localStorage.setItem(MASTER_COL_CONFIG[key].storageKey, '[]'); } catch (e) { }
+            applyMasterTableCols(key);
+        }
+
+        function buildFilteredPdfBodyAndHead(key, theadColsHtmlList) {
+            const cfg = MASTER_COL_CONFIG[key];
+            const hidden = masterHiddenCols[key] || [];
+            const tbodyClone = document.getElementById(cfg.tbodyId)?.cloneNode(true);
+            if (tbodyClone && hidden.length) {
+                tbodyClone.querySelectorAll('tr').forEach(tr => {
+                    [...hidden].sort((a, b) => b - a).forEach(colIdx => {
+                        const td = tr.children[colIdx - 1];
+                        if (td) td.remove();
+                    });
+                });
+            }
+            const theadHtml = theadColsHtmlList
+                .filter((_, i) => !hidden.includes(i + 1))
+                .join('');
+            return { theadHtml: `<tr>${theadHtml}</tr>`, tbodyHtml: tbodyClone ? tbodyClone.innerHTML : '' };
+        }
+
         function openAllBillsView() {
             document.getElementById('noSelectionView').style.display = 'none';
             document.getElementById('ledgerView').style.display = 'none';
@@ -2979,6 +3122,7 @@
                     names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
                 if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
             }
+            applyMasterTableCols('bills');
             renderAllBillsTable();
         }
 
@@ -2988,6 +3132,7 @@
             document.getElementById('allBillsDateFrom').value = '';
             document.getElementById('allBillsDateTo').value = '';
             document.getElementById('allBillsSort').value = 'desc';
+            applyMasterTableCols('bills');
             renderAllBillsTable();
         }
 
@@ -3077,6 +3222,7 @@
             const sel = document.getElementById('allBillsSort');
             if (!sel) return;
             sel.value = sel.value === 'bill_desc' ? 'bill_asc' : 'bill_desc';
+            applyMasterTableCols('bills');
             renderAllBillsTable();
         }
 
@@ -3202,12 +3348,24 @@
             const filterParts = [];
             if (clientFilter) filterParts.push(`গার্মেন্টস: ${clientFilter}`);
             if (dateFrom || dateTo) filterParts.push(`তারিখ: ${dateFrom || '...'} থেকে ${dateTo || '...'}`);
+            const { theadHtml, tbodyHtml } = buildFilteredPdfBodyAndHead('bills', [
+                '<th>নং</th>',
+                '<th>গার্মেন্টস / পার্টির নাম</th>',
+                '<th>তারিখ</th>',
+                '<th>বিবরণ</th>',
+                '<th>কাপড়</th>',
+                '<th>সাইজ</th>',
+                '<th>বিল নং</th>',
+                '<th>পিস</th>',
+                '<th>দর</th>',
+                '<th style="text-align:right;">মোট টাকা</th>'
+            ]);
             await exportMasterTablePDF({
                 title: 'সমস্ত বিল তালিকা',
                 filterNote: filterParts.length ? filterParts.join(' | ') : 'সকল গার্মেন্টস ও সকল তারিখ',
                 summaryText: document.getElementById('allBillsSummaryBadge')?.innerText || '',
-                theadHtml: `<tr><th>নং</th><th>গার্মেন্টস / পার্টির নাম</th><th>তারিখ</th><th>বিবরণ</th><th>কাপড়</th><th>সাইজ</th><th>বিল নং</th><th>পিস</th><th>দর</th><th style="text-align:right;">মোট টাকা</th></tr>`,
-                tbodyHtml: document.getElementById('allBillsTableBody')?.innerHTML || '',
+                theadHtml,
+                tbodyHtml,
                 filename: (clientFilter ? clientFilter.replace(/[\\/:*?"<>|]+/g, '_') + '_' : 'All_Bills_') + 'Hisab.pdf',
                 btnId: 'allBillsPdfBtn',
                 fallbackPrintTitle: 'সমস্ত বিল তালিকা - আল কারিম'
@@ -3231,6 +3389,7 @@
                     names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
                 if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
             }
+            applyMasterTableCols('credits');
             renderAllCreditsTable();
         }
 
@@ -3240,6 +3399,7 @@
             document.getElementById('allCreditsDateFrom').value = '';
             document.getElementById('allCreditsDateTo').value = '';
             document.getElementById('allCreditsSort').value = 'desc';
+            applyMasterTableCols('credits');
             renderAllCreditsTable();
         }
 
@@ -3305,12 +3465,19 @@
             const filterParts = [];
             if (clientFilter) filterParts.push(`গার্মেন্টস: ${clientFilter}`);
             if (dateFrom || dateTo) filterParts.push(`তারিখ: ${dateFrom || '...'} থেকে ${dateTo || '...'}`);
+            const { theadHtml, tbodyHtml } = buildFilteredPdfBodyAndHead('credits', [
+                '<th style="text-align:center;">নং</th>',
+                '<th>গার্মেন্টস / পার্টির নাম</th>',
+                '<th style="text-align:center;">তারিখ</th>',
+                '<th style="text-align:right;">জমা / আদায় (৳)</th>',
+                '<th>মন্তব্য</th>'
+            ]);
             await exportMasterTablePDF({
                 title: 'সমস্ত আদায় / খরচ প্রদান তালিকা',
                 filterNote: filterParts.length ? filterParts.join(' | ') : 'সকল গার্মেন্টস ও সকল তারিখ',
                 summaryText: document.getElementById('allCreditsSummaryBadge')?.innerText || '',
-                theadHtml: `<tr><th style="text-align:center;">নং</th><th>গার্মেন্টস / পার্টির নাম</th><th style="text-align:center;">তারিখ</th><th style="text-align:right;">জমা / আদায় (৳)</th><th>মন্তব্য</th></tr>`,
-                tbodyHtml: document.getElementById('allCreditsTableBody')?.innerHTML || '',
+                theadHtml,
+                tbodyHtml,
                 filename: (clientFilter ? clientFilter.replace(/[\\/:*?"<>|]+/g, '_') + '_' : 'All_Credits_') + 'Hisab.pdf',
                 btnId: 'allCreditsPdfBtn',
                 fallbackPrintTitle: 'সমস্ত আদায় তালিকা - আল কারিম'
@@ -3327,6 +3494,7 @@
 
             const modeEl = document.getElementById('allSummaryModeFilter');
             if (modeEl) modeEl.value = mode === 'all' ? 'all' : 'due';
+            applyMasterTableCols('summary');
             renderAllSummaryTable();
         }
 
@@ -3334,6 +3502,7 @@
             document.getElementById('allSummarySearch').value = '';
             document.getElementById('allSummaryModeFilter').value = 'all';
             document.getElementById('allSummarySort').value = 'due_desc';
+            applyMasterTableCols('summary');
             renderAllSummaryTable();
         }
 
@@ -3428,12 +3597,22 @@
 
         async function downloadAllSummaryPDF() {
             const mode = document.getElementById('allSummaryModeFilter')?.value || 'due';
+            const { theadHtml, tbodyHtml } = buildFilteredPdfBodyAndHead('summary', [
+                '<th>নং</th>',
+                '<th>গার্মেন্টস / পার্টির নাম</th>',
+                '<th>ঠিকানা</th>',
+                '<th style="text-align:right;">মোট কাজ</th>',
+                '<th style="text-align:right;">মোট আদায়</th>',
+                '<th style="text-align:right;">বকেয়া</th>',
+                '<th style="text-align:right;">আদায় %</th>',
+                '<th style="text-align:right;">বাকি %</th>'
+            ]);
             await exportMasterTablePDF({
                 title: mode === 'due' ? 'বকেয়া তালিকা (সকল বাকি)' : 'সকল গ্রাহকের হিসাব সারসংক্ষেপ',
                 filterNote: mode === 'due' ? 'শুধু বকেয়া আছে এমন গ্রাহক' : 'সকল গ্রাহক তালিকা',
                 summaryText: document.getElementById('allSummaryBadge')?.innerText || '',
-                theadHtml: `<tr><th>নং</th><th>গার্মেন্টস / পার্টির নাম</th><th>ঠিকানা</th><th style="text-align:right;">মোট কাজ</th><th style="text-align:right;">মোট আদায়</th><th style="text-align:right;">বকেয়া</th><th style="text-align:right;">আদায় %</th><th style="text-align:right;">বাকি %</th></tr>`,
-                tbodyHtml: document.getElementById('allSummaryTableBody')?.innerHTML || '',
+                theadHtml,
+                tbodyHtml,
                 filename: (mode === 'due' ? 'All_Due_' : 'All_Clients_Summary_') + 'Hisab.pdf',
                 btnId: 'allSummaryPdfBtn',
                 fallbackPrintTitle: 'গ্রাহক ও বকেয়া সারসংক্ষেপ - আল কারিম'
