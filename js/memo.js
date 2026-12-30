@@ -167,6 +167,20 @@ async function ensureMemoDraftDataLoaded() {
             }
         } catch (e) { console.error(e); }
     }
+    // আজাদ ভাই / আজাদ গার্মেন্টস সবগুলোকে একক নামে 'আজাদ ভাই' (ঠিকানা: সায়েন্স ল্যাব) হিসেবে সিঙ্ক করা হয়
+    if (!localStorage.getItem('al_karim_memo_azad_unify_v1')) {
+        const azadMemos = new Set(['996', '962', '910', '896', '895', '869']);
+        let changedAzad = false;
+        memoDraftData.forEach(r => {
+            if (azadMemos.has(String(r.memo_no || '').trim())) {
+                r.party_name = 'আজাদ ভাই';
+                r.address = 'সায়েন্স ল্যাব';
+                changedAzad = true;
+            }
+        });
+        if (changedAzad) saveMemoDraftToStorage();
+        localStorage.setItem('al_karim_memo_azad_unify_v1', '1');
+    }
 }
 
 function updateMemoDraftViewTitle() {
