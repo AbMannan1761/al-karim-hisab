@@ -165,6 +165,8 @@ async function openMemoBooksView() {
     document.getElementById('allCreditsView').style.display = 'none';
     document.getElementById('allSummaryView').style.display = 'none';
     document.getElementById('memoDraftView').style.display = 'none';
+    const ccView = document.getElementById('allCommentsView');
+    if (ccView) ccView.style.display = 'none';
     document.getElementById('memoBooksView').style.display = 'flex';
 
     await ensureMemoDraftDataLoaded();
@@ -258,6 +260,8 @@ async function openMemoDraftView(batchKey = null) {
     document.getElementById('allCreditsView').style.display = 'none';
     document.getElementById('allSummaryView').style.display = 'none';
     document.getElementById('memoBooksView').style.display = 'none';
+    const ccView = document.getElementById('allCommentsView');
+    if (ccView) ccView.style.display = 'none';
     document.getElementById('memoDraftView').style.display = 'flex';
 
     await ensureMemoDraftDataLoaded();

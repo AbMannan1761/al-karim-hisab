@@ -113,6 +113,8 @@ function showDashboard() {
     document.getElementById('allSummaryView').style.display = 'none';
     document.getElementById('memoBooksView').style.display = 'none';
     document.getElementById('memoDraftView').style.display = 'none';
+    const ccView = document.getElementById('allCommentsView');
+    if (ccView) ccView.style.display = 'none';
     document.getElementById('noSelectionView').style.display = 'flex';
     renderDashboard();
 }
@@ -150,7 +152,8 @@ const MASTER_COL_CONFIG = {
             { idx: 7, label: 'বিল নং' },
             { idx: 8, label: 'পিস' },
             { idx: 9, label: 'দর' },
-            { idx: 10, label: 'মোট টাকা' }
+            { idx: 10, label: 'মোট টাকা' },
+            { idx: 11, label: 'মন্তব্য' }
         ]
     },
     credits: {
@@ -259,6 +262,8 @@ function openAllBillsView() {
     document.getElementById('allSummaryView').style.display = 'none';
     document.getElementById('memoBooksView').style.display = 'none';
     document.getElementById('memoDraftView').style.display = 'none';
+    const ccView = document.getElementById('allCommentsView');
+    if (ccView) ccView.style.display = 'none';
     document.getElementById('allBillsView').style.display = 'flex';
 
     const selectEl = document.getElementById('allBillsClientFilter');
@@ -311,13 +316,14 @@ function renderAllBillsTable() {
         const qty = r["Qty"] ?? '';
         const rate = r["Rate"] ?? '';
         const total = getDebitRowAmount(r);
-        return { clientName, dateFmt, dateKey, details, fabric, size, billNo, billNum, qty, rate, total };
+        const remarks = String(r["Remarks"] || '').trim();
+        return { id: r.id, clientName, dateFmt, dateKey, details, fabric, size, billNo, billNum, qty, rate, total, remarks };
     }).filter(item => {
         if (clientFilter && item.clientName !== clientFilter) return false;
         if (fromKey && item.dateKey && item.dateKey < fromKey) return false;
         if (toKey < 99999999 && item.dateKey && item.dateKey > toKey) return false;
         if (q) {
-            const hay = `${item.clientName} ${item.dateFmt} ${item.details} ${item.fabric} ${item.size} ${item.billNo}`.toLowerCase();
+            const hay = `${item.clientName} ${item.dateFmt} ${item.details} ${item.fabric} ${item.size} ${item.billNo} ${item.remarks}`.toLowerCase();
             if (!hay.includes(q)) return false;
         }
         return true;
@@ -346,7 +352,7 @@ function renderAllBillsTable() {
     }
 
     if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো বিল পাওয়া যায়নি</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো বিল পাওয়া যায়নি</td></tr>';
         return;
     }
 
@@ -362,6 +368,12 @@ function renderAllBillsTable() {
             <td>${translateToBengaliDigits(r.qty)}</td>
             <td>${translateToBengaliDigits(r.rate)}</td>
             <td style="text-align:right;font-weight:700;">${formatNumberBengali(r.total)}</td>
+            <td style="min-width:110px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                    <span style="font-size:12px;color:#334155;">${r.remarks || '<span style="color:#cbd5e1;">—</span>'}</span>
+                    <button type="button" onclick="editAllBillsRemark(${r.id}, '${(r.remarks || '').replace(/'/g, "\\'")}')" title="মন্তব্য লিখুন/সংশোধন করুন" style="border:none;background:transparent;cursor:pointer;font-size:12px;opacity:0.75;">✏️</button>
+                </div>
+            </td>
         </tr>
     `).join('');
 }
@@ -527,6 +539,8 @@ function openAllCreditsView() {
     document.getElementById('allSummaryView').style.display = 'none';
     document.getElementById('memoBooksView').style.display = 'none';
     document.getElementById('memoDraftView').style.display = 'none';
+    const ccView = document.getElementById('allCommentsView');
+    if (ccView) ccView.style.display = 'none';
     document.getElementById('allCreditsView').style.display = 'flex';
 
     const selectEl = document.getElementById('allCreditsClientFilter');
@@ -640,6 +654,8 @@ function openAllSummaryView(mode = 'due') {
     document.getElementById('allCreditsView').style.display = 'none';
     document.getElementById('memoBooksView').style.display = 'none';
     document.getElementById('memoDraftView').style.display = 'none';
+    const ccView = document.getElementById('allCommentsView');
+    if (ccView) ccView.style.display = 'none';
     document.getElementById('allSummaryView').style.display = 'flex';
 
     const modeEl = document.getElementById('allSummaryModeFilter');
@@ -1115,11 +1131,16 @@ async function loadData(isRefresh = false) {
     }
     try {
         console.log('Supabase Sync Mode active');
-        const [clients, debits, credits] = await Promise.all([
+        const [clients, debits, credits, notes] = await Promise.all([
             sbRequest('al_karim_clients?select=*&order=client_no.asc'),
             sbRequest('al_karim_debits?select=*&order=row_no.asc,id.asc'),
-            sbRequest('al_karim_credits?select=*&order=row_no.asc,id.asc')
+            sbRequest('al_karim_credits?select=*&order=row_no.asc,id.asc'),
+            sbRequest('al_karim_notes?select=*&order=created_at.desc').catch(() => [])
         ]);
+        if (typeof notesDB !== 'undefined') {
+            notesDB = Array.isArray(notes) ? notes : [];
+            if (typeof renderDashPendingNotes === 'function') renderDashPendingNotes();
+        }
 
         sheetsDB = {
             Client_Index: (clients || []).map(r => ({
@@ -1469,6 +1490,8 @@ async function selectClient(client, rowElement) {
     document.getElementById('allSummaryView').style.display = 'none';
     document.getElementById('memoBooksView').style.display = 'none';
     document.getElementById('memoDraftView').style.display = 'none';
+    const ccView = document.getElementById('allCommentsView');
+    if (ccView) ccView.style.display = 'none';
     document.getElementById('ledgerView').style.display = 'block';
 }
 

@@ -53,6 +53,11 @@
                     style="background: rgba(251, 191, 36, 0.28); border: 1px solid rgba(253, 230, 138, 0.7); color: #fef3c7; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition);"
                     onmouseover="this.style.background='rgba(251, 191, 36, 0.45)'"
                     onmouseout="this.style.background='rgba(251, 191, 36, 0.28)'">মেমো</button>
+                <button id="commentsCenterBtn" onclick="openAllCommentsView()"
+                    style="background: rgba(167, 243, 208, 0.22); border: 1px solid rgba(167, 243, 208, 0.65); color: #ecfdf5; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition);"
+                    onmouseover="this.style.background='rgba(167, 243, 208, 0.38)'"
+                    onmouseout="this.style.background='rgba(167, 243, 208, 0.22)'"
+                    title="সব কমেন্ট ও নোট দেখুন">📝 কমেন্ট</button>
                 <button id="ocrScannerBtn" onclick="openOcrModal()"
                     style="background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.38); color: #fff; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition);"
                     onmouseover="this.style.background='rgba(255,255,255,0.35)'"
@@ -128,6 +133,25 @@
                 <span>গ্রাহক তালিকা</span>
             </button>
             <div class="dashboard-view" id="noSelectionView">
+                <!-- ড্যাশবোর্ডের উপরের দ্রুত নোট / কমেন্ট বক্স -->
+                <div class="table-section" style="padding: 10px 14px; background: #fffbeb; border: 1.5px solid #fcd34d;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                        <span style="font-size: 12.5px; font-weight: 800; color: #92400e; white-space: nowrap;">📝 দ্রুত নোট:</span>
+                        <input type="text" id="dashQuickNoteRef" class="form-control" placeholder="পার্টি/মেমো (ঐচ্ছিক)"
+                            style="width: 150px; padding: 6px 9px; font-size: 12px; background: #fff;">
+                        <input type="text" id="dashQuickNoteInput" class="form-control" placeholder="কোনো সমস্যা বা করণীয় নোট লিখুন বা ভয়েস দিন..."
+                            style="flex: 1; min-width: 180px; padding: 6px 10px; font-size: 12px; background: #fff;"
+                            onkeydown="if(event.key==='Enter'){saveQuickNote('dash');}">
+                        <button type="button" id="dashVoiceNoteBtn" onclick="startVoiceNote('dashQuickNoteInput', 'dashVoiceNoteBtn')"
+                            style="padding: 6px 10px; border: 1.5px solid #f59e0b; background: #fef3c7; color: #92400e; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;"
+                            title="বাংলায় মুখে বলে নোট লিখুন">🎤 ভয়েস</button>
+                        <button type="button" onclick="saveQuickNote('dash')"
+                            style="padding: 6px 12px; border: none; background: #059669; color: #fff; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;">+ সেভ</button>
+                        <button type="button" onclick="openAllCommentsView()"
+                            style="padding: 6px 11px; border: 1.5px solid #0284c7; background: #f0f9ff; color: #0369a1; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;">সব কমেন্ট দেখুন →</button>
+                    </div>
+                    <div id="dashPendingNotesList" style="margin-top: 7px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;"></div>
+                </div>
                 <!-- Welcome / Overview Header -->
                 <!-- 4 Vibrant Gradient KPI Cards (Fintech Style) -->
                 <div class="dash-kpi-grid">
@@ -400,6 +424,7 @@
                                     <th>পিস</th>
                                     <th>দর</th>
                                     <th style="text-align: right;">মোট টাকা</th>
+                                    <th>মন্তব্য / কমেন্ট</th>
                                 </tr>
                             </thead>
                             <tbody id="allBillsTableBody"></tbody>
@@ -673,6 +698,73 @@
                     </div>
                     <div class="print-sig-box">
                         <div class="print-sig-line">প্রেরকের স্বাক্ষর</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="allCommentsView" style="display: none; flex-direction: column; gap: 12px;">
+                <div class="table-section" style="padding: 14px 16px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <h3 style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #0284c7; padding-left: 8px;">📝 কমেন্ট ও নোট সেন্টার</h3>
+                            <span id="allCommentsSummaryBadge" style="background: #0284c7; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">মোট: ০টি কমেন্ট / নোট</span>
+                        </div>
+                        <div style="display: inline-flex; align-items: center; gap: 8px;">
+                            <button onclick="openMemoBooksView()"
+                                style="display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; border-radius: 9px; font-weight: 800; font-size: 12.5px; cursor: pointer;">
+                                ← মেমো খাতা
+                            </button>
+                            <button onclick="showDashboard()"
+                                style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; background: linear-gradient(135deg, #065f46, #047857); color: #ffffff; border: 1.5px solid #064e3b; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer;">
+                                ← ড্যাশবোর্ড
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 10px; margin-bottom: 12px; align-items: center;">
+                        <input type="text" id="ccNoteRefInput" class="form-control" placeholder="পার্টি / মেমো নং (ঐচ্ছিক)"
+                            style="width: 180px; padding: 7px 10px; font-size: 12px; background: #fff;">
+                        <input type="text" id="ccNoteInput" class="form-control" placeholder="নতুন নোট বা সমস্যা লিখে রাখুন (অথবা 🎤 ভয়েস ব্যবহার করুন)..."
+                            style="flex: 1; min-width: 220px; padding: 7px 10px; font-size: 12.5px; background: #fff;"
+                            onkeydown="if(event.key==='Enter'){saveQuickNote('center');}">
+                        <button type="button" id="ccVoiceNoteBtn" onclick="startVoiceNote('ccNoteInput', 'ccVoiceNoteBtn')"
+                            style="padding: 7px 12px; border: 1.5px solid #f59e0b; background: #fef3c7; color: #92400e; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;">🎤 ভয়েস</button>
+                        <button type="button" onclick="saveQuickNote('center')"
+                            style="padding: 7px 14px; border: none; background: #059669; color: #fff; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;">+ নোট সেভ করুন</button>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 12px;">
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
+                            <input type="text" id="allCommentsSearch" oninput="renderAllCommentsView()" placeholder="পার্টি, মেমো বা কমেন্ট খুঁজুন..."
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">কমেন্টের ধরন</label>
+                            <select id="allCommentsTypeFilter" onchange="renderAllCommentsView()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; background: #fff;">
+                                <option value="">সব কমেন্ট ও নোট</option>
+                                <option value="note">📌 আমার নোটসমূহ</option>
+                                <option value="debit">📄 বিলের মন্তব্য</option>
+                                <option value="credit">💰 জমার মন্তব্য</option>
+                                <option value="client">👤 গ্রাহকের নোট</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper master-table-wrap" style="max-width: 1060px;">
+                        <table class="master-report-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 48px; text-align: center;">নং</th>
+                                    <th style="width: 135px;">ধরন</th>
+                                    <th>পার্টি / রেফারেন্স</th>
+                                    <th style="width: 100px;">তারিখ</th>
+                                    <th>কমেন্ট / নোট</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allCommentsTableBody"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -1046,6 +1138,7 @@
     <script src="js/core.js"></script>
     <script src="js/memo.js"></script>
     <script src="js/ocr.js"></script>
+    <script src="js/notes.js"></script>
 
     <!-- ============================================== -->
     <!-- MODALS HTML -->
