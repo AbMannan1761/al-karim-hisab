@@ -133,24 +133,33 @@
                 <span>গ্রাহক তালিকা</span>
             </button>
             <div class="dashboard-view" id="noSelectionView">
-                <!-- ড্যাশবোর্ডের উপরের দ্রুত নোট / কমেন্ট বক্স -->
-                <div class="table-section" style="padding: 10px 14px; background: #fffbeb; border: 1.5px solid #fcd34d;">
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-                        <span style="font-size: 12.5px; font-weight: 800; color: #92400e; white-space: nowrap;">📝 দ্রুত নোট:</span>
-                        <input type="text" id="dashQuickNoteRef" class="form-control" placeholder="পার্টি/মেমো (ঐচ্ছিক)"
-                            style="width: 150px; padding: 6px 9px; font-size: 12px; background: #fff;">
-                        <input type="text" id="dashQuickNoteInput" class="form-control" placeholder="কোনো সমস্যা বা করণীয় নোট লিখুন বা ভয়েস দিন..."
-                            style="flex: 1; min-width: 180px; padding: 6px 10px; font-size: 12px; background: #fff;"
-                            onkeydown="if(event.key==='Enter'){saveQuickNote('dash');}">
-                        <button type="button" id="dashVoiceNoteBtn" onclick="startVoiceNote('dashQuickNoteInput', 'dashVoiceNoteBtn')"
-                            style="padding: 6px 10px; border: 1.5px solid #f59e0b; background: #fef3c7; color: #92400e; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;"
-                            title="বাংলায় মুখে বলে নোট লিখুন">🎤 ভয়েস</button>
-                        <button type="button" onclick="saveQuickNote('dash')"
-                            style="padding: 6px 12px; border: none; background: #059669; color: #fff; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;">+ সেভ</button>
+                <!-- ড্যাশবোর্ডের উপরের দ্রুত নোট / কমেন্ট বক্স (প্রথমে গোটানো থাকবে) -->
+                <div class="table-section" style="padding: 8px 14px; background: #fffbeb; border: 1.5px solid #fcd34d;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" id="dashQuickNoteToggleBtn" onclick="toggleDashQuickNoteBox()"
+                            style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;">
+                            <span>✏️ কমেন্ট / নোট</span>
+                            <span id="dashPendingNoteCountBadge" style="display: none; background: #d97706; color: #fff; font-size: 10.5px; padding: 1px 6px; border-radius: 999px;">০</span>
+                            <span id="dashQuickNoteArrow" style="font-size: 11px;">▾</span>
+                        </button>
                         <button type="button" onclick="openAllCommentsView()"
-                            style="padding: 6px 11px; border: 1.5px solid #0284c7; background: #f0f9ff; color: #0369a1; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;">সব কমেন্ট দেখুন →</button>
+                            style="padding: 4px 10px; border: 1.5px solid #0284c7; background: #f0f9ff; color: #0369a1; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;">সব কমেন্ট দেখুন →</button>
                     </div>
-                    <div id="dashPendingNotesList" style="margin-top: 7px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;"></div>
+                    <div id="dashQuickNoteBody" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #f59e0b;">
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                            <input type="text" id="dashQuickNoteRef" class="form-control" placeholder="পার্টি/মেমো (ঐচ্ছিক)"
+                                style="width: 150px; padding: 6px 9px; font-size: 12px; background: #fff;">
+                            <input type="text" id="dashQuickNoteInput" class="form-control" placeholder="কোনো সমস্যা বা করণীয় নোট লিখুন বা ভয়েস দিন..."
+                                style="flex: 1; min-width: 180px; padding: 6px 10px; font-size: 12px; background: #fff;"
+                                onkeydown="if(event.key==='Enter'){saveQuickNote('dash');}">
+                            <button type="button" id="dashVoiceNoteBtn" onclick="startVoiceNote('dashQuickNoteInput', 'dashVoiceNoteBtn')"
+                                style="padding: 6px 10px; border: 1.5px solid #f59e0b; background: #fef3c7; color: #92400e; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;"
+                                title="বাংলায় মুখে বলে নোট লিখুন">🎤 ভয়েস</button>
+                            <button type="button" onclick="saveQuickNote('dash')"
+                                style="padding: 6px 12px; border: none; background: #059669; color: #fff; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;">+ সেভ</button>
+                        </div>
+                        <div id="dashPendingNotesList" style="margin-top: 7px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;"></div>
+                    </div>
                 </div>
                 <!-- Welcome / Overview Header -->
                 <!-- 4 Vibrant Gradient KPI Cards (Fintech Style) -->

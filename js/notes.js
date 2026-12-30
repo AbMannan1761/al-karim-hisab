@@ -16,11 +16,33 @@
 let notesDB = [];
 let activeSpeechRec = null;
 
+// ড্যাশবোর্ডের কমেন্ট/নোট বক্স গোটানো বা বড় করার ফাংশন (প্রথমে গোটানো থাকে)
+function toggleDashQuickNoteBox() {
+    const body = document.getElementById('dashQuickNoteBody');
+    const arrow = document.getElementById('dashQuickNoteArrow');
+    if (!body) return;
+    const isHidden = body.style.display === 'none';
+    body.style.display = isHidden ? 'block' : 'none';
+    if (arrow) arrow.innerText = isHidden ? '▴' : '▾';
+    if (isHidden) {
+        setTimeout(() => document.getElementById('dashQuickNoteInput')?.focus(), 50);
+    }
+}
+
 // ড্যাশবোর্ডের উপরে থাকা 'অমীমাংসিত নোট' (Pending Notes) দেখায়
 function renderDashPendingNotes() {
     const box = document.getElementById('dashPendingNotesList');
-    if (!box) return;
+    const countBadge = document.getElementById('dashPendingNoteCountBadge');
     const pending = (notesDB || []).filter(n => !n.is_resolved);
+    if (countBadge) {
+        if (pending.length > 0) {
+            countBadge.style.display = 'inline-block';
+            countBadge.innerText = translateToBengaliDigits(pending.length);
+        } else {
+            countBadge.style.display = 'none';
+        }
+    }
+    if (!box) return;
     if (!pending.length) {
         box.innerHTML = '<span style="font-size:11.5px;color:#64748b;font-weight:600;">কোনো পেন্ডিং নোট নেই — প্রয়োজন হলে উপরে লিখে বা ভয়েস দিয়ে নোট রাখুন।</span>';
         return;
