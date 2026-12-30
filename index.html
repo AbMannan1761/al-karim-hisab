@@ -2598,8 +2598,17 @@
                             </button>
                         </div>
                     </div>
+                    <div class="all-bills-filters" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; padding: 8px 10px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 9px;">
+                        <span style="font-size: 11.5px; font-weight: 800; color: #065f46; margin-right: 4px;">👁️ কলাম দেখান/লুকান:</span>
+                        <div id="memoDraftColToggles" style="display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center;"></div>
+                        <button type="button" onclick="showAllMemoDraftColumns()"
+                            style="margin-left: auto; padding: 3px 9px; border: 1px solid #94a3b8; background: #ffffff; color: #0f172a; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                            সব দেখান
+                        </button>
+                    </div>
+                    <style id="memoDraftColHideStyle"></style>
                     <div class="table-wrapper master-table-wrap" style="width: fit-content; max-width: 100%;">
-                        <table class="master-report-table" style="width: auto;">
+                        <table id="memoDraftTable" class="master-report-table" style="width: auto;">
                             <thead>
                                 <tr>
                                     <th style="text-align: center;">তারিখ</th>
@@ -3420,6 +3429,60 @@
 
         let memoDraftData = [];
         const MEMO_DRAFT_STORAGE_KEY = 'al_karim_memo_draft_v2';
+        const MEMO_HIDDEN_COLS_KEY = 'al_karim_memo_hidden_cols_v1';
+        const MEMO_DRAFT_COLUMNS = [
+            { idx: 1, label: 'তারিখ' },
+            { idx: 2, label: 'মেমো নং' },
+            { idx: 3, label: 'পার্টির নাম' },
+            { idx: 4, label: 'ঠিকানা' },
+            { idx: 5, label: 'বিবরণ' },
+            { idx: 6, label: 'কাপড়' },
+            { idx: 7, label: 'সাইজ' },
+            { idx: 8, label: 'মডেল নং' },
+            { idx: 9, label: 'পরিমাণ' },
+            { idx: 10, label: 'দর' },
+            { idx: 11, label: 'টাকা' }
+        ];
+        let memoHiddenCols = (() => {
+            try { return JSON.parse(localStorage.getItem(MEMO_HIDDEN_COLS_KEY) || '[]'); } catch (e) { return []; }
+        })();
+
+        function renderMemoDraftColumnToggles() {
+            const box = document.getElementById('memoDraftColToggles');
+            if (!box) return;
+            box.innerHTML = MEMO_DRAFT_COLUMNS.map(col => {
+                const isHidden = memoHiddenCols.includes(col.idx);
+                return `<label style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;user-select:none;border:1px solid ${isHidden ? '#cbd5e1' : '#10b981'};background:${isHidden ? '#ffffff' : '#ecfdf5'};color:${isHidden ? '#64748b' : '#065f46'};text-decoration:${isHidden ? 'line-through' : 'none'};">
+                    <input type="checkbox" ${isHidden ? '' : 'checked'} onchange="toggleMemoDraftColumn(${col.idx})" style="width:12px;height:12px;accent-color:#059669;cursor:pointer;">
+                    ${col.label}
+                </label>`;
+            }).join('');
+        }
+
+        function applyMemoDraftColumnVisibility() {
+            const styleEl = document.getElementById('memoDraftColHideStyle');
+            if (!styleEl) return;
+            styleEl.textContent = memoHiddenCols.map(idx =>
+                `#memoDraftTable th:nth-child(${idx}), #memoDraftTable td:nth-child(${idx}) { display: none !important; }`
+            ).join('\n');
+            renderMemoDraftColumnToggles();
+        }
+
+        function toggleMemoDraftColumn(colIdx) {
+            if (memoHiddenCols.includes(colIdx)) {
+                memoHiddenCols = memoHiddenCols.filter(c => c !== colIdx);
+            } else {
+                memoHiddenCols.push(colIdx);
+            }
+            try { localStorage.setItem(MEMO_HIDDEN_COLS_KEY, JSON.stringify(memoHiddenCols)); } catch (e) { }
+            applyMemoDraftColumnVisibility();
+        }
+
+        function showAllMemoDraftColumns() {
+            memoHiddenCols = [];
+            try { localStorage.setItem(MEMO_HIDDEN_COLS_KEY, '[]'); } catch (e) { }
+            applyMemoDraftColumnVisibility();
+        }
 
         function saveMemoDraftToStorage() {
             try {
@@ -3462,6 +3525,7 @@
                     names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
                 if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
             }
+            applyMemoDraftColumnVisibility();
             renderMemoDraftTable();
         }
 
@@ -3590,12 +3654,36 @@
         async function downloadMemoDraftPDF() {
             const partyFilter = (document.getElementById('memoDraftPartyFilter')?.value || '').trim();
             const tbodyClone = document.getElementById('memoDraftTableBody')?.cloneNode(true);
-            if (tbodyClone) tbodyClone.querySelectorAll('.memo-draft-action-col').forEach(el => el.remove());
+            if (tbodyClone) {
+                tbodyClone.querySelectorAll('.memo-draft-action-col').forEach(el => el.remove());
+                if (memoHiddenCols.length) {
+                    tbodyClone.querySelectorAll('tr').forEach(tr => {
+                        [...memoHiddenCols].sort((a, b) => b - a).forEach(colIdx => {
+                            const td = tr.children[colIdx - 1];
+                            if (td) td.remove();
+                        });
+                    });
+                }
+            }
+            const theadCols = [
+                { idx: 1, html: '<th style="text-align:center;">তারিখ</th>' },
+                { idx: 2, html: '<th style="text-align:center;">মেমো নং</th>' },
+                { idx: 3, html: '<th>পার্টির নাম</th>' },
+                { idx: 4, html: '<th>ঠিকানা</th>' },
+                { idx: 5, html: '<th>বিবরণ</th>' },
+                { idx: 6, html: '<th>কাপড়</th>' },
+                { idx: 7, html: '<th style="text-align:center;">সাইজ</th>' },
+                { idx: 8, html: '<th>মডেল নং</th>' },
+                { idx: 9, html: '<th style="text-align:right;">পরিমাণ</th>' },
+                { idx: 10, html: '<th style="text-align:right;">দর</th>' },
+                { idx: 11, html: '<th style="text-align:right;">টাকা</th>' }
+            ].filter(c => !memoHiddenCols.includes(c.idx)).map(c => c.html).join('');
+
             await exportMasterTablePDF({
                 title: 'ক্যাশ মেমো ড্রাফট তালিকা (৯৫২–১০০০)',
                 filterNote: partyFilter ? `পার্টি: ${partyFilter}` : 'সকল পার্টি (মেমো ৯৫২–১০০০)',
                 summaryText: document.getElementById('memoDraftSummaryBadge')?.innerText || '',
-                theadHtml: `<tr><th style="text-align:center;">তারিখ</th><th style="text-align:center;">মেমো নং</th><th>পার্টির নাম</th><th>ঠিকানা</th><th>বিবরণ</th><th>কাপড়</th><th style="text-align:center;">সাইজ</th><th>মডেল নং</th><th style="text-align:right;">পরিমাণ</th><th style="text-align:right;">দর</th><th style="text-align:right;">টাকা</th></tr>`,
+                theadHtml: `<tr>${theadCols}</tr>`,
                 tbodyHtml: tbodyClone ? tbodyClone.innerHTML : '',
                 filename: (partyFilter ? partyFilter.replace(/[\\/:*?"<>|]+/g, '_') + '_' : 'Memo_Draft_952_1000_') + 'Hisab.pdf',
                 btnId: 'memoDraftPdfBtn',
