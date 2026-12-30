@@ -2023,7 +2023,83 @@ function applyTransDatePicker(isoVal) {
 
 let editingTransRowId = null;
 
+// 'সমস্ত আদায় / জমা তালিকা' পেজ থেকে সরাসরি যেকোনো পার্টির জমা যোগ করার মডাল খোলে
+function openMasterCreditModal() {
+    editingTransRowId = null;
+    document.getElementById('transTypeVal').value = 'credit';
+    document.getElementById('transNoVal').value = '';
+
+    const groupEl = document.getElementById('transClientSelectGroup');
+    const searchEl = document.getElementById('transClientSearchInput');
+    if (groupEl) groupEl.style.display = 'block';
+    if (searchEl) searchEl.value = '';
+
+    // ফিল্টার বক্সে কোনো পার্টি আগে থেকেই সিলেক্ট থাকলে সেটিকে ডিফল্ট হিসেবে নেওয়া হয়
+    const preselected = (document.getElementById('allCreditsClientFilter')?.value || '').trim();
+    populateTransClientOptions('', preselected);
+
+    document.getElementById('transactionModalTitle').innerText = '📉 নতুন জমা / আদায় যোগ করুন';
+    document.getElementById('debitFormFields').style.display = 'none';
+    document.getElementById('creditFormFields').style.display = 'block';
+
+    const today = new Date();
+    const defaultDateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+    document.getElementById('transNoDisplay').readOnly = false;
+    document.getElementById('transDateInput').value = defaultDateStr;
+    document.getElementById('transAmountInput').value = '';
+    document.getElementById('transCreditRemarksInput').value = '';
+
+    onTransClientSelectChange();
+    syncTransDatePickerFromText();
+    openModal('transactionModal');
+}
+
+// ড্রপডাউনে পার্টির তালিকা লোড করে (সার্চ কুয়েরি থাকলে ফিল্টার করে)
+function populateTransClientOptions(query = '', selectedParty = '') {
+    const sel = document.getElementById('transClientSelect');
+    if (!sel) return;
+    const q = String(query || '').trim().toLowerCase();
+    const list = indexData.filter(c => {
+        if (!q) return true;
+        const cleanName = formatPartyName(c.party_name || '').toLowerCase();
+        return (c.party_name || '').toLowerCase().includes(q) || cleanName.includes(q) || (c.address || '').toLowerCase().includes(q);
+    });
+    sel.innerHTML = '<option value="">-- পার্টি নির্বাচন করুন --</option>' +
+        list.map(c => `<option value="${c.party_name.replace(/"/g, '&quot;')}">${formatPartyName(c.party_name)}${c.address ? ' (' + c.address + ')' : ''}</option>`).join('');
+    if (selectedParty && list.some(c => c.party_name === selectedParty)) {
+        sel.value = selectedParty;
+    } else if (q && list.length === 1) {
+        sel.value = list[0].party_name;
+    }
+}
+
+function filterTransClientOptions() {
+    const q = document.getElementById('transClientSearchInput')?.value || '';
+    const currentVal = document.getElementById('transClientSelect')?.value || '';
+    populateTransClientOptions(q, currentVal);
+    onTransClientSelectChange();
+}
+
+// মাস্টার জমা মডালে পার্টি সিলেক্ট করলে ওই পার্টির পরবর্তী সিরিয়াল নং (No) স্বয়ংক্রিয়ভাবে বসায়
+function onTransClientSelectChange() {
+    const partyName = document.getElementById('transClientSelect')?.value || '';
+    const noEl = document.getElementById('transNoDisplay');
+    if (!noEl) return;
+    let maxNo = 0;
+    if (partyName && sheetsDB && Array.isArray(sheetsDB.Credit_Transactions)) {
+        sheetsDB.Credit_Transactions.forEach(r => {
+            if (r["Client Name"] === partyName) {
+                const num = parseInt(r["No"], 10);
+                if (!isNaN(num) && num > maxNo) maxNo = num;
+            }
+        });
+    }
+    noEl.value = maxNo + 1;
+}
+
 function openTransactionModal(type, isNew, rowData = null) {
+    const groupEl = document.getElementById('transClientSelectGroup');
+    if (groupEl) groupEl.style.display = 'none';
     editingTransRowId = isNew ? null : (rowData?.id || null);
     document.getElementById('transTypeVal').value = type;
     const titleEl = document.getElementById('transactionModalTitle');
@@ -2121,9 +2197,24 @@ async function saveTransactionRow() {
     saveBtn.disabled = true;
     saveBtn.innerText = 'সেভ হচ্ছে...';
 
+    // মাস্টার জমা মডাল থেকে খোলা হলে ড্রপডাউন থেকে সিলেক্ট করা পার্টি নেওয়া হবে,
+    // অন্যথায় বাম পাশের সিলেক্টেড গ্রাহক (currentSelectedClient) ব্যবহৃত হবে
+    const isMasterClientSelect = document.getElementById('transClientSelectGroup')?.style.display !== 'none';
+    let targetClient = currentSelectedClient;
+    if (isMasterClientSelect) {
+        const chosenName = document.getElementById('transClientSelect')?.value || '';
+        targetClient = indexData.find(c => c.party_name === chosenName) || null;
+        if (!targetClient) {
+            alert('অনুগ্রহ করে প্রথমে একটি পার্টি / গার্মেন্টস নির্বাচন করুন!');
+            saveBtn.disabled = false;
+            saveBtn.innerText = 'সংরক্ষণ করুন';
+            return;
+        }
+    }
+
     let payload = {
         id: isEdit ? editingTransRowId : null,
-        party_name: currentSelectedClient.party_name,
+        party_name: targetClient.party_name,
         no: no,
         date: date
     };
@@ -2133,7 +2224,7 @@ async function saveTransactionRow() {
         const rate = document.getElementById('transRateInput').value;
 
         payload.action = isEdit ? 'edit_debit' : 'add_debit';
-        payload.ledger_page = currentSelectedClient.page;
+        payload.ledger_page = targetClient.page;
         payload.bi_ka = document.getElementById('transBiKaInput').value.trim();
         payload.description = document.getElementById('transDescInput').value.trim();
         payload.size = document.getElementById('transSizeInput').value.trim();
@@ -2154,7 +2245,7 @@ async function saveTransactionRow() {
         }
 
         payload.action = isEdit ? 'edit_credit' : 'add_credit';
-        payload.ledger_page = currentSelectedClient.page;
+        payload.ledger_page = targetClient.page;
         payload.amount = parseFloat(amt);
         payload.remarks = document.getElementById('transCreditRemarksInput').value.trim();
     }
@@ -2164,6 +2255,10 @@ async function saveTransactionRow() {
         closeModal('transactionModal');
         alert('এন্ট্রি সফলভাবে সেভ করা হয়েছে!');
         await loadData(true);
+        // সমস্ত আদায় তালিকা খোলা থাকলে সাথে সাথে টেবিলটি রিফ্রেশ করে নতুন জমা দেখানো হবে
+        if (document.getElementById('allCreditsView')?.style.display !== 'none') {
+            renderAllCreditsTable();
+        }
     } else {
         alert('সেভ করতে ব্যর্থ হয়েছে! অনুগ্রহ করে আবার চেষ্টা করুন।');
     }

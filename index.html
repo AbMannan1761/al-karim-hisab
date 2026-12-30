@@ -435,6 +435,10 @@
                                 ০টি আদায় | ০ ৳</span>
                         </div>
                         <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <button type="button" onclick="openMasterCreditModal()"
+                                style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; background: #ecfdf5; border: 1.5px solid #10b981; color: #065f46; border-radius: 8px; font-weight: 800; font-size: 12.5px; cursor: pointer; white-space: nowrap;">
+                                + নতুন জমা যোগ
+                            </button>
                             <button id="allCreditsPdfBtn" onclick="downloadAllCreditsPDF()" title="ডাউনলোড (PDF)"
                                 aria-label="ডাউনলোড (PDF)"
                                 style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: none; background: var(--primary); color: #ffffff;">
@@ -1144,6 +1148,13 @@
             <div class="modal-body">
                 <input type="hidden" id="transTypeVal">
                 <input type="hidden" id="transNoVal">
+
+                <div id="transClientSelectGroup" class="form-group" style="display: none; margin-bottom: 12px; padding: 10px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 9px;">
+                    <label for="transClientSelect" style="color: #065f46; font-weight: 800;">পার্টি / গার্মেন্টস নির্বাচন করুন *</label>
+                    <input type="text" id="transClientSearchInput" class="form-control" placeholder="নাম লিখে খুঁজুন (যেমন: ঝলক, এজি, মহল)..."
+                        oninput="filterTransClientOptions()" style="margin-bottom: 6px; background: #fff;">
+                    <select id="transClientSelect" class="form-control" onchange="onTransClientSelectChange()" style="background: #fff;"></select>
+                </div>
 
                 <div class="form-row">
                     <div class="form-group">
