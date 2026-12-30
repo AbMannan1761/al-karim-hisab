@@ -129,6 +129,20 @@ async function ensureMemoDraftDataLoaded() {
             }
         } catch (e) { console.error(e); }
     }
+
+    // মেমো ৯৩৫-এর লেস (প্রতি পিসে ১০ টাকা কম) ব্রাউজারের localStorage-এ একবার সিঙ্ক করে নেওয়া হয়
+    if (!localStorage.getItem('al_karim_memo_935_less10_v1')) {
+        let changed935 = false;
+        memoDraftData.forEach(r => {
+            if (String(r.memo_no || '').trim() === '935' && (Number(r.rate) === 90 || Number(r.rate) === 70)) {
+                r.rate = Number(r.rate) - 10;
+                r.amount = Number(r.qty) * r.rate;
+                changed935 = true;
+            }
+        });
+        if (changed935) saveMemoDraftToStorage();
+        localStorage.setItem('al_karim_memo_935_less10_v1', '1');
+    }
 }
 
 function updateMemoDraftViewTitle() {
