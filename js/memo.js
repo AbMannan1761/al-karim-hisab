@@ -143,6 +143,18 @@ async function ensureMemoDraftDataLoaded() {
         if (changed935) saveMemoDraftToStorage();
         localStorage.setItem('al_karim_memo_935_less10_v1', '1');
     }
+    // মেমো ৯২৭-এর ৪টি সারির পার্টির নাম 'এ সোহরাব গার্মেন্টস' হিসেবে একবার সিঙ্ক করা হয়
+    if (!localStorage.getItem('al_karim_memo_927_sohrab_v1')) {
+        let changed927 = false;
+        memoDraftData.forEach(r => {
+            if (String(r.memo_no || '').trim() === '927' && r.party_name !== 'এ সোহরাব গার্মেন্টস') {
+                r.party_name = 'এ সোহরাব গার্মেন্টস';
+                changed927 = true;
+            }
+        });
+        if (changed927) saveMemoDraftToStorage();
+        localStorage.setItem('al_karim_memo_927_sohrab_v1', '1');
+    }
 }
 
 function updateMemoDraftViewTitle() {
@@ -875,9 +887,37 @@ function saveMemoDraftRow() {
             if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
         }
     } else if (!isNaN(idx) && memoDraftData[idx]) {
+        const oldRow = memoDraftData[idx];
         memoDraftData[idx] = entry;
+
+        // স্মার্ট মেমো-গ্রুপ সিঙ্ক: একই মেমো নম্বরের (memo_no) অধীনে একাধিক আইটেম থাকলে,
+        // একটি সারিতে পার্টির নাম, ঠিকানা বা তারিখ পরিবর্তন করলে বাকি সব সারিতেও অটো আপডেট হবে
+        const headerChanged =
+            formatPartyName(oldRow.party_name || '') !== formatPartyName(entry.party_name || '') ||
+            (oldRow.address || '').trim() !== (entry.address || '').trim() ||
+            (oldRow.date || '').trim() !== (entry.date || '').trim();
+
+        if (headerChanged && memoNo) {
+            memoDraftData.forEach((row, rIdx) => {
+                if (rIdx !== idx && String(row.memo_no || '').trim() === memoNo) {
+                    row.party_name = entry.party_name;
+                    if (entry.address) row.address = entry.address;
+                    if (entry.date) row.date = entry.date;
+                }
+            });
+        }
     } else {
         return;
+    }
+
+    const selectEl = document.getElementById('memoDraftPartyFilter');
+    if (selectEl) {
+        const prevVal = selectEl.value;
+        const names = Array.from(new Set(memoDraftData.map(r => String(r.party_name || '').trim()).filter(Boolean)))
+            .sort((a, b) => a.localeCompare(b, 'bn'));
+        selectEl.innerHTML = '<option value="">সব পার্টি / প্রতিষ্ঠান</option>' +
+            names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${formatPartyName(n)}</option>`).join('');
+        if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
     }
     saveMemoDraftToStorage();
     closeModal('memoDraftEditModal');
