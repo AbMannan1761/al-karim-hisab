@@ -1141,6 +1141,15 @@
             background-color: #ecfdf5 !important;
         }
 
+        tbody tr.row-selected td,
+        .master-report-table tbody tr.row-selected td {
+            background-color: #fef08a !important;
+            font-weight: 800 !important;
+            color: #0f172a !important;
+            border-top: 2px solid #d97706 !important;
+            border-bottom: 2px solid #d97706 !important;
+        }
+
         /* Responsive styling */
         @media (max-width: 1024px) {
             header {
@@ -3941,6 +3950,15 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => loadData(false));
+
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('button, a, input, select')) return;
+            const tr = e.target.closest('#memoDraftTableBody tr, #allBillsTableBody tr, #allCreditsTableBody tr, #allSummaryTableBody tr, #debitTableBody tr, #creditTableBody tr');
+            if (!tr || !tr.parentElement) return;
+            const already = tr.classList.contains('row-selected');
+            tr.parentElement.querySelectorAll('tr.row-selected').forEach(r => r.classList.remove('row-selected'));
+            if (!already) tr.classList.add('row-selected');
+        });
 
         function toggleClientList(forceState) {
             const sb = document.getElementById('sidebarPanel');
