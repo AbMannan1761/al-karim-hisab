@@ -1212,6 +1212,27 @@ document.addEventListener('click', (e) => {
     updateMemoDraftSelectionSum();
 });
 
+function toggleSidebarCollapse(forceState) {
+    const container = document.querySelector('.container');
+    if (!container) return;
+    const next = typeof forceState === 'boolean'
+        ? forceState
+        : !container.classList.contains('sidebar-collapsed');
+    container.classList.toggle('sidebar-collapsed', next);
+    try { localStorage.setItem('al_karim_sidebar_collapsed', next ? '1' : '0'); } catch (e) {}
+    if (typeof dashBarChartInstance !== 'undefined' && dashBarChartInstance) {
+        setTimeout(() => dashBarChartInstance.resize(), 240);
+    }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    try {
+        if (window.innerWidth > 768 && localStorage.getItem('al_karim_sidebar_collapsed') === '1') {
+            document.querySelector('.container')?.classList.add('sidebar-collapsed');
+        }
+    } catch (e) {}
+});
+
 function toggleClientList(forceState) {
     const sb = document.getElementById('sidebarPanel');
     if (!sb) return;

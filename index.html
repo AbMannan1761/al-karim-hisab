@@ -91,6 +91,13 @@
                             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
                         </svg>
                     </button>
+                    <button id="sidebarCollapseBtn" class="sidebar-collapse-btn" onclick="toggleSidebarCollapse(true)" title="গ্রাহক তালিকা গুটিয়ে বড় ডিসপ্লে দেখুন" aria-label="বাম প্যানেল গুটান">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
                 </div>
             </div>
             <input type="text" id="searchInput" class="search-box" placeholder="গ্রাহকের নাম বা ঠিকানা লিখুন...">
@@ -112,6 +119,14 @@
 
         <!-- Main Workspace -->
         <div class="main-content" id="workspace">
+            <button id="sidebarExpandBtn" class="sidebar-expand-btn" onclick="toggleSidebarCollapse(false)" title="গ্রাহক তালিকা খুলুন" aria-label="গ্রাহক তালিকা খুলুন">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+                <span>গ্রাহক তালিকা</span>
+            </button>
             <div class="dashboard-view" id="noSelectionView">
                 <!-- Welcome / Overview Header -->
                 <!-- 4 Vibrant Gradient KPI Cards (Fintech Style) -->
