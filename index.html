@@ -4490,21 +4490,22 @@
                     page: parseInt(cleanNum(row["Ledger Page"] || 0)),
                     notes: String(row["Notes"] || "")
                 }));
+                const prevSelectedParty = currentSelectedClient ? currentSelectedClient.party_name : null;
                 calculateGlobalSummary();
-                renderClientList(indexData);
+                const searchQ = (document.getElementById('searchInput')?.value || '').toLowerCase();
+                const listToRender = searchQ
+                    ? indexData.filter(c => c.party_name.toLowerCase().includes(searchQ) || c.address.toLowerCase().includes(searchQ))
+                    : indexData;
+                renderClientList(listToRender);
 
                 // If a client was previously selected, re-select them to refresh their table too
-                if (isRefresh) {
-                    const activeRow = document.querySelector('.client-row.active');
-                    if (activeRow) {
-                        const clientNameTd = activeRow.querySelector('td:nth-child(2)');
-                        if (clientNameTd) {
-                            const name = clientNameTd.innerText;
-                            const match = indexData.find(x => formatPartyName(x.party_name) === name || x.party_name === name);
-                            if (match) {
-                                selectClient(match, activeRow);
-                            }
-                        }
+                if (isRefresh && prevSelectedParty) {
+                    const match = indexData.find(x => x.party_name === prevSelectedParty);
+                    if (match) {
+                        const matchIdx = listToRender.findIndex(x => x.party_name === prevSelectedParty);
+                        const rows = document.querySelectorAll('#clientTableBody .client-row');
+                        const targetRow = matchIdx >= 0 ? rows[matchIdx] : null;
+                        selectClient(match, targetRow);
                     }
                 }
                 return;
