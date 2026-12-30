@@ -1267,10 +1267,16 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="mdPartyInput">পার্টির নাম (গ্রাহক সার্চ/সিলেক্ট)</label>
-                        <input type="text" id="mdPartyInput" list="mdClientDatalist" class="form-control"
-                            placeholder="গ্রাহকের নাম লিখুন বা সার্চ করে সিলেক্ট করুন..."
-                            oninput="checkMemoDraftPartyMatch()" onchange="checkMemoDraftPartyMatch()">
-                        <datalist id="mdClientDatalist"></datalist>
+                        <div style="position: relative;">
+                            <input type="text" id="mdPartyInput" class="form-control" autocomplete="off"
+                                placeholder="নাম বা নম্বর লিখে সার্চ করুন (যেমন: এজি, প্রাইড, 6)..."
+                                onfocus="showMemoPartySuggestions()"
+                                oninput="onMemoPartyInput()"
+                                onkeydown="onMemoPartyKeyDown(event)">
+                            <div id="mdPartySuggestBox"
+                                style="display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); max-height: 220px; overflow-y: auto; background: #ffffff; border: 1.5px solid #10b981; border-radius: 10px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16); z-index: 2500;">
+                            </div>
+                        </div>
                         <div id="mdPartyMatchStatus" style="margin-top: 4px; font-size: 11px; font-weight: 700;"></div>
                     </div>
                     <div class="form-group">

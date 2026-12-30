@@ -490,19 +490,205 @@ function calcMemoDraftEditAmount() {
     document.getElementById('mdAmountInput').value = Math.round(q * r);
 }
 
-function populateMemoClientDatalist() {
-    const dl = document.getElementById('mdClientDatalist');
-    if (!dl) return;
-    dl.innerHTML = indexData.map(c => `<option value="${c.party_name.replace(/"/g, '&quot;')}">${c.address || ''}</option>`).join('');
+let mdSuggestActiveIdx = -1;
+let mdCurrentSuggestions = [];
+
+function normalizeMemoPartySearch(str) {
+    return String(str || '')
+        .toLowerCase()
+        .replace(/^[\d০-৯]+\s*[.\-)\]]\s*/, '')
+        .replace(/গাঃ|গা:/g, 'গার্মেন্টস')
+        .replace(/কালিগঞ্জ/g, 'কালীগঞ্জ')
+        .replace(/[িী]/g, 'ি')
+        .replace(/[ুূ]/g, 'ু')
+        .replace(/[েৈ]/g, 'ে')
+        .replace(/[োৌ]/g, 'ো')
+        .replace(/[.,\-_/()]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
 }
+
+function getBigramSimilarity(a, b) {
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    if (a.length < 2 || b.length < 2) return b.includes(a) ? 0.8 : 0;
+    const mapA = new Map();
+    for (let i = 0; i < a.length - 1; i++) {
+        const bg = a.slice(i, i + 2);
+        mapA.set(bg, (mapA.get(bg) || 0) + 1);
+    }
+    let hits = 0;
+    for (let i = 0; i < b.length - 1; i++) {
+        const bg = b.slice(i, i + 2);
+        const cnt = mapA.get(bg) || 0;
+        if (cnt > 0) {
+            hits++;
+            mapA.set(bg, cnt - 1);
+        }
+    }
+    return (2 * hits) / ((a.length - 1) + (b.length - 1));
+}
+
+function getMatchingClients(query, limit = 12) {
+    const raw = String(query || '').trim();
+    const rawLower = raw.toLowerCase();
+    const normQ = normalizeMemoPartySearch(raw);
+    if (!raw) {
+        return indexData.slice(0, limit).map(c => ({ client: c, score: 1, matchType: '' }));
+    }
+    const scored = [];
+    for (const c of indexData) {
+        const fullLower = String(c.party_name || '').toLowerCase();
+        const strippedLower = String(formatPartyName(c.party_name) || '').toLowerCase();
+        const normName = normalizeMemoPartySearch(c.party_name);
+        const normAddr = normalizeMemoPartySearch(c.address || '');
+        const clientNoStr = String(c.client_no || '');
+
+        let score = 0;
+        let matchType = '';
+
+        if (fullLower === rawLower || strippedLower === rawLower || (normQ && normName === normQ)) {
+            score = 100;
+            matchType = 'সঠিক মিল';
+        } else if (strippedLower.startsWith(rawLower) || (normQ && normName.startsWith(normQ))) {
+            score = 90;
+            matchType = 'শুরুতে মিল';
+        } else if (fullLower.startsWith(rawLower) || clientNoStr === raw) {
+            score = 85;
+            matchType = 'নম্বর/নাম মিল';
+        } else if (normQ && normName.split(' ').some(w => w.startsWith(normQ))) {
+            score = 80;
+            matchType = 'শব্দে মিল';
+        } else if (fullLower.includes(rawLower) || (normQ && normName.includes(normQ))) {
+            score = 70;
+            matchType = 'নামে মিল';
+        } else if (normQ && normAddr.includes(normQ)) {
+            score = 50;
+            matchType = 'ঠিকানায় মিল';
+        } else if (normQ && normQ.length >= 2) {
+            const sim = Math.max(
+                getBigramSimilarity(normQ, normName),
+                ...normName.split(' ').map(w => getBigramSimilarity(normQ, w))
+            );
+            if (sim >= 0.42) {
+                score = Math.round(sim * 45);
+                matchType = 'কাছাকাছি মিল';
+            }
+        }
+        if (score > 0) {
+            scored.push({ client: c, score, matchType });
+        }
+    }
+    scored.sort((a, b) => b.score - a.score || (a.client.client_no || 999) - (b.client.client_no || 999));
+    return scored.slice(0, limit);
+}
+
+function populateMemoClientDatalist() {
+    mdSuggestActiveIdx = -1;
+}
+
+function hideMemoPartySuggestions() {
+    const box = document.getElementById('mdPartySuggestBox');
+    if (box) box.style.display = 'none';
+    mdSuggestActiveIdx = -1;
+}
+
+function selectMemoPartySuggestion(partyName, address) {
+    const inputEl = document.getElementById('mdPartyInput');
+    const addrEl = document.getElementById('mdAddressInput');
+    if (inputEl) inputEl.value = partyName;
+    if (addrEl && (!addrEl.value.trim() || address)) {
+        if (!addrEl.value.trim()) addrEl.value = address || '';
+    }
+    hideMemoPartySuggestions();
+    checkMemoDraftPartyMatch();
+}
+
+function showMemoPartySuggestions() {
+    const box = document.getElementById('mdPartySuggestBox');
+    const inputEl = document.getElementById('mdPartyInput');
+    if (!box || !inputEl) return;
+    const matches = getMatchingClients(inputEl.value, 12);
+    mdCurrentSuggestions = matches;
+    mdSuggestActiveIdx = -1;
+
+    if (!matches.length) {
+        box.innerHTML = `<div style="padding: 10px 12px; font-size: 12px; color: #64748b;">কোনো বিদ্যমান গ্রাহক পাওয়া যায়নি। চাইলে নিচের বাটন থেকে নতুন গ্রাহক যোগ করতে পারেন।</div>`;
+        box.style.display = 'block';
+        return;
+    }
+
+    box.innerHTML = matches.map((m, idx) => {
+        const c = m.client;
+        const safeName = c.party_name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeAddr = (c.address || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return `
+            <div class="md-suggest-item" data-idx="${idx}"
+                onmousedown="event.preventDefault(); selectMemoPartySuggestion('${safeName}', '${safeAddr}')"
+                style="padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 8px; transition: background 0.12s;"
+                onmouseover="this.style.background='#ecfdf5'" onmouseout="this.style.background= (mdSuggestActiveIdx === ${idx} ? '#d1fae5' : '#ffffff')">
+                <div style="min-width: 0;">
+                    <div style="font-size: 13px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.party_name}</div>
+                    <div style="font-size: 11px; color: #64748b;">${c.address || 'ঠিকানা নেই'} • পৃষ্ঠা ${translateToBengaliDigits(c.page || c.ledger_page || '')}</div>
+                </div>
+                ${m.matchType ? `<span style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; white-space: nowrap;">${m.matchType}</span>` : ''}
+            </div>
+        `;
+    }).join('');
+    box.style.display = 'block';
+}
+
+function onMemoPartyInput() {
+    showMemoPartySuggestions();
+    checkMemoDraftPartyMatch();
+}
+
+function onMemoPartyKeyDown(e) {
+    const box = document.getElementById('mdPartySuggestBox');
+    if (!box || box.style.display === 'none') return;
+    const items = box.querySelectorAll('.md-suggest-item');
+    if (!items.length) return;
+
+    if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        mdSuggestActiveIdx = (mdSuggestActiveIdx + 1) % items.length;
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        mdSuggestActiveIdx = (mdSuggestActiveIdx - 1 + items.length) % items.length;
+    } else if (e.key === 'Enter' && mdSuggestActiveIdx >= 0 && mdCurrentSuggestions[mdSuggestActiveIdx]) {
+        e.preventDefault();
+        const c = mdCurrentSuggestions[mdSuggestActiveIdx].client;
+        selectMemoPartySuggestion(c.party_name, c.address || '');
+        return;
+    } else if (e.key === 'Escape') {
+        hideMemoPartySuggestions();
+        return;
+    } else {
+        return;
+    }
+
+    items.forEach((el, i) => {
+        el.style.background = i === mdSuggestActiveIdx ? '#d1fae5' : '#ffffff';
+        if (i === mdSuggestActiveIdx) el.scrollIntoView({ block: 'nearest' });
+    });
+}
+
+document.addEventListener('click', (e) => {
+    const input = document.getElementById('mdPartyInput');
+    const box = document.getElementById('mdPartySuggestBox');
+    if (box && input && e.target !== input && !box.contains(e.target)) {
+        hideMemoPartySuggestions();
+    }
+});
 
 function findExistingClientMatch(inputName) {
     const raw = String(inputName || '').trim();
     if (!raw) return null;
-    const norm = formatPartyName(raw).toLowerCase();
+    const norm = normalizeMemoPartySearch(raw);
     return indexData.find(c =>
         c.party_name.toLowerCase() === raw.toLowerCase() ||
-        formatPartyName(c.party_name).toLowerCase() === norm
+        formatPartyName(c.party_name).toLowerCase() === formatPartyName(raw).toLowerCase() ||
+        (norm && normalizeMemoPartySearch(c.party_name) === norm)
     ) || null;
 }
 
@@ -522,7 +708,14 @@ function checkMemoDraftPartyMatch() {
             addrEl.value = match.address;
         }
     } else {
-        statusEl.innerHTML = `<span style="color:#d97706;">⚠️ তালিকায় নেই (নতুন গ্রাহক)</span> <button type="button" onclick="quickAddNewClientFromMemo()" style="margin-left:6px;padding:2px 8px;border:1px solid #059669;background:#ecfdf5;color:#065f46;border-radius:5px;font-size:10.5px;font-weight:800;cursor:pointer;">+ নতুন গ্রাহক হিসেবে যোগ করুন</button>`;
+        const near = getMatchingClients(val, 3);
+        const nearHtml = near.length ? `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;"><span style="color:#0369a1;">সম্ভাব্য মিল:</span>${near.map(m => {
+            const c = m.client;
+            const sn = c.party_name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            const sa = (c.address || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            return `<button type="button" onclick="selectMemoPartySuggestion('${sn}', '${sa}')" style="padding:2px 8px;border:1px solid #38bdf8;background:#f0f9ff;color:#0369a1;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;">${c.party_name}</button>`;
+        }).join('')}</div>` : '';
+        statusEl.innerHTML = `<span style="color:#d97706;">⚠️ তালিকায় নেই (নতুন গ্রাহক)</span> <button type="button" onclick="quickAddNewClientFromMemo()" style="margin-left:6px;padding:2px 8px;border:1px solid #059669;background:#ecfdf5;color:#065f46;border-radius:5px;font-size:10.5px;font-weight:800;cursor:pointer;">+ নতুন গ্রাহক হিসেবে যোগ করুন</button>${nearHtml}`;
     }
 }
 
@@ -569,6 +762,7 @@ function addMemoDraftRow() {
     document.getElementById('mdRateInput').value = '';
     document.getElementById('mdAmountInput').value = '';
     syncDatePickerPair('mdDateInput', 'mdDatePicker');
+    hideMemoPartySuggestions();
     checkMemoDraftPartyMatch();
     openModal('memoDraftEditModal');
 }
@@ -592,6 +786,7 @@ function editMemoDraftRow(idx) {
     document.getElementById('mdRateInput').value = cleanNum(row.rate);
     document.getElementById('mdAmountInput').value = cleanNum(row.amount);
     syncDatePickerPair('mdDateInput', 'mdDatePicker');
+    hideMemoPartySuggestions();
     checkMemoDraftPartyMatch();
     openModal('memoDraftEditModal');
 }
