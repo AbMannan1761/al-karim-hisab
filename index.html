@@ -2114,10 +2114,22 @@
                     </div>
                 </div>
 
-                <!-- Full-width Top 10 Companies Bar Chart -->
+                <!-- Full-width Interactive Companies Bar Chart -->
                 <div class="dash-card">
-                    <div class="dash-card-title">📊 শীর্ষ ১০ কোম্পানির কাজ বনাম আদায় (লাইন বরাবর তুলনা)</div>
-                    <div style="position: relative; height: 295px; width: 100%;">
+                    <div class="dash-card-title" style="flex-wrap: wrap; gap: 8px;">
+                        <span id="dashBarChartTitle">📊 সমন্বিত হিসাব: কাজ, আদায় ও বকেয়া</span>
+                        <div id="dashBarTabs" style="display: inline-flex; flex-wrap: wrap; gap: 5px;">
+                            <button type="button" data-mode="combined" onclick="setDashBarMode('combined')"
+                                style="padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; border: 1.5px solid #065f46; background: #065f46; color: #ffffff;">সমন্বিত (৩ বার)</button>
+                            <button type="button" data-mode="sales" onclick="setDashBarMode('sales')"
+                                style="padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1.5px solid #93c5fd; background: #eff6ff; color: #1d4ed8;">সবচেয়ে বেশি কাজ (১৫)</button>
+                            <button type="button" data-mode="paid" onclick="setDashBarMode('paid')"
+                                style="padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1.5px solid #6ee7b7; background: #ecfdf5; color: #047857;">সবচেয়ে বেশি আদায় (১৫)</button>
+                            <button type="button" data-mode="due" onclick="setDashBarMode('due')"
+                                style="padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1.5px solid #fda4af; background: #fff1f2; color: #be123c;">সবচেয়ে বেশি বকেয়া (১৫)</button>
+                        </div>
+                    </div>
+                    <div style="position: relative; height: 310px; width: 100%;">
                         <canvas id="dashBarChart"></canvas>
                     </div>
                 </div>
@@ -3842,66 +3854,123 @@
                 </tr>`;
             }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">কোনো বকেয়া নেই</td></tr>';
 
-            // Render Charts if Chart.js loaded
-            if (typeof Chart !== 'undefined') {
+            lastDashboardCompanies = companies;
+            renderDashBarChart();
+        }
 
-                const top10 = [...companies].filter(c => c.sales > 0).sort((a, b) => b.sales - a.sales).slice(0, 10);
-                const barCtx = document.getElementById('dashBarChart').getContext('2d');
-                if (dashBarChartInstance) dashBarChartInstance.destroy();
-                const barValueLabelsPlugin = {
-                    id: 'barValueLabels',
-                    afterDatasetsDraw(chart) {
-                        const { ctx } = chart;
-                        ctx.save();
-                        ctx.font = "bold 11px 'Nikosh', sans-serif";
-                        ctx.textAlign = 'left';
-                        ctx.textBaseline = 'middle';
-                        chart.data.datasets.forEach((dataset, datasetIndex) => {
-                            const meta = chart.getDatasetMeta(datasetIndex);
-                            meta.data.forEach((bar, index) => {
-                                const val = dataset.data[index];
-                                if (!val || val <= 0) return;
-                                ctx.save();
-                                ctx.translate(bar.x, bar.y - 6);
-                                ctx.rotate(-Math.PI / 2);
-                                ctx.fillStyle = datasetIndex === 0 ? '#1e40af' : '#065f46';
-                                ctx.fillText(formatNumberBengali(val), 0, 0);
-                                ctx.restore();
-                            });
+        let dashBarMode = 'combined';
+        let lastDashboardCompanies = [];
+
+        function setDashBarMode(mode) {
+            dashBarMode = mode;
+            const tabColors = {
+                combined: { bg: '#065f46', border: '#065f46', text: '#ffffff', inactiveBg: '#f8fafc', inactiveBorder: '#cbd5e1', inactiveText: '#334155' },
+                sales: { bg: '#1d4ed8', border: '#1d4ed8', text: '#ffffff', inactiveBg: '#eff6ff', inactiveBorder: '#93c5fd', inactiveText: '#1d4ed8' },
+                paid: { bg: '#059669', border: '#059669', text: '#ffffff', inactiveBg: '#ecfdf5', inactiveBorder: '#6ee7b7', inactiveText: '#047857' },
+                due: { bg: '#e11d48', border: '#e11d48', text: '#ffffff', inactiveBg: '#fff1f2', inactiveBorder: '#fda4af', inactiveText: '#be123c' }
+            };
+            document.querySelectorAll('#dashBarTabs button').forEach(btn => {
+                const m = btn.getAttribute('data-mode');
+                const c = tabColors[m] || tabColors.combined;
+                const active = m === mode;
+                btn.style.background = active ? c.bg : c.inactiveBg;
+                btn.style.borderColor = active ? c.border : c.inactiveBorder;
+                btn.style.color = active ? c.text : c.inactiveText;
+                btn.style.fontWeight = active ? '800' : '700';
+            });
+            renderDashBarChart();
+        }
+
+        function renderDashBarChart() {
+            if (typeof Chart === 'undefined') return;
+            const canvas = document.getElementById('dashBarChart');
+            if (!canvas) return;
+            const barCtx = canvas.getContext('2d');
+            if (dashBarChartInstance) dashBarChartInstance.destroy();
+
+            const titleEl = document.getElementById('dashBarChartTitle');
+            let list = [];
+            let datasets = [];
+
+            if (dashBarMode === 'sales') {
+                if (titleEl) titleEl.innerText = '📊 সবচেয়ে বেশি কাজ হওয়া ১৫টি প্রতিষ্ঠান';
+                list = [...lastDashboardCompanies].filter(c => c.sales > 0).sort((a, b) => b.sales - a.sales).slice(0, 15);
+                datasets = [
+                    { label: 'মোট কাজ (বিল)', data: list.map(c => c.sales), backgroundColor: '#3b82f6', borderRadius: 4, labelColor: '#1e40af' }
+                ];
+            } else if (dashBarMode === 'paid') {
+                if (titleEl) titleEl.innerText = '📊 সবচেয়ে বেশি টাকা আদায় হওয়া ১৫টি প্রতিষ্ঠান';
+                list = [...lastDashboardCompanies].filter(c => c.paid > 0).sort((a, b) => b.paid - a.paid).slice(0, 15);
+                datasets = [
+                    { label: 'আদায় (জমা)', data: list.map(c => c.paid), backgroundColor: '#10b981', borderRadius: 4, labelColor: '#065f46' }
+                ];
+            } else if (dashBarMode === 'due') {
+                if (titleEl) titleEl.innerText = '📊 সবচেয়ে বেশি বকেয়া থাকা ১৫টি প্রতিষ্ঠান';
+                list = [...lastDashboardCompanies].filter(c => c.due > 0).sort((a, b) => b.due - a.due).slice(0, 15);
+                datasets = [
+                    { label: 'বকেয়া (বাকি)', data: list.map(c => c.due), backgroundColor: '#ef4444', borderRadius: 4, labelColor: '#b91c1c' }
+                ];
+            } else {
+                if (titleEl) titleEl.innerText = '📊 সমন্বিত হিসাব: কাজ, আদায় ও বকেয়া (সর্বোচ্চ কাজ অনুযায়ী)';
+                list = [...lastDashboardCompanies].filter(c => c.sales > 0).sort((a, b) => b.sales - a.sales).slice(0, 10);
+                datasets = [
+                    { label: 'মোট কাজ (বিল)', data: list.map(c => c.sales), backgroundColor: '#3b82f6', borderRadius: 4, labelColor: '#1e40af' },
+                    { label: 'আদায় (জমা)', data: list.map(c => c.paid), backgroundColor: '#10b981', borderRadius: 4, labelColor: '#065f46' },
+                    { label: 'বকেয়া (বাকি)', data: list.map(c => c.due), backgroundColor: '#ef4444', borderRadius: 4, labelColor: '#b91c1c' }
+                ];
+            }
+
+            const barValueLabelsPlugin = {
+                id: 'barValueLabels',
+                afterDatasetsDraw(chart) {
+                    const { ctx } = chart;
+                    ctx.save();
+                    ctx.font = "bold 11px 'Nikosh', sans-serif";
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    chart.data.datasets.forEach((dataset, datasetIndex) => {
+                        const meta = chart.getDatasetMeta(datasetIndex);
+                        meta.data.forEach((bar, index) => {
+                            const val = dataset.data[index];
+                            if (!val || val <= 0) return;
+                            ctx.save();
+                            ctx.translate(bar.x, bar.y - 6);
+                            ctx.rotate(-Math.PI / 2);
+                            ctx.fillStyle = dataset.labelColor || '#1e40af';
+                            ctx.fillText(formatNumberBengali(val), 0, 0);
+                            ctx.restore();
                         });
-                        ctx.restore();
-                    }
-                };
-                dashBarChartInstance = new Chart(barCtx, {
-                    type: 'bar',
-                    data: {
-                        labels: top10.map(c => c.displayName.length > 12 ? c.displayName.slice(0, 12) + '…' : c.displayName),
-                        datasets: [
-                            { label: 'মোট কাজ (বিল)', data: top10.map(c => c.sales), backgroundColor: '#3b82f6', borderRadius: 4 },
-                            { label: 'আদায় (জমা)', data: top10.map(c => c.paid), backgroundColor: '#10b981', borderRadius: 4 }
-                        ]
+                    });
+                    ctx.restore();
+                }
+            };
+
+            dashBarChartInstance = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: list.map(c => c.displayName.length > 12 ? c.displayName.slice(0, 12) + '…' : c.displayName),
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { top: 64 } },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: "'Nikosh', sans-serif", size: 12 } } }
                     },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        layout: { padding: { top: 62 } },
-                        plugins: {
-                            legend: { position: 'bottom', labels: { font: { family: "'Nikosh', sans-serif", size: 12 } } }
-                        },
-                        scales: {
-                            x: { ticks: { font: { family: "'Nikosh', sans-serif", size: 11 } } },
-                            y: {
-                                beginAtZero: true,
-                                ticks: {
-                                    font: { family: "'Nikosh', sans-serif", size: 11 },
-                                    callback: (v) => formatNumberBengali(v)
-                                }
+                    scales: {
+                        x: { ticks: { font: { family: "'Nikosh', sans-serif", size: 11 } } },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: { family: "'Nikosh', sans-serif", size: 11 },
+                                callback: (v) => formatNumberBengali(v)
                             }
                         }
-                    },
-                    plugins: [barValueLabelsPlugin]
-                });
-            }
+                    }
+                },
+                plugins: [barValueLabelsPlugin]
+            });
         }
 
         // Calculate and display global totals
