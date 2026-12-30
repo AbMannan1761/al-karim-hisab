@@ -2571,7 +2571,7 @@
                 <div class="table-section" style="padding: 14px 16px;">
                     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <h3 style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #f59e0b; padding-left: 8px;">ক্যাশ মেমো ড্রাফট (মেমো ৯৫২–১০০০)</h3>
+                            <h3 style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #f59e0b; padding-left: 8px;">ক্যাশ মেমো ড্রাফট (মেমো ৯০১–১০০০)</h3>
                             <span id="memoDraftSummaryBadge"
                                 style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fffbeb; border: 1.5px solid #f59e0b; color: #000000; font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 10px; letter-spacing: 0.3px;">মোট: ০টি এন্ট্রি</span>
                             <span id="memoDraftSelectionSum"
@@ -2612,9 +2612,18 @@
                         </div>
                     </div>
                     <div class="all-bills-filters" style="background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-bottom: 10px;">
-                        খসড়া (Draft) তালিকা — এটি এখনও লাইভ ডাটাবেজের সাথে যুক্ত হয়নি। যাচাই করে নিশ্চিত করলে মূল ডাটাবেজে যোগ করা হবে। (নোট: মেমো ৯৫৫ দুইবার স্ক্যান থাকায় একবার রাখা হয়েছে, এবং ৯৫১ নম্বর পাতাটি PDF-এ ছিল না।)
+                        খসড়া (Draft) তালিকা — এটি এখনও লাইভ ডাটাবেজের সাথে যুক্ত হয়নি। যাচাই করে নিশ্চিত করলে মূল ডাটাবেজে যোগ করা হবে। (নোট: মেমো ৯৫৫ দুইবার স্ক্যান থাকায় একবার রাখা হয়েছে; ৯৫১ ও ৯২৪ নম্বর পাতা PDF-এ ছিল না—চাইলে '+ নতুন মেমো যোগ' দিয়ে বসাতে পারবেন।)
                     </div>
-                    <div class="all-bills-filters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
+                    <div class="all-bills-filters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
+                        <div>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">ব্যাচ (মেমো রেঞ্জ)</label>
+                            <select id="memoDraftBatchFilter" onchange="renderMemoDraftTable()"
+                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
+                                <option value="">সব (৯০১–১০০০)</option>
+                                <option value="901_950">৯০১–৯৫০</option>
+                                <option value="951_1000">৯৫১–১০০০</option>
+                            </select>
+                        </div>
                         <div>
                             <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
                             <input type="text" id="memoDraftSearch" oninput="renderMemoDraftTable()" placeholder="মেমো নং, পার্টি, মডেল..."
@@ -2631,8 +2640,8 @@
                             <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">মেমো সিরিয়াল</label>
                             <select id="memoDraftSort" onchange="renderMemoDraftTable()"
                                 style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
-                                <option value="memo_desc">১০০০ → ৯৫২ (বড় থেকে ছোট)</option>
-                                <option value="memo_asc">৯৫২ → ১০০০ (ছোট থেকে বড়)</option>
+                                <option value="memo_desc">১০০০ → ৯০১ (বড় থেকে ছোট)</option>
+                                <option value="memo_asc">৯০১ → ১০০০ (ছোট থেকে বড়)</option>
                             </select>
                         </div>
                         <div>
@@ -3758,6 +3767,18 @@
                 }
             }
 
+            if (!localStorage.getItem('al_karim_memo_901_950_merged_v1')) {
+                try {
+                    const res2 = await fetch('./data/memo_draft_901_950.json?v=' + Date.now());
+                    if (res2.ok) {
+                        const batch2 = await res2.json();
+                        memoDraftData = [...memoDraftData, ...batch2];
+                        saveMemoDraftToStorage();
+                        localStorage.setItem('al_karim_memo_901_950_merged_v1', '1');
+                    }
+                } catch (e) { console.error(e); }
+            }
+
             const selectEl = document.getElementById('memoDraftPartyFilter');
             if (selectEl && memoDraftData.length) {
                 const prevVal = selectEl.value;
@@ -3877,6 +3898,7 @@
         function resetMemoDraftFilters() {
             document.getElementById('memoDraftSearch').value = '';
             document.getElementById('memoDraftPartyFilter').value = '';
+            document.getElementById('memoDraftBatchFilter').value = '';
             document.getElementById('memoDraftSort').value = 'memo_desc';
             memoColFilterState = { memo_no: null, party_name: null };
             closeMemoColFilter();
@@ -3893,11 +3915,15 @@
             if (thMemo) thMemo.innerHTML = memoColFilterState.memo_no ? 'মেমো নং ⧩' : 'মেমো নং ▾';
             if (thParty) thParty.innerHTML = memoColFilterState.party_name ? 'পার্টির নাম ⧩' : 'পার্টির নাম ▾';
 
+            const batchFilter = (document.getElementById('memoDraftBatchFilter')?.value || '').trim();
             const q = (document.getElementById('memoDraftSearch')?.value || '').trim().toLowerCase();
             const partyFilter = (document.getElementById('memoDraftPartyFilter')?.value || '').trim();
             const sortDir = document.getElementById('memoDraftSort')?.value || 'memo_desc';
 
             const rows = memoDraftData.map((r, idx) => ({ ...r, _idx: idx })).filter(r => {
+                const mNum = parseInt(r.memo_no, 10) || 0;
+                if (batchFilter === '901_950' && (mNum < 901 || mNum > 950)) return false;
+                if (batchFilter === '951_1000' && (mNum < 951 || mNum > 1000)) return false;
                 if (partyFilter && r.party_name !== partyFilter) return false;
                 if (memoColFilterState.memo_no && !memoColFilterState.memo_no.has(String(r.memo_no || '').trim())) return false;
                 if (memoColFilterState.party_name && !memoColFilterState.party_name.has(String(r.party_name || '').trim())) return false;
