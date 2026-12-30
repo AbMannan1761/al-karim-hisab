@@ -2226,12 +2226,14 @@
                         </div>
                         <div>
                             <label
-                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">তারিখের
+                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">সাজানোর
                                 ক্রম</label>
                             <select id="allBillsSort" onchange="renderAllBillsTable()"
                                 style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
                                 <option value="desc">নতুন তারিখ আগে</option>
                                 <option value="asc">পুরোনো তারিখ আগে</option>
+                                <option value="bill_desc">বিল নং: বড় → ছোট (সর্বশেষ আগে)</option>
+                                <option value="bill_asc">বিল নং: ছোট → বড় (উর্ধ্বক্রম)</option>
                             </select>
                         </div>
                         <div>
@@ -2251,7 +2253,7 @@
                                     <th>বিবরণ</th>
                                     <th>কাপড়</th>
                                     <th>সাইজ</th>
-                                    <th>বিল নং</th>
+                                    <th onclick="toggleBillNoSort()" style="cursor: pointer;" title="বিল নং অনুযায়ী সাজাতে ক্লিক করুন">বিল নং ⇅</th>
                                     <th>পিস</th>
                                     <th>দর</th>
                                     <th style="text-align: right;">মোট টাকা</th>
@@ -2725,7 +2727,7 @@
                                     <th>বিবরণ</th>
                                     <th>কাপড়</th>
                                     <th>সাইজ</th>
-                                    <th>বিল নং</th>
+                                    <th onclick="toggleBillNoSort()" style="cursor: pointer;" title="বিল নং অনুযায়ী সাজাতে ক্লিক করুন">বিল নং ⇅</th>
                                     <th>পিস</th>
                                     <th>দর</th>
                                     <th class="amount-col">মোট টাকা</th>
@@ -2962,10 +2964,12 @@
                 const fabric = String(r["Description"] || r["কাপড়"] || '');
                 const size = String(r["Size"] || '');
                 const billNo = String(r["Bill No"] || '');
+                const billEn = billNo.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[^\d]/g, '');
+                const billNum = billEn ? parseInt(billEn, 10) : 0;
                 const qty = r["Qty"] ?? '';
                 const rate = r["Rate"] ?? '';
                 const total = getDebitRowAmount(r);
-                return { clientName, dateFmt, dateKey, details, fabric, size, billNo, qty, rate, total };
+                return { clientName, dateFmt, dateKey, details, fabric, size, billNo, billNum, qty, rate, total };
             }).filter(item => {
                 if (clientFilter && item.clientName !== clientFilter) return false;
                 if (fromKey && item.dateKey && item.dateKey < fromKey) return false;
@@ -2977,7 +2981,21 @@
                 return true;
             });
 
-            rows.sort((a, b) => sortDir === 'asc' ? (a.dateKey - b.dateKey) : (b.dateKey - a.dateKey));
+            rows.sort((a, b) => {
+                if (sortDir === 'bill_desc') {
+                    if (!a.billNum && !b.billNum) return b.dateKey - a.dateKey;
+                    if (!a.billNum) return 1;
+                    if (!b.billNum) return -1;
+                    return b.billNum - a.billNum || (b.dateKey - a.dateKey);
+                }
+                if (sortDir === 'bill_asc') {
+                    if (!a.billNum && !b.billNum) return a.dateKey - b.dateKey;
+                    if (!a.billNum) return 1;
+                    if (!b.billNum) return -1;
+                    return a.billNum - b.billNum || (a.dateKey - b.dateKey);
+                }
+                return sortDir === 'asc' ? (a.dateKey - b.dateKey) : (b.dateKey - a.dateKey);
+            });
 
             const grandTotal = rows.reduce((sum, r) => sum + r.total, 0);
             const totalPieces = rows.reduce((sum, r) => sum + cleanNum(r.qty), 0);
@@ -3004,6 +3022,13 @@
                     <td style="text-align:right;font-weight:700;">${formatNumberBengali(r.total)}</td>
                 </tr>
             `).join('');
+        }
+
+        function toggleBillNoSort() {
+            const sel = document.getElementById('allBillsSort');
+            if (!sel) return;
+            sel.value = sel.value === 'bill_desc' ? 'bill_asc' : 'bill_desc';
+            renderAllBillsTable();
         }
 
         function getPrintDateTimeText() {
