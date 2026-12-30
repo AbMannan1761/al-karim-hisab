@@ -16,13 +16,15 @@
 let notesDB = [];
 let activeSpeechRec = null;
 
-// ড্যাশবোর্ডের কমেন্ট/নোট বক্স গোটানো বা বড় করার ফাংশন (প্রথমে গোটানো থাকে)
+// ড্যাশবোর্ডের কমেন্ট/নোট বক্স গোটানো বা বড় করার ফাংশন (প্রথমে ছোট ও গোটানো থাকে)
 function toggleDashQuickNoteBox() {
+    const wrapper = document.getElementById('dashQuickNoteWrapper');
     const body = document.getElementById('dashQuickNoteBody');
     const arrow = document.getElementById('dashQuickNoteArrow');
     if (!body) return;
     const isHidden = body.style.display === 'none';
     body.style.display = isHidden ? 'block' : 'none';
+    if (wrapper) wrapper.style.width = isHidden ? '100%' : 'fit-content';
     if (arrow) arrow.innerText = isHidden ? '▴' : '▾';
     if (isHidden) {
         setTimeout(() => document.getElementById('dashQuickNoteInput')?.focus(), 50);

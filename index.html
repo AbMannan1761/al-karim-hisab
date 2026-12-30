@@ -133,11 +133,11 @@
                 <span>গ্রাহক তালিকা</span>
             </button>
             <div class="dashboard-view" id="noSelectionView">
-                <!-- ড্যাশবোর্ডের উপরের দ্রুত নোট / কমেন্ট বক্স (প্রথমে গোটানো থাকবে) -->
-                <div class="table-section" style="padding: 8px 14px; background: #fffbeb; border: 1.5px solid #fcd34d;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                <!-- ড্যাশবোর্ডের উপরের দ্রুত নোট / কমেন্ট বক্স (প্রথমে ছোট ও গোটানো থাকবে) -->
+                <div id="dashQuickNoteWrapper" class="table-section" style="width: fit-content; max-width: 100%; padding: 6px 10px; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px;">
+                    <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <button type="button" id="dashQuickNoteToggleBtn" onclick="toggleDashQuickNoteBox()"
-                            style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;">
+                            style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;">
                             <span>✏️ কমেন্ট / নোট</span>
                             <span id="dashPendingNoteCountBadge" style="display: none; background: #d97706; color: #fff; font-size: 10.5px; padding: 1px 6px; border-radius: 999px;">০</span>
                             <span id="dashQuickNoteArrow" style="font-size: 11px;">▾</span>
