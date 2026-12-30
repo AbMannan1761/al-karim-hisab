@@ -155,6 +155,18 @@ async function ensureMemoDraftDataLoaded() {
         if (changed927) saveMemoDraftToStorage();
         localStorage.setItem('al_karim_memo_927_sohrab_v1', '1');
     }
+    // নতুন মেমো খাতা ৮৩৫–৯০০ (memo_draft_835_900.json) একবার লোড করে localStorage-এ যুক্ত করা হয়
+    if (!localStorage.getItem('al_karim_memo_835_900_merged_v1')) {
+        try {
+            const res3 = await fetch('./data/memo_draft_835_900.json?v=' + Date.now());
+            if (res3.ok) {
+                const batch3 = await res3.json();
+                memoDraftData = [...memoDraftData, ...batch3];
+                saveMemoDraftToStorage();
+                localStorage.setItem('al_karim_memo_835_900_merged_v1', '1');
+            }
+        } catch (e) { console.error(e); }
+    }
 }
 
 function updateMemoDraftViewTitle() {
@@ -165,8 +177,10 @@ function updateMemoDraftViewTitle() {
         titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ৯৫১–১০০০)';
     } else if (batchVal === '901_950') {
         titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ৯০১–৯৫০)';
+    } else if (batchVal === '835_900') {
+        titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ৮৩৫–৯০০)';
     } else {
-        titleEl.innerText = 'ক্যাশ মেমো খাতা (সব: ৯০১–১০০০)';
+        titleEl.innerText = 'ক্যাশ মেমো খাতা (সব: ৮৩৫–১০০০)';
     }
 }
 
@@ -217,9 +231,21 @@ function renderMemoBooksGrid() {
             filterFn: m => m >= 901 && m <= 950
         },
         {
+            key: '835_900',
+            title: 'মেমো খাতা: ৮৩৫–৯০০',
+            subtitle: 'ক্যাশ মেমো ৮৩৫ থেকে ৯০০',
+            statusText: 'খসড়া (Draft) — যাচাই চলছে',
+            statusBg: '#fef3c7',
+            statusColor: '#92400e',
+            statusBorder: '#fcd34d',
+            accent: '#d97706',
+            note: '৮৩৯–৮৫০ অনুপস্থিত; ১২৩০–১২৩১ অন্তর্ভুক্ত',
+            filterFn: m => (m >= 835 && m <= 900) || m === 1230 || m === 1231
+        },
+        {
             key: '',
             title: 'সব মেমো খাতা একসাথে',
-            subtitle: 'মেমো ৯০১ থেকে ১০০০ (সমন্বিত)',
+            subtitle: 'মেমো ৮৩৫ থেকে ১০০০ (সমন্বিত)',
             statusText: 'সব খাতা',
             statusBg: '#e0f2fe',
             statusColor: '#075985',
@@ -430,6 +456,7 @@ function renderMemoDraftTable() {
 
     const rows = memoDraftData.map((r, idx) => ({ ...r, _idx: idx })).filter(r => {
         const mNum = parseInt(r.memo_no, 10) || 0;
+        if (batchFilter === '835_900' && !((mNum >= 835 && mNum <= 900) || mNum === 1230 || mNum === 1231)) return false;
         if (batchFilter === '901_950' && (mNum < 901 || mNum > 950)) return false;
         if (batchFilter === '951_1000' && (mNum < 951 || mNum > 1000)) return false;
         if (partyFilter && r.party_name !== partyFilter) return false;
