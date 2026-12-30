@@ -3932,7 +3932,7 @@
                         const gQty = groupRows.reduce((s, x) => s + cleanNum(x.qty), 0);
                         const gAmt = groupRows.reduce((s, x) => s + cleanNum(x.amount), 0);
                         html += `
-                        <tr class="memo-subtotal-row" style="background:#fef9c3 !important;">
+                        <tr class="memo-subtotal-row" style="background:#fef9c3 !important;font-style:italic !important;">
                             <td style="background:#fef9c3 !important;font-weight:800;color:#15803d !important;text-align:center;">মোট</td>
                             <td style="background:#fef9c3 !important;font-weight:800;color:#15803d !important;text-align:center;">${translateToBengaliDigits(r.memo_no)}</td>
                             <td style="background:#fef9c3 !important;font-weight:800;color:#15803d !important;white-space:nowrap;">${translateToBengaliDigits(groupRows.length)}টি আইটেমের যোগফল</td>
