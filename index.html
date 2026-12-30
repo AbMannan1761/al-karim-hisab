@@ -2651,13 +2651,28 @@
                         </label>
                     </div>
                     <style id="memoDraftColHideStyle"></style>
+                    <div id="memoHeaderFilterPopover" class="all-bills-filters"
+                        style="display: none; position: fixed; z-index: 9500; width: 260px; max-height: 360px; background: #ffffff; border: 1.5px solid #065f46; border-radius: 10px; box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22); padding: 10px; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">
+                            <span id="memoFilterPopTitle" style="font-size: 12.5px; font-weight: 800; color: #065f46;">ফিল্টার</span>
+                            <button type="button" onclick="closeMemoColFilter()" style="border: none; background: none; font-size: 16px; cursor: pointer; color: #64748b;">&times;</button>
+                        </div>
+                        <div id="memoFilterPopSortRow" style="display: flex; gap: 5px;"></div>
+                        <input type="text" id="memoFilterPopSearch" oninput="renderMemoColFilterList()" placeholder="তালিকায় খুঁজুন..."
+                            style="width: 100%; padding: 6px 8px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 12px; font-family: inherit;">
+                        <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700;">
+                            <button type="button" onclick="setAllMemoColFilter(true)" style="border: none; background: none; color: #059669; cursor: pointer; font-weight: 800;">✓ সব সিলেক্ট</button>
+                            <button type="button" onclick="setAllMemoColFilter(false)" style="border: none; background: none; color: #dc2626; cursor: pointer; font-weight: 800;">✕ সব বাদ</button>
+                        </div>
+                        <div id="memoFilterPopList" style="overflow-y: auto; max-height: 190px; border: 1px solid #e2e8f0; border-radius: 7px; padding: 4px; display: flex; flex-direction: column; gap: 2px;"></div>
+                    </div>
                     <div class="table-wrapper master-table-wrap" style="width: fit-content; max-width: 100%;">
                         <table id="memoDraftTable" class="master-report-table" style="width: auto;">
                             <thead>
                                 <tr>
                                     <th style="text-align: center;">তারিখ</th>
-                                    <th style="text-align: center;">মেমো নং</th>
-                                    <th>পার্টির নাম</th>
+                                    <th id="thMemoNoFilter" onclick="openMemoColFilter(event, 'memo_no')" style="text-align: center; cursor: pointer; user-select: none;" title="মেমো নং ফিল্টার ও সাজানো">মেমো নং ▾</th>
+                                    <th id="thMemoPartyFilter" onclick="openMemoColFilter(event, 'party_name')" style="cursor: pointer; user-select: none;" title="একক পার্টির নাম ফিল্টার করুন">পার্টির নাম ▾</th>
                                     <th>ঠিকানা</th>
                                     <th>বিবরণ</th>
                                     <th>কাপড়</th>
@@ -3727,10 +3742,114 @@
             renderMemoDraftTable();
         }
 
+        let memoColFilterState = { memo_no: null, party_name: null }; // null = all selected, Set = only those selected
+        let activeMemoFilterCol = null;
+
+        function openMemoColFilter(evt, colKey) {
+            evt.stopPropagation();
+            const pop = document.getElementById('memoHeaderFilterPopover');
+            if (!pop) return;
+            if (activeMemoFilterCol === colKey && pop.style.display === 'flex') {
+                closeMemoColFilter();
+                return;
+            }
+            activeMemoFilterCol = colKey;
+            const rect = evt.currentTarget.getBoundingClientRect();
+            const leftPos = Math.min(window.innerWidth - 275, Math.max(8, rect.left));
+            pop.style.left = leftPos + 'px';
+            pop.style.top = (rect.bottom + 4) + 'px';
+            pop.style.display = 'flex';
+
+            document.getElementById('memoFilterPopTitle').innerText =
+                colKey === 'memo_no' ? 'মেমো নং ফিল্টার' : 'পার্টির নাম ফিল্টার (একক তালিকা)';
+            const sortRow = document.getElementById('memoFilterPopSortRow');
+            if (colKey === 'memo_no') {
+                sortRow.innerHTML = `
+                    <button type="button" onclick="document.getElementById('memoDraftSort').value='memo_desc';renderMemoDraftTable();closeMemoColFilter();"
+                        style="flex:1;padding:4px 6px;border:1px solid #94a3b8;border-radius:6px;background:#f8fafc;font-size:11px;font-weight:700;cursor:pointer;">বড় → ছোট</button>
+                    <button type="button" onclick="document.getElementById('memoDraftSort').value='memo_asc';renderMemoDraftTable();closeMemoColFilter();"
+                        style="flex:1;padding:4px 6px;border:1px solid #94a3b8;border-radius:6px;background:#f8fafc;font-size:11px;font-weight:700;cursor:pointer;">ছোট → বড়</button>
+                `;
+            } else {
+                sortRow.innerHTML = `
+                    <button type="button" onclick="memoColFilterState.party_name=null;renderMemoDraftTable();closeMemoColFilter();"
+                        style="flex:1;padding:4px 6px;border:1px solid #10b981;border-radius:6px;background:#ecfdf5;color:#065f46;font-size:11px;font-weight:700;cursor:pointer;">সব পার্টি দেখান</button>
+                `;
+            }
+            document.getElementById('memoFilterPopSearch').value = '';
+            renderMemoColFilterList();
+        }
+
+        function closeMemoColFilter() {
+            const pop = document.getElementById('memoHeaderFilterPopover');
+            if (pop) pop.style.display = 'none';
+            activeMemoFilterCol = null;
+        }
+
+        function getMemoColUniqueItems(colKey) {
+            const counts = new Map();
+            memoDraftData.forEach(r => {
+                const v = String(r[colKey] || '').trim();
+                if (!v) return;
+                counts.set(v, (counts.get(v) || 0) + 1);
+            });
+            const items = Array.from(counts.entries()).map(([val, count]) => ({ val, count }));
+            if (colKey === 'memo_no') {
+                items.sort((a, b) => (parseInt(b.val, 10) || 0) - (parseInt(a.val, 10) || 0));
+            } else {
+                items.sort((a, b) => a.val.localeCompare(b.val, 'bn'));
+            }
+            return items;
+        }
+
+        function renderMemoColFilterList() {
+            const listEl = document.getElementById('memoFilterPopList');
+            if (!listEl || !activeMemoFilterCol) return;
+            const q = (document.getElementById('memoFilterPopSearch')?.value || '').trim().toLowerCase();
+            const items = getMemoColUniqueItems(activeMemoFilterCol).filter(it => !q || it.val.toLowerCase().includes(q));
+            const selectedSet = memoColFilterState[activeMemoFilterCol];
+
+            listEl.innerHTML = items.map(it => {
+                const checked = !selectedSet || selectedSet.has(it.val);
+                const disp = activeMemoFilterCol === 'memo_no' ? translateToBengaliDigits(it.val) : it.val;
+                return `<label style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px;border-radius:5px;cursor:pointer;font-size:12px;"
+                    onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
+                    <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMemoColFilterVal('${it.val.replace(/'/g, "\\'")}')" style="width:13px;height:13px;accent-color:#059669;cursor:pointer;">
+                        <span style="font-weight:600;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${disp}</span>
+                    </span>
+                    <span style="font-size:10.5px;color:#64748b;font-weight:700;">(${translateToBengaliDigits(it.count)})</span>
+                </label>`;
+            }).join('') || '<div style="padding:10px;text-align:center;font-size:11.5px;color:#64748b;">কিছু পাওয়া যায়নি</div>';
+        }
+
+        function toggleMemoColFilterVal(val) {
+            if (!activeMemoFilterCol) return;
+            const allItems = getMemoColUniqueItems(activeMemoFilterCol).map(i => i.val);
+            if (!memoColFilterState[activeMemoFilterCol]) {
+                memoColFilterState[activeMemoFilterCol] = new Set(allItems);
+            }
+            const set = memoColFilterState[activeMemoFilterCol];
+            if (set.has(val)) set.delete(val);
+            else set.add(val);
+            if (set.size === allItems.length) memoColFilterState[activeMemoFilterCol] = null;
+            renderMemoColFilterList();
+            renderMemoDraftTable();
+        }
+
+        function setAllMemoColFilter(selectAll) {
+            if (!activeMemoFilterCol) return;
+            memoColFilterState[activeMemoFilterCol] = selectAll ? null : new Set();
+            renderMemoColFilterList();
+            renderMemoDraftTable();
+        }
+
         function resetMemoDraftFilters() {
             document.getElementById('memoDraftSearch').value = '';
             document.getElementById('memoDraftPartyFilter').value = '';
             document.getElementById('memoDraftSort').value = 'memo_desc';
+            memoColFilterState = { memo_no: null, party_name: null };
+            closeMemoColFilter();
             renderMemoDraftTable();
         }
 
@@ -3739,12 +3858,19 @@
             const badge = document.getElementById('memoDraftSummaryBadge');
             if (!tbody) return;
 
+            const thMemo = document.getElementById('thMemoNoFilter');
+            const thParty = document.getElementById('thMemoPartyFilter');
+            if (thMemo) thMemo.innerHTML = memoColFilterState.memo_no ? 'মেমো নং ⧩' : 'মেমো নং ▾';
+            if (thParty) thParty.innerHTML = memoColFilterState.party_name ? 'পার্টির নাম ⧩' : 'পার্টির নাম ▾';
+
             const q = (document.getElementById('memoDraftSearch')?.value || '').trim().toLowerCase();
             const partyFilter = (document.getElementById('memoDraftPartyFilter')?.value || '').trim();
             const sortDir = document.getElementById('memoDraftSort')?.value || 'memo_desc';
 
             const rows = memoDraftData.map((r, idx) => ({ ...r, _idx: idx })).filter(r => {
                 if (partyFilter && r.party_name !== partyFilter) return false;
+                if (memoColFilterState.memo_no && !memoColFilterState.memo_no.has(String(r.memo_no || '').trim())) return false;
+                if (memoColFilterState.party_name && !memoColFilterState.party_name.has(String(r.party_name || '').trim())) return false;
                 if (q) {
                     const hay = `${r.date} ${r.memo_no} ${r.party_name} ${r.address} ${r.description} ${r.fabric || ''} ${r.size || ''} ${r.model}`.toLowerCase();
                     if (!hay.includes(q)) return false;
@@ -4376,6 +4502,10 @@
         window.addEventListener('DOMContentLoaded', () => loadData(false));
 
         document.addEventListener('click', (e) => {
+            const pop = document.getElementById('memoHeaderFilterPopover');
+            if (pop && pop.style.display === 'flex' && !e.target.closest('#memoHeaderFilterPopover') && !e.target.closest('#thMemoNoFilter') && !e.target.closest('#thMemoPartyFilter')) {
+                closeMemoColFilter();
+            }
             if (e.target.closest('button, a, input, select')) return;
             const tr = e.target.closest('#memoDraftTableBody tr:not(.memo-subtotal-row), #allBillsTableBody tr, #allCreditsTableBody tr, #allSummaryTableBody tr, #debitTableBody tr, #creditTableBody tr');
             if (!tr || !tr.parentElement) return;
