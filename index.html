@@ -3538,6 +3538,7 @@
             document.getElementById('mdQtyInput').value = cleanNum(row.qty);
             document.getElementById('mdRateInput').value = cleanNum(row.rate);
             document.getElementById('mdAmountInput').value = cleanNum(row.amount);
+            syncDatePickerPair('mdDateInput', 'mdDatePicker');
             openModal('memoDraftEditModal');
         }
 
@@ -4655,9 +4656,9 @@
             document.getElementById('transTotalInput').value = prevTotal + rowTotal;
         }
 
-        function syncTransDatePickerFromText() {
-            const textVal = (document.getElementById('transDateInput')?.value || '').trim();
-            const picker = document.getElementById('transDatePicker');
+        function syncDatePickerPair(textId, pickerId) {
+            const textVal = (document.getElementById(textId)?.value || '').trim();
+            const picker = document.getElementById(pickerId);
             if (!picker) return;
             const en = textVal.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
             const m = en.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
@@ -4668,9 +4669,9 @@
             }
         }
 
-        function openTransDatePicker() {
-            syncTransDatePickerFromText();
-            const picker = document.getElementById('transDatePicker');
+        function openDatePickerPair(textId, pickerId) {
+            syncDatePickerPair(textId, pickerId);
+            const picker = document.getElementById(pickerId);
             if (!picker) return;
             if (typeof picker.showPicker === 'function') {
                 try { picker.showPicker(); return; } catch (e) { }
@@ -4679,12 +4680,25 @@
             picker.click();
         }
 
-        function applyTransDatePicker(isoVal) {
+        function applyDatePickerPair(textId, isoVal) {
             if (!isoVal) return;
             const parts = isoVal.split('-');
             if (parts.length === 3) {
-                document.getElementById('transDateInput').value = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                const el = document.getElementById(textId);
+                if (el) el.value = `${parts[2]}/${parts[1]}/${parts[0]}`;
             }
+        }
+
+        function syncTransDatePickerFromText() {
+            syncDatePickerPair('transDateInput', 'transDatePicker');
+        }
+
+        function openTransDatePicker() {
+            openDatePickerPair('transDateInput', 'transDatePicker');
+        }
+
+        function applyTransDatePicker(isoVal) {
+            applyDatePickerPair('transDateInput', isoVal);
         }
 
         let editingTransRowId = null;
@@ -5501,7 +5515,16 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="mdDateInput">তারিখ</label>
-                        <input type="text" id="mdDateInput" class="form-control" placeholder="DD/MM/YYYY">
+                        <div style="display: flex; align-items: center; gap: 6px; position: relative;">
+                            <input type="text" id="mdDateInput" class="form-control" placeholder="DD/MM/YYYY" style="flex: 1;" oninput="syncDatePickerPair('mdDateInput', 'mdDatePicker')">
+                            <input type="date" id="mdDatePicker" onchange="applyDatePickerPair('mdDateInput', this.value)"
+                                style="position: absolute; right: 0; top: 0; width: 38px; height: 100%; opacity: 0; cursor: pointer; z-index: 2;"
+                                title="ক্যালেন্ডার থেকে তারিখ বাছাই করুন">
+                            <button type="button" onclick="openDatePickerPair('mdDateInput', 'mdDatePicker')" title="ক্যালেন্ডার থেকে তারিখ বাছাই করুন"
+                                style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1.5px solid var(--border); background: #f8fafc; color: #065f46; border-radius: 8px; cursor: pointer; flex-shrink: 0; font-size: 16px;">
+                                📅
+                            </button>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="mdMemoNoInput">মেমো নং</label>
