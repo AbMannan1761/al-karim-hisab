@@ -172,6 +172,26 @@ async function deleteQuickNote(id) {
     }
 }
 
+// উপরের হেডারের '📝 কমেন্ট' বাটনে ক্লিক করলে খোলা থাকলে বন্ধ হয়ে ড্যাশবোর্ডে ফিরবে, বন্ধ থাকলে খুলবে
+function toggleAllCommentsView() {
+    const view = document.getElementById('allCommentsView');
+    if (view && view.style.display !== 'none') {
+        showDashboard();
+    } else {
+        openAllCommentsView();
+    }
+}
+
+// কমেন্ট সেন্টারের ভেতরের অংশ (নোট বক্স ও টেবিল) গুটানো বা বড় করার ফাংশন
+function toggleCommentsCenterBody() {
+    const body = document.getElementById('allCommentsBody');
+    const arrow = document.getElementById('commentsCenterArrow');
+    if (!body) return;
+    const isHidden = body.style.display === 'none';
+    body.style.display = isHidden ? 'block' : 'none';
+    if (arrow) arrow.innerText = isHidden ? '▴' : '▾';
+}
+
 // 'কমেন্ট' প্যানেল খোলে (হেডারের 'কমেন্ট' বাটন বা ড্যাশবোর্ডের 'সব কমেন্ট দেখুন' থেকে)
 function openAllCommentsView() {
     document.getElementById('noSelectionView').style.display = 'none';
@@ -182,6 +202,10 @@ function openAllCommentsView() {
     document.getElementById('memoBooksView').style.display = 'none';
     document.getElementById('memoDraftView').style.display = 'none';
     document.getElementById('allCommentsView').style.display = 'flex';
+    const body = document.getElementById('allCommentsBody');
+    const arrow = document.getElementById('commentsCenterArrow');
+    if (body) body.style.display = 'block';
+    if (arrow) arrow.innerText = '▴';
     renderAllCommentsView();
 }
 
