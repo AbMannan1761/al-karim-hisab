@@ -3893,31 +3893,50 @@
             let list = [];
             let datasets = [];
 
+            const makeBarGrad = (cTop, cBot) => {
+                const g = barCtx.createLinearGradient(0, 0, 0, 260);
+                g.addColorStop(0, cTop);
+                g.addColorStop(1, cBot);
+                return g;
+            };
+            const blueGrad = makeBarGrad('#3b82f6', '#1d4ed8');
+            const greenGrad = makeBarGrad('#10b981', '#047857');
+            const redGrad = makeBarGrad('#fb7185', '#e11d48');
+
+            const barStyle = {
+                borderRadius: { topLeft: 6, topRight: 6 },
+                borderColor: '#ffffff',
+                borderWidth: 1.5,
+                borderSkipped: false,
+                barPercentage: 1.0,
+                categoryPercentage: 0.96
+            };
+
             if (dashBarMode === 'sales') {
                 if (titleEl) titleEl.innerText = '📊 সবচেয়ে বেশি কাজ হওয়া ১৫টি প্রতিষ্ঠান';
                 list = [...lastDashboardCompanies].filter(c => c.sales > 0).sort((a, b) => b.sales - a.sales).slice(0, 15);
                 datasets = [
-                    { label: 'মোট কাজ (বিল)', data: list.map(c => c.sales), backgroundColor: '#3b82f6', borderRadius: 4, labelColor: '#1e40af' }
+                    { ...barStyle, label: 'মোট কাজ (বিল)', data: list.map(c => c.sales), backgroundColor: blueGrad, labelColor: '#1e40af' }
                 ];
             } else if (dashBarMode === 'paid') {
                 if (titleEl) titleEl.innerText = '📊 সবচেয়ে বেশি টাকা আদায় হওয়া ১৫টি প্রতিষ্ঠান';
                 list = [...lastDashboardCompanies].filter(c => c.paid > 0).sort((a, b) => b.paid - a.paid).slice(0, 15);
                 datasets = [
-                    { label: 'আদায় (জমা)', data: list.map(c => c.paid), backgroundColor: '#10b981', borderRadius: 4, labelColor: '#065f46' }
+                    { ...barStyle, label: 'আদায় (জমা)', data: list.map(c => c.paid), backgroundColor: greenGrad, labelColor: '#065f46' }
                 ];
             } else if (dashBarMode === 'due') {
                 if (titleEl) titleEl.innerText = '📊 সবচেয়ে বেশি বকেয়া থাকা ১৫টি প্রতিষ্ঠান';
                 list = [...lastDashboardCompanies].filter(c => c.due > 0).sort((a, b) => b.due - a.due).slice(0, 15);
                 datasets = [
-                    { label: 'বকেয়া (বাকি)', data: list.map(c => c.due), backgroundColor: '#ef4444', borderRadius: 4, labelColor: '#b91c1c' }
+                    { ...barStyle, label: 'বকেয়া (বাকি)', data: list.map(c => c.due), backgroundColor: redGrad, labelColor: '#b91c1c' }
                 ];
             } else {
                 if (titleEl) titleEl.innerText = '📊 সমন্বিত হিসাব: কাজ, আদায় ও বকেয়া (সর্বোচ্চ কাজ অনুযায়ী)';
                 list = [...lastDashboardCompanies].filter(c => c.sales > 0).sort((a, b) => b.sales - a.sales).slice(0, 10);
                 datasets = [
-                    { label: 'মোট কাজ (বিল)', data: list.map(c => c.sales), backgroundColor: '#3b82f6', borderRadius: 4, labelColor: '#1e40af' },
-                    { label: 'আদায় (জমা)', data: list.map(c => c.paid), backgroundColor: '#10b981', borderRadius: 4, labelColor: '#065f46' },
-                    { label: 'বকেয়া (বাকি)', data: list.map(c => c.due), backgroundColor: '#ef4444', borderRadius: 4, labelColor: '#b91c1c' }
+                    { ...barStyle, label: 'মোট কাজ (বিল)', data: list.map(c => c.sales), backgroundColor: blueGrad, labelColor: '#1e40af' },
+                    { ...barStyle, label: 'আদায় (জমা)', data: list.map(c => c.paid), backgroundColor: greenGrad, labelColor: '#065f46' },
+                    { ...barStyle, label: 'বকেয়া (বাকি)', data: list.map(c => c.due), backgroundColor: redGrad, labelColor: '#b91c1c' }
                 ];
             }
 
@@ -3956,6 +3975,16 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     layout: { padding: { top: 64 } },
+                    animation: {
+                        duration: 900,
+                        easing: 'easeOutQuart',
+                        delay: (ctx) => {
+                            if (ctx.type === 'data' && ctx.mode === 'default') {
+                                return ctx.dataIndex * 65 + ctx.datasetIndex * 85;
+                            }
+                            return 0;
+                        }
+                    },
                     plugins: {
                         legend: { position: 'bottom', labels: { font: { family: "'Nikosh', sans-serif", size: 12 } } }
                     },
