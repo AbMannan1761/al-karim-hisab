@@ -1,13 +1,27 @@
+/*
+ * ============================================================================
+ * মূল অ্যাপ্লিকেশন লজিক (js/core.js)
+ * ============================================================================
+ * এখানে ড্যাশবোর্ড, চার্ট (Chart.js), গ্রাহক তালিকা, ব্যক্তিগত লেজার,
+ * মাস্টার টেবিল (মোট বিল/আদায়/বকেয়া), প্রিন্ট/PDF এবং Supabase সার্ভার (API)
+ * এর সাথে যোগাযোগের সব ফাংশন রয়েছে।
+ *
+ * কিছু গুরুত্বপূর্ণ আইটি (IT) শব্দের সহজ অর্থ:
+ * - State (অবস্থা) : indexData, sheetsDB ইত্যাদি ভেরিয়েবল, যেখানে বর্তমান ডেটা থাকে।
+ * - API / fetch    : ইন্টারনেটের মাধ্যমে Supabase সার্ভার থেকে ডেটা আনা বা পাঠানো।
+ * - Sidebar        : বাম পাশের গ্রাহক তালিকার প্যানেল।
+ * ============================================================================
+ */
 let indexData = [];
 let sheetsDB = null;
 let googleSheetsURL = null;
 
-// Active client data for download/print
+// বর্তমানে সিলেক্ট করা গ্রাহকের তথ্য (প্রিন্ট ও PDF-এর জন্য ব্যবহৃত হয়)
 let currentSelectedClient = null;
 let currentSelectedDebits = [];
 let currentSelectedCredits = [];
 
-// Custom Bengali Digit Translator (100% Reliable across all systems)
+// ইংরেজি সংখ্যা (0-9) কে বাংলা সংখ্যায় (০-৯) রূপান্তর করার ফাংশন
 function translateToBengaliDigits(numStr) {
     if (numStr === null || numStr === undefined) return '';
     const bengaliDigits = {
@@ -1212,19 +1226,24 @@ document.addEventListener('click', (e) => {
     updateMemoDraftSelectionSum();
 });
 
+// বাম পাশের গ্রাহক তালিকা প্যানেল গুটিয়ে বড় ডিসপ্লে দেখা বা আবার খোলার ফাংশন (Sidebar Toggle)
 function toggleSidebarCollapse(forceState) {
     const container = document.querySelector('.container');
     if (!container) return;
+    // forceState দিলে সেটাই বসবে, না দিলে বর্তমান অবস্থার বিপরীত হবে (খোলা থাকলে বন্ধ, বন্ধ থাকলে খোলা)
     const next = typeof forceState === 'boolean'
         ? forceState
         : !container.classList.contains('sidebar-collapsed');
     container.classList.toggle('sidebar-collapsed', next);
+    // localStorage-এ সেভ রাখা হয় যেন পেজ রিলোড করলেও আপনার পছন্দ মনে থাকে
     try { localStorage.setItem('al_karim_sidebar_collapsed', next ? '1' : '0'); } catch (e) {}
+    // প্যানেল ছোট/বড় হলে ড্যাশবোর্ডের বার-চার্ট যেন নতুন মাপে সুন্দরভাবে বসে (Resize)
     if (typeof dashBarChartInstance !== 'undefined' && dashBarChartInstance) {
         setTimeout(() => dashBarChartInstance.resize(), 240);
     }
 }
 
+// পেজ পুরোপুরি লোড হলে (DOMContentLoaded) আগে প্যানেল গুটানো ছিল কিনা তা চেক করে
 window.addEventListener('DOMContentLoaded', () => {
     try {
         if (window.innerWidth > 768 && localStorage.getItem('al_karim_sidebar_collapsed') === '1') {

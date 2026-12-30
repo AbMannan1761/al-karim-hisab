@@ -1,4 +1,24 @@
+/*
+ * ============================================================================
+ * ক্যাশ মেমো খাতা ও ড্রাফট ম্যানেজমেন্ট (js/memo.js)
+ * ============================================================================
+ * এখানে মেমো খাতাগুলোর তালিকা (যেমন: ৯৫১–১০০০, ৯০১–৯৫০), ড্রাফট টেবিল,
+ * কলাম দেখানো/লুকানো (Column Toggle), জুম কন্ট্রোল, স্মার্ট সার্চ (Fuzzy Search)
+ * এবং মেমো এডিট/যোগ করার সব লজিক রাখা হয়েছে।
+ *
+ * কিছু গুরুত্বপূর্ণ আইটি (IT) শব্দের সহজ অর্থ:
+ * - localStorage : ব্রাউজারের নিজস্ব স্টোরেজ, যেখানে পেজ রিফ্রেশ করলেও আপনার
+ *                  ড্রাফট বা সেটিংস জমা থাকে।
+ * - DOM (Document Object Model) : HTML পেজের প্রতিটি অংশ (বাটন, টেবিল, বক্স),
+ *                  যাকে জাভাস্ক্রিপ্ট দিয়ে পরিবর্তন বা আপডেট করা হয়।
+ * - JSON         : ডেটা সংরক্ষণ ও আদান-প্রদানের একটি সহজ টেক্সট ফরম্যাট।
+ * - async / await: সার্ভার বা ফাইল থেকে ডেটা লোড হওয়া পর্যন্ত অপেক্ষা করার পদ্ধতি।
+ * ============================================================================
+ */
+
+// মেমোর সব ড্রাফট সারি (Row) এখানে মেমোরিতে জমা থাকে
 let memoDraftData = [];
+// localStorage-এ ডেটা সেভ রাখার চাবি (Key) নাম
 const MEMO_DRAFT_STORAGE_KEY = 'al_karim_memo_draft_v2';
 const MEMO_HIDDEN_COLS_KEY = 'al_karim_memo_hidden_cols_v1';
 const MEMO_DRAFT_COLUMNS = [
@@ -137,10 +157,12 @@ async function openMemoBooksView() {
     renderMemoBooksGrid();
 }
 
+// মেমো খাতাগুলোর কার্ড (যেমন: ৯৫১–১০০০, ৯০১–৯৫০) স্ক্রিনে তৈরি ও রেন্ডার করে
 function renderMemoBooksGrid() {
     const grid = document.getElementById('memoBooksGrid');
     if (!grid) return;
 
+    // প্রতিটি খাতার কনফিগারেশন ও ফিল্টার শর্ত (filterFn)
     const books = [
         {
             key: '951_1000',
@@ -214,6 +236,7 @@ function renderMemoBooksGrid() {
     }).join('');
 }
 
+// 'মেমো' বাটনে বা '← মেমো খাতা' বাটনে ক্লিক করলে এই ফাংশন নির্দিষ্ট খাতার টেবিল খোলে
 async function openMemoDraftView(batchKey = null) {
     document.getElementById('noSelectionView').style.display = 'none';
     document.getElementById('ledgerView').style.display = 'none';
@@ -490,9 +513,15 @@ function calcMemoDraftEditAmount() {
     document.getElementById('mdAmountInput').value = Math.round(q * r);
 }
 
+// ============================================================================
+// স্মার্ট গ্রাহক সার্চ (Advanced Fuzzy Search & Autocomplete)
+// ============================================================================
+// mdSuggestActiveIdx: কীবোর্ডের ↑/↓ তীর দিয়ে সিলেক্ট করা সাজেশনের অবস্থান
 let mdSuggestActiveIdx = -1;
 let mdCurrentSuggestions = [];
 
+// নামের সামনের সিরিয়াল নম্বর (যেমন '6. ') বাদ দিয়ে এবং 'গাঃ'/'গার্মেন্টস' বা 'ি'/'ী'
+// একরূপ (Normalize) করে তুলনার উপযোগী করে তোলে
 function normalizeMemoPartySearch(str) {
     return String(str || '')
         .toLowerCase()
@@ -508,6 +537,8 @@ function normalizeMemoPartySearch(str) {
         .trim();
 }
 
+// Bigram Similarity: দুটি শব্দের পাশাপাশি ২টি অক্ষর মিলিয়ে কাছাকাছি মিল (০ থেকে ১) মাপে।
+// এতে সামান্য বানান ভুল থাকলেও কাছাকাছি গ্রাহক খুঁজে পাওয়া যায়।
 function getBigramSimilarity(a, b) {
     if (!a || !b) return 0;
     if (a === b) return 1;
@@ -529,6 +560,7 @@ function getBigramSimilarity(a, b) {
     return (2 * hits) / ((a.length - 1) + (b.length - 1));
 }
 
+// ইউজারের লেখা (query) অনুযায়ী indexData থেকে সবচেয়ে প্রাসঙ্গিক গ্রাহকদের স্কোর করে বের করে
 function getMatchingClients(query, limit = 12) {
     const raw = String(query || '').trim();
     const rawLower = raw.toLowerCase();
@@ -604,6 +636,7 @@ function selectMemoPartySuggestion(partyName, address) {
     checkMemoDraftPartyMatch();
 }
 
+// ইনপুট বক্সের নিচে সাজেশন ড্রপডাউন তালিকা তৈরি করে দেখায় (নম্বর ছাড়া পরিষ্কার নাম)
 function showMemoPartySuggestions() {
     const box = document.getElementById('mdPartySuggestBox');
     const inputEl = document.getElementById('mdPartyInput');
