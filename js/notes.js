@@ -215,10 +215,12 @@ function renderAllCommentsView() {
     });
 
     // ২. বিলের মন্তব্য (al_karim_debits.remarks)
+    // শুধু 'মেমো #৯৫২'-এর মতো অটো-ট্যাগ বাদ দিয়ে আসল/বিশেষ মন্তব্যগুলোই দেখানো হয় যাতে তালিকা পরিষ্কার থাকে
     if (sheetsDB && Array.isArray(sheetsDB.Debit_Transactions)) {
         sheetsDB.Debit_Transactions.forEach(r => {
             const rem = String(r["Remarks"] || '').trim();
             if (!rem) return;
+            if (/^মেমো\s*#\s*[\d০-৯]+$/i.test(rem)) return;
             const billNo = String(r["Bill No"] || '').trim();
             items.push({
                 kind: 'debit',
@@ -279,7 +281,11 @@ function renderAllCommentsView() {
     });
 
     if (badge) {
-        badge.innerText = `মোট: ${translateToBengaliDigits(filtered.length)}টি কমেন্ট / নোট`;
+        const cntNote = filtered.filter(x => x.kind === 'note').length;
+        const cntDebit = filtered.filter(x => x.kind === 'debit').length;
+        const cntCredit = filtered.filter(x => x.kind === 'credit').length;
+        const cntClient = filtered.filter(x => x.kind === 'client').length;
+        badge.innerHTML = `মোট: ${translateToBengaliDigits(filtered.length)}টি (📌 নোট: ${translateToBengaliDigits(cntNote)} | 📄 বিল: ${translateToBengaliDigits(cntDebit)} | 💰 জমা: ${translateToBengaliDigits(cntCredit)} | 👤 গ্রাহক: ${translateToBengaliDigits(cntClient)})`;
     }
 
     if (!filtered.length) {
