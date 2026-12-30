@@ -2578,6 +2578,10 @@
                                 style="display: none; flex-wrap: wrap; align-items: center; gap: 10px; background: #d9f99d; border: 1.5px solid #4d7c0f; color: #052e16; font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 10px;"></span>
                         </div>
                         <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 8px;">
+                            <button type="button" onclick="addMemoDraftRow()"
+                                style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; background: #dbeafe; border: 1.5px solid #93c5fd; color: #1e40af; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap;">
+                                + নতুন মেমো যোগ
+                            </button>
                             <label
                                 style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; user-select: none; padding: 5px 10px; border: 1.5px solid var(--border); border-radius: 8px; background: #f8fafc;">
                                 <input type="checkbox" id="toggleMemoDraftActions" onchange="toggleMemoDraftActions()"
@@ -4005,9 +4009,32 @@
             document.getElementById('mdAmountInput').value = Math.round(q * r);
         }
 
+        function addMemoDraftRow() {
+            const titleEl = document.getElementById('memoDraftModalTitle');
+            if (titleEl) titleEl.innerText = '➕ নতুন ড্রাফট মেমো যোগ';
+            document.getElementById('mdEditIdx').value = '-1';
+            const today = new Date();
+            const todayStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+            document.getElementById('mdDateInput').value = todayStr;
+            document.getElementById('mdMemoNoInput').value = '';
+            document.getElementById('mdPartyInput').value = '';
+            document.getElementById('mdAddressInput').value = '';
+            document.getElementById('mdDescInput').value = '';
+            document.getElementById('mdFabricInput').value = '';
+            document.getElementById('mdSizeInput').value = '';
+            document.getElementById('mdModelInput').value = '';
+            document.getElementById('mdQtyInput').value = '';
+            document.getElementById('mdRateInput').value = '';
+            document.getElementById('mdAmountInput').value = '';
+            syncDatePickerPair('mdDateInput', 'mdDatePicker');
+            openModal('memoDraftEditModal');
+        }
+
         function editMemoDraftRow(idx) {
             const row = memoDraftData[idx];
             if (!row) return;
+            const titleEl = document.getElementById('memoDraftModalTitle');
+            if (titleEl) titleEl.innerText = '✏️ ড্রাফট মেমো সংশোধন';
             document.getElementById('mdEditIdx').value = idx;
             document.getElementById('mdDateInput').value = row.date || '';
             document.getElementById('mdMemoNoInput').value = row.memo_no || '';
@@ -4026,11 +4053,16 @@
 
         function saveMemoDraftRow() {
             const idx = parseInt(document.getElementById('mdEditIdx').value, 10);
-            if (isNaN(idx) || !memoDraftData[idx]) return;
-            memoDraftData[idx] = {
-                memo_no: document.getElementById('mdMemoNoInput').value.trim(),
+            const memoNo = document.getElementById('mdMemoNoInput').value.trim();
+            const partyName = document.getElementById('mdPartyInput').value.trim();
+            if (!memoNo || !partyName) {
+                alert('মেমো নং এবং পার্টির নাম অবশ্যই দিতে হবে!');
+                return;
+            }
+            const entry = {
+                memo_no: memoNo,
                 date: document.getElementById('mdDateInput').value.trim(),
-                party_name: document.getElementById('mdPartyInput').value.trim(),
+                party_name: partyName,
                 address: document.getElementById('mdAddressInput').value.trim(),
                 description: document.getElementById('mdDescInput').value.trim(),
                 fabric: document.getElementById('mdFabricInput').value.trim(),
@@ -4040,6 +4072,22 @@
                 rate: parseFloat(document.getElementById('mdRateInput').value) || 0,
                 amount: parseFloat(document.getElementById('mdAmountInput').value) || 0
             };
+            if (idx === -1) {
+                memoDraftData.push(entry);
+                const selectEl = document.getElementById('memoDraftPartyFilter');
+                if (selectEl) {
+                    const prevVal = selectEl.value;
+                    const names = Array.from(new Set(memoDraftData.map(r => String(r.party_name || '').trim()).filter(Boolean)))
+                        .sort((a, b) => a.localeCompare(b, 'bn'));
+                    selectEl.innerHTML = '<option value="">সব পার্টি / প্রতিষ্ঠান</option>' +
+                        names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
+                    if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
+                }
+            } else if (!isNaN(idx) && memoDraftData[idx]) {
+                memoDraftData[idx] = entry;
+            } else {
+                return;
+            }
             saveMemoDraftToStorage();
             closeModal('memoDraftEditModal');
             renderMemoDraftTable();
@@ -6123,7 +6171,7 @@
     <div id="memoDraftEditModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>✏️ ড্রাফট মেমো সংশোধন</h3>
+                <h3 id="memoDraftModalTitle">✏️ ড্রাফট মেমো সংশোধন</h3>
                 <button class="modal-close" onclick="closeModal('memoDraftEditModal')">&times;</button>
             </div>
             <div class="modal-body">
