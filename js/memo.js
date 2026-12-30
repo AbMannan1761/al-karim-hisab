@@ -238,7 +238,7 @@ async function openMemoDraftView(batchKey = null) {
         const names = Array.from(new Set(memoDraftData.map(r => String(r.party_name || '').trim()).filter(Boolean)))
             .sort((a, b) => a.localeCompare(b, 'bn'));
         selectEl.innerHTML = '<option value="">সব পার্টি / প্রতিষ্ঠান</option>' +
-            names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
+            names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${formatPartyName(n)}</option>`).join('');
         if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
     }
     applyMemoDraftColumnVisibility();
@@ -417,7 +417,7 @@ function renderMemoDraftTable() {
         <tr data-qty="${qVal}" data-amt="${aVal}">
             <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.date || '')}</td>
             <td style="text-align:center;font-weight:700;">${translateToBengaliDigits(r.memo_no || '')}</td>
-            <td style="font-weight:700;white-space:nowrap;">${r.party_name || ''}</td>
+            <td style="font-weight:700;white-space:nowrap;">${formatPartyName(r.party_name || '')}</td>
             <td>${r.address || ''}</td>
             <td>${r.description || ''}</td>
             <td>${r.fabric || ''}</td>
@@ -596,7 +596,7 @@ function hideMemoPartySuggestions() {
 function selectMemoPartySuggestion(partyName, address) {
     const inputEl = document.getElementById('mdPartyInput');
     const addrEl = document.getElementById('mdAddressInput');
-    if (inputEl) inputEl.value = partyName;
+    if (inputEl) inputEl.value = formatPartyName(partyName);
     if (addrEl && (!addrEl.value.trim() || address)) {
         if (!addrEl.value.trim()) addrEl.value = address || '';
     }
@@ -628,7 +628,7 @@ function showMemoPartySuggestions() {
                 style="padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 8px; transition: background 0.12s;"
                 onmouseover="this.style.background='#ecfdf5'" onmouseout="this.style.background= (mdSuggestActiveIdx === ${idx} ? '#d1fae5' : '#ffffff')">
                 <div style="min-width: 0;">
-                    <div style="font-size: 13px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.party_name}</div>
+                    <div style="font-size: 13px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${formatPartyName(c.party_name)}</div>
                     <div style="font-size: 11px; color: #64748b;">${c.address || 'ঠিকানা নেই'} • পৃষ্ঠা ${translateToBengaliDigits(c.page || c.ledger_page || '')}</div>
                 </div>
                 ${m.matchType ? `<span style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; white-space: nowrap;">${m.matchType}</span>` : ''}
@@ -703,7 +703,7 @@ function checkMemoDraftPartyMatch() {
     }
     const match = findExistingClientMatch(val);
     if (match) {
-        statusEl.innerHTML = `<span style="color:#059669;">✓ বিদ্যমান গ্রাহক: ${match.party_name}</span>`;
+        statusEl.innerHTML = `<span style="color:#059669;">✓ বিদ্যমান গ্রাহক: ${formatPartyName(match.party_name)}</span>`;
         if (addrEl && !addrEl.value.trim() && match.address) {
             addrEl.value = match.address;
         }
@@ -713,7 +713,7 @@ function checkMemoDraftPartyMatch() {
             const c = m.client;
             const sn = c.party_name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
             const sa = (c.address || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-            return `<button type="button" onclick="selectMemoPartySuggestion('${sn}', '${sa}')" style="padding:2px 8px;border:1px solid #38bdf8;background:#f0f9ff;color:#0369a1;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;">${c.party_name}</button>`;
+            return `<button type="button" onclick="selectMemoPartySuggestion('${sn}', '${sa}')" style="padding:2px 8px;border:1px solid #38bdf8;background:#f0f9ff;color:#0369a1;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;">${formatPartyName(c.party_name)}</button>`;
         }).join('')}</div>` : '';
         statusEl.innerHTML = `<span style="color:#d97706;">⚠️ তালিকায় নেই (নতুন গ্রাহক)</span> <button type="button" onclick="quickAddNewClientFromMemo()" style="margin-left:6px;padding:2px 8px;border:1px solid #059669;background:#ecfdf5;color:#065f46;border-radius:5px;font-size:10.5px;font-weight:800;cursor:pointer;">+ নতুন গ্রাহক হিসেবে যোগ করুন</button>${nearHtml}`;
     }
@@ -776,7 +776,7 @@ function editMemoDraftRow(idx) {
     document.getElementById('mdEditIdx').value = idx;
     document.getElementById('mdDateInput').value = row.date || '';
     document.getElementById('mdMemoNoInput').value = row.memo_no || '';
-    document.getElementById('mdPartyInput').value = row.party_name || '';
+    document.getElementById('mdPartyInput').value = formatPartyName(row.party_name || '');
     document.getElementById('mdAddressInput').value = row.address || '';
     document.getElementById('mdDescInput').value = row.description || '';
     document.getElementById('mdFabricInput').value = row.fabric || '';
