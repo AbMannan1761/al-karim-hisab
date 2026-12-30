@@ -2649,6 +2649,15 @@
                             <input type="checkbox" id="toggleMemoSubtotals" checked onchange="renderMemoDraftTable()" style="width: 12px; height: 12px; accent-color: #059669; cursor: pointer;">
                             প্রতি মেমো সামারি
                         </label>
+                        <div style="display: inline-flex; align-items: center; gap: 3px; background: #ffffff; border: 1px solid #94a3b8; border-radius: 7px; padding: 2px 5px;">
+                            <span style="font-size: 11px; font-weight: 700; color: #334155; margin-right: 2px;">🔍 জুম:</span>
+                            <button type="button" onclick="changeMemoDraftZoom(-10)" title="ছোট করুন"
+                                style="width: 22px; height: 22px; border: 1px solid #cbd5e1; background: #f1f5f9; border-radius: 5px; font-weight: 900; cursor: pointer; line-height: 1;">−</button>
+                            <button type="button" id="memoDraftZoomLabel" onclick="changeMemoDraftZoom(0)" title="১০০% রিসেট"
+                                style="min-width: 42px; height: 22px; border: none; background: transparent; font-size: 11px; font-weight: 800; color: #065f46; cursor: pointer;">১০০%</button>
+                            <button type="button" onclick="changeMemoDraftZoom(10)" title="বড় করুন"
+                                style="width: 22px; height: 22px; border: 1px solid #cbd5e1; background: #f1f5f9; border-radius: 5px; font-weight: 900; cursor: pointer; line-height: 1;">+</button>
+                        </div>
                     </div>
                     <style id="memoDraftColHideStyle"></style>
                     <div id="memoHeaderFilterPopover" class="all-bills-filters"
@@ -3703,6 +3712,22 @@
             } catch (e) { console.error(e); }
         }
 
+        const MEMO_ZOOM_KEY = 'al_karim_memo_zoom_v1';
+        let memoDraftZoom = parseInt(localStorage.getItem(MEMO_ZOOM_KEY) || '100', 10) || 100;
+
+        function applyMemoDraftZoom() {
+            const tbl = document.getElementById('memoDraftTable');
+            const lbl = document.getElementById('memoDraftZoomLabel');
+            if (tbl) tbl.style.zoom = (memoDraftZoom / 100);
+            if (lbl) lbl.innerText = translateToBengaliDigits(memoDraftZoom) + '%';
+        }
+
+        function changeMemoDraftZoom(delta) {
+            memoDraftZoom = delta === 0 ? 100 : Math.min(180, Math.max(60, memoDraftZoom + delta));
+            try { localStorage.setItem(MEMO_ZOOM_KEY, String(memoDraftZoom)); } catch (e) { }
+            applyMemoDraftZoom();
+        }
+
         function toggleMemoDraftActions() {
             const checked = document.getElementById('toggleMemoDraftActions')?.checked;
             document.getElementById('memoDraftView')?.classList.toggle('show-memo-draft-actions', !!checked);
@@ -3739,6 +3764,7 @@
                 if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
             }
             applyMemoDraftColumnVisibility();
+            applyMemoDraftZoom();
             renderMemoDraftTable();
         }
 
