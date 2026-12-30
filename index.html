@@ -1965,7 +1965,7 @@
         </div>
         <div class="header-right-controls" style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
             <div class="header-tools-group" style="display: flex; align-items: center; gap: 6px;">
-                <button id="memoDraftBtn" onclick="openMemoDraftView()"
+                <button id="memoDraftBtn" onclick="openMemoBooksView()"
                     style="background: rgba(251, 191, 36, 0.28); border: 1px solid rgba(253, 230, 138, 0.7); color: #fef3c7; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition);"
                     onmouseover="this.style.background='rgba(251, 191, 36, 0.45)'"
                     onmouseout="this.style.background='rgba(251, 191, 36, 0.28)'">মেমো</button>
@@ -2217,6 +2217,10 @@
                                     <rect x="6" y="14" width="12" height="8" />
                                 </svg>
                             </button>
+                            <button onclick="openMemoBooksView()"
+                                style="display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; border-radius: 9px; font-weight: 800; font-size: 12.5px; cursor: pointer;">
+                                ← মেমো খাতা
+                            </button>
                             <button onclick="showDashboard()"
                                 style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; background: linear-gradient(135deg, #065f46, #047857); color: #ffffff; border: 1.5px solid #064e3b; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 3px 10px rgba(6, 95, 70, 0.35); letter-spacing: 0.2px;">
                                 ← ড্যাশবোর্ড
@@ -2354,6 +2358,10 @@
                                     <rect x="6" y="14" width="12" height="8" />
                                 </svg>
                             </button>
+                            <button onclick="openMemoBooksView()"
+                                style="display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; border-radius: 9px; font-weight: 800; font-size: 12.5px; cursor: pointer;">
+                                ← মেমো খাতা
+                            </button>
                             <button onclick="showDashboard()"
                                 style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; background: linear-gradient(135deg, #065f46, #047857); color: #ffffff; border: 1.5px solid #064e3b; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 3px 10px rgba(6, 95, 70, 0.35); letter-spacing: 0.2px;">
                                 ← ড্যাশবোর্ড
@@ -2482,6 +2490,10 @@
                                     <rect x="6" y="14" width="12" height="8" />
                                 </svg>
                             </button>
+                            <button onclick="openMemoBooksView()"
+                                style="display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; border-radius: 9px; font-weight: 800; font-size: 12.5px; cursor: pointer;">
+                                ← মেমো খাতা
+                            </button>
                             <button onclick="showDashboard()"
                                 style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; background: linear-gradient(135deg, #065f46, #047857); color: #ffffff; border: 1.5px solid #064e3b; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 3px 10px rgba(6, 95, 70, 0.35); letter-spacing: 0.2px;">
                                 ← ড্যাশবোর্ড
@@ -2562,16 +2574,32 @@
                 </div>
             </div>
 
+            <div id="memoBooksView" style="display: none; flex-direction: column; gap: 14px;">
+                <div class="table-section" style="padding: 16px 18px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <h3 style="margin: 0; font-size: 17px; color: var(--text); border-left: 4px solid #f59e0b; padding-left: 8px;">ক্যাশ মেমো খাতাসমূহ</h3>
+                            <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">সংশ্লিষ্ট খাতায় ক্লিক করে ভেতরের মেমো তালিকা দেখুন</span>
+                        </div>
+                        <button onclick="showDashboard()"
+                            style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; background: linear-gradient(135deg, #065f46, #047857); color: #ffffff; border: 1.5px solid #064e3b; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 3px 10px rgba(6, 95, 70, 0.35); letter-spacing: 0.2px;">
+                            ← ড্যাশবোর্ড
+                        </button>
+                    </div>
+                    <div id="memoBooksGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;"></div>
+                </div>
+            </div>
+
             <div id="memoDraftView" style="display: none; flex-direction: column; gap: 12px;">
                 <div class="print-letterhead">
                     <div class="print-company-name">আল কারিম কম্পিউটার এন্ড এমব্রয়ডারি গার্মেন্টস</div>
-                    <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | ক্যাশ মেমো ড্রাফট তালিকা (৯৫২–১০০০)</div>
+                    <div class="print-company-sub">শহীদনগর, গেন্ডারিয়া, পুরান ঢাকা | ক্যাশ মেমো ড্রাফট তালিকা (৯০১–১০০০)</div>
                     <div class="print-datetime"></div>
                 </div>
                 <div class="table-section" style="padding: 14px 16px;">
                     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <h3 style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #f59e0b; padding-left: 8px;">ক্যাশ মেমো ড্রাফট (মেমো ৯০১–১০০০)</h3>
+                            <h3 id="memoDraftViewTitle" style="margin: 0; font-size: 16px; color: var(--text); border-left: 4px solid #f59e0b; padding-left: 8px;">ক্যাশ মেমো খাতা (মেমো ৯০১–১০০০)</h3>
                             <span id="memoDraftSummaryBadge"
                                 style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fffbeb; border: 1.5px solid #f59e0b; color: #000000; font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 10px; letter-spacing: 0.3px;">মোট: ০টি এন্ট্রি</span>
                             <span id="memoDraftSelectionSum"
@@ -2604,6 +2632,10 @@
                                     <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
                                     <rect x="6" y="14" width="12" height="8" />
                                 </svg>
+                            </button>
+                            <button onclick="openMemoBooksView()"
+                                style="display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; border-radius: 9px; font-weight: 800; font-size: 12.5px; cursor: pointer;">
+                                ← মেমো খাতা
                             </button>
                             <button onclick="showDashboard()"
                                 style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; background: linear-gradient(135deg, #065f46, #047857); color: #ffffff; border: 1.5px solid #064e3b; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 3px 10px rgba(6, 95, 70, 0.35); letter-spacing: 0.2px;">
@@ -3008,6 +3040,7 @@
             document.getElementById('allBillsView').style.display = 'none';
             document.getElementById('allCreditsView').style.display = 'none';
             document.getElementById('allSummaryView').style.display = 'none';
+            document.getElementById('memoBooksView').style.display = 'none';
             document.getElementById('memoDraftView').style.display = 'none';
             document.getElementById('noSelectionView').style.display = 'flex';
             renderDashboard();
@@ -3153,6 +3186,7 @@
             document.getElementById('ledgerView').style.display = 'none';
             document.getElementById('allCreditsView').style.display = 'none';
             document.getElementById('allSummaryView').style.display = 'none';
+            document.getElementById('memoBooksView').style.display = 'none';
             document.getElementById('memoDraftView').style.display = 'none';
             document.getElementById('allBillsView').style.display = 'flex';
 
@@ -3420,6 +3454,7 @@
             document.getElementById('ledgerView').style.display = 'none';
             document.getElementById('allBillsView').style.display = 'none';
             document.getElementById('allSummaryView').style.display = 'none';
+            document.getElementById('memoBooksView').style.display = 'none';
             document.getElementById('memoDraftView').style.display = 'none';
             document.getElementById('allCreditsView').style.display = 'flex';
 
@@ -3532,6 +3567,7 @@
             document.getElementById('ledgerView').style.display = 'none';
             document.getElementById('allBillsView').style.display = 'none';
             document.getElementById('allCreditsView').style.display = 'none';
+            document.getElementById('memoBooksView').style.display = 'none';
             document.getElementById('memoDraftView').style.display = 'none';
             document.getElementById('allSummaryView').style.display = 'flex';
 
@@ -3746,14 +3782,9 @@
             document.getElementById('memoDraftView')?.classList.toggle('show-memo-draft-actions', !!checked);
         }
 
-        async function openMemoDraftView() {
-            document.getElementById('noSelectionView').style.display = 'none';
-            document.getElementById('ledgerView').style.display = 'none';
-            document.getElementById('allBillsView').style.display = 'none';
-            document.getElementById('allCreditsView').style.display = 'none';
-            document.getElementById('allSummaryView').style.display = 'none';
-            document.getElementById('memoDraftView').style.display = 'flex';
+        let currentMemoBookKey = '';
 
+        async function ensureMemoDraftDataLoaded() {
             if (!memoDraftData.length) {
                 const saved = localStorage.getItem(MEMO_DRAFT_STORAGE_KEY);
                 if (saved) {
@@ -3778,6 +3809,128 @@
                     }
                 } catch (e) { console.error(e); }
             }
+        }
+
+        function updateMemoDraftViewTitle() {
+            const batchVal = (document.getElementById('memoDraftBatchFilter')?.value || '').trim();
+            const titleEl = document.getElementById('memoDraftViewTitle');
+            if (!titleEl) return;
+            if (batchVal === '951_1000') {
+                titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ৯৫১–১০০০)';
+            } else if (batchVal === '901_950') {
+                titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ৯০১–৯৫০)';
+            } else {
+                titleEl.innerText = 'ক্যাশ মেমো খাতা (সব: ৯০১–১০০০)';
+            }
+        }
+
+        async function openMemoBooksView() {
+            document.getElementById('noSelectionView').style.display = 'none';
+            document.getElementById('ledgerView').style.display = 'none';
+            document.getElementById('allBillsView').style.display = 'none';
+            document.getElementById('allCreditsView').style.display = 'none';
+            document.getElementById('allSummaryView').style.display = 'none';
+            document.getElementById('memoDraftView').style.display = 'none';
+            document.getElementById('memoBooksView').style.display = 'flex';
+
+            await ensureMemoDraftDataLoaded();
+            renderMemoBooksGrid();
+        }
+
+        function renderMemoBooksGrid() {
+            const grid = document.getElementById('memoBooksGrid');
+            if (!grid) return;
+
+            const books = [
+                {
+                    key: '951_1000',
+                    title: 'মেমো খাতা: ৯৫১–১০০০',
+                    subtitle: 'ক্যাশ মেমো ৯৫২ থেকে ১০০০',
+                    statusText: 'মূল ডাটাবেজে যুক্ত (৯৫২–১০০০)',
+                    statusBg: '#dcfce7',
+                    statusColor: '#166534',
+                    statusBorder: '#86efac',
+                    accent: '#059669',
+                    note: '৯৫১ নম্বর পাতা PDF-এ ছিল না',
+                    filterFn: m => m >= 951 && m <= 1000
+                },
+                {
+                    key: '901_950',
+                    title: 'মেমো খাতা: ৯০১–৯৫০',
+                    subtitle: 'ক্যাশ মেমো ৯০১ থেকে ৯৫০',
+                    statusText: 'খসড়া (Draft) — যাচাই চলছে',
+                    statusBg: '#fef3c7',
+                    statusColor: '#92400e',
+                    statusBorder: '#fcd34d',
+                    accent: '#d97706',
+                    note: '৯২৪ নম্বর পাতা PDF-এ ছিল না',
+                    filterFn: m => m >= 901 && m <= 950
+                },
+                {
+                    key: '',
+                    title: 'সব মেমো খাতা একসাথে',
+                    subtitle: 'মেমো ৯০১ থেকে ১০০০ (সমন্বিত)',
+                    statusText: 'সব খাতা',
+                    statusBg: '#e0f2fe',
+                    statusColor: '#075985',
+                    statusBorder: '#7dd3fc',
+                    accent: '#0284c7',
+                    note: 'সব মেমো এক টেবিলে দেখুন ও ফিল্টার করুন',
+                    filterFn: () => true
+                }
+            ];
+
+            grid.innerHTML = books.map(b => {
+                const rows = memoDraftData.filter(r => b.filterFn(parseInt(r.memo_no, 10) || 0));
+                const totalQty = rows.reduce((s, r) => s + (parseFloat(r.qty) || 0), 0);
+                const totalAmt = rows.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
+                const uniqueParties = new Set(rows.map(r => String(r.party_name || '').trim()).filter(Boolean)).size;
+                const uniqueMemos = new Set(rows.map(r => String(r.memo_no || '').trim()).filter(Boolean)).size;
+
+                return `
+                    <div onclick="openMemoDraftView('${b.key}')"
+                        style="background: #ffffff; border: 2px solid ${b.accent}33; border-top: 5px solid ${b.accent}; border-radius: 14px; padding: 16px; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; box-shadow: 0 3px 12px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 10px;"
+                        onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 20px rgba(0,0,0,0.12)';"
+                        onmouseout="this.style.transform='none';this.style.boxShadow='0 3px 12px rgba(0,0,0,0.06)';">
+                        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
+                            <div>
+                                <div style="font-size: 16px; font-weight: 900; color: #0f172a;">📒 ${b.title}</div>
+                                <div style="font-size: 12px; color: #475569; font-weight: 600; margin-top: 2px;">${b.subtitle}</div>
+                            </div>
+                            <span style="font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: ${b.statusBg}; color: ${b.statusColor}; border: 1px solid ${b.statusBorder}; white-space: nowrap;">${b.statusText}</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 12px;">
+                            <div><span style="color: #64748b; font-weight: 600;">মেমো:</span> <strong style="color: #0f172a;">${toBnNum(uniqueMemos)}টি</strong></div>
+                            <div><span style="color: #64748b; font-weight: 600;">মোট এন্ট্রি:</span> <strong style="color: #0f172a;">${toBnNum(rows.length)}টি</strong></div>
+                            <div><span style="color: #64748b; font-weight: 600;">মোট পিস:</span> <strong style="color: #0f172a;">${toBnNum(totalQty)}</strong></div>
+                            <div><span style="color: #64748b; font-weight: 600;">মোট টাকা:</span> <strong style="color: #0f172a;">${formatCurrency(totalAmt)}</strong></div>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #475569; font-weight: 600;">
+                            <span>${toBnNum(uniqueParties)}টি পার্টি • ${b.note}</span>
+                            <span style="color: ${b.accent}; font-weight: 800; font-size: 12.5px;">খাতা খুলুন →</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function openMemoDraftView(batchKey = null) {
+            document.getElementById('noSelectionView').style.display = 'none';
+            document.getElementById('ledgerView').style.display = 'none';
+            document.getElementById('allBillsView').style.display = 'none';
+            document.getElementById('allCreditsView').style.display = 'none';
+            document.getElementById('allSummaryView').style.display = 'none';
+            document.getElementById('memoBooksView').style.display = 'none';
+            document.getElementById('memoDraftView').style.display = 'flex';
+
+            await ensureMemoDraftDataLoaded();
+
+            if (batchKey !== null) {
+                currentMemoBookKey = batchKey;
+                const batchEl = document.getElementById('memoDraftBatchFilter');
+                if (batchEl) batchEl.value = batchKey;
+            }
+            updateMemoDraftViewTitle();
 
             const selectEl = document.getElementById('memoDraftPartyFilter');
             if (selectEl && memoDraftData.length) {
@@ -3898,10 +4051,11 @@
         function resetMemoDraftFilters() {
             document.getElementById('memoDraftSearch').value = '';
             document.getElementById('memoDraftPartyFilter').value = '';
-            document.getElementById('memoDraftBatchFilter').value = '';
+            document.getElementById('memoDraftBatchFilter').value = currentMemoBookKey || '';
             document.getElementById('memoDraftSort').value = 'memo_desc';
             memoColFilterState = { memo_no: null, party_name: null };
             closeMemoColFilter();
+            updateMemoDraftViewTitle();
             renderMemoDraftTable();
         }
 
@@ -3916,6 +4070,7 @@
             if (thParty) thParty.innerHTML = memoColFilterState.party_name ? 'পার্টির নাম ⧩' : 'পার্টির নাম ▾';
 
             const batchFilter = (document.getElementById('memoDraftBatchFilter')?.value || '').trim();
+            updateMemoDraftViewTitle();
             const q = (document.getElementById('memoDraftSearch')?.value || '').trim().toLowerCase();
             const partyFilter = (document.getElementById('memoDraftPartyFilter')?.value || '').trim();
             const sortDir = document.getElementById('memoDraftSort')?.value || 'memo_desc';
@@ -4903,6 +5058,7 @@
             document.getElementById('allBillsView').style.display = 'none';
             document.getElementById('allCreditsView').style.display = 'none';
             document.getElementById('allSummaryView').style.display = 'none';
+            document.getElementById('memoBooksView').style.display = 'none';
             document.getElementById('memoDraftView').style.display = 'none';
             document.getElementById('ledgerView').style.display = 'block';
         }
@@ -5355,6 +5511,7 @@
                     document.getElementById('allBillsView').style.display = 'none';
                     document.getElementById('allCreditsView').style.display = 'none';
                     document.getElementById('allSummaryView').style.display = 'none';
+                    document.getElementById('memoBooksView').style.display = 'none';
                     document.getElementById('memoDraftView').style.display = 'none';
                     document.getElementById('noSelectionView').style.display = 'flex';
                     await loadData(true);
