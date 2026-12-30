@@ -3957,20 +3957,21 @@
                     if (groupRows.length > 1) {
                         const gQty = groupRows.reduce((s, x) => s + cleanNum(x.qty), 0);
                         const gAmt = groupRows.reduce((s, x) => s + cleanNum(x.amount), 0);
+                        const hl = 'background:#fef08a;color:#000000;padding:1px 5px;border-radius:4px;';
                         html += `
-                        <tr class="memo-subtotal-row" style="background:#fef9c3 !important;font-style:italic !important;">
-                            <td style="background:#fef9c3 !important;font-weight:800;color:#15803d !important;text-align:center;">মোট</td>
-                            <td style="background:#fef9c3 !important;font-weight:800;color:#15803d !important;text-align:center;">${translateToBengaliDigits(r.memo_no)}</td>
-                            <td style="background:#fef9c3 !important;font-weight:800;color:#15803d !important;white-space:nowrap;">${translateToBengaliDigits(groupRows.length)}টি আইটেমের যোগফল</td>
-                            <td style="background:#fef9c3 !important;"></td>
-                            <td style="background:#fef9c3 !important;"></td>
-                            <td style="background:#fef9c3 !important;"></td>
-                            <td style="background:#fef9c3 !important;"></td>
-                            <td style="background:#fef9c3 !important;"></td>
-                            <td style="background:#fef9c3 !important;text-align:right;font-weight:800;color:#15803d !important;white-space:nowrap;">${formatNumberBengali(gQty)}</td>
-                            <td style="background:#fef9c3 !important;"></td>
-                            <td style="background:#fef9c3 !important;text-align:right;font-weight:900;color:#15803d !important;white-space:nowrap;">${formatNumberBengali(gAmt, true)}</td>
-                            <td class="memo-draft-action-col" style="background:#fef9c3 !important;"></td>
+                        <tr class="memo-subtotal-row" style="background:#ffffff !important;font-style:italic !important;">
+                            <td style="background:#ffffff !important;font-weight:800;color:#000000 !important;text-align:center;"><span style="${hl}">মোট</span></td>
+                            <td style="background:#ffffff !important;font-weight:800;color:#000000 !important;text-align:center;"><span style="${hl}">${translateToBengaliDigits(r.memo_no)}</span></td>
+                            <td style="background:#ffffff !important;font-weight:800;color:#000000 !important;white-space:nowrap;"><span style="${hl}">${translateToBengaliDigits(groupRows.length)}টি আইটেমের যোগফল</span></td>
+                            <td style="background:#ffffff !important;"></td>
+                            <td style="background:#ffffff !important;"></td>
+                            <td style="background:#ffffff !important;"></td>
+                            <td style="background:#ffffff !important;"></td>
+                            <td style="background:#ffffff !important;"></td>
+                            <td style="background:#ffffff !important;text-align:right;font-weight:800;color:#000000 !important;white-space:nowrap;"><span style="${hl}">${formatNumberBengali(gQty)}</span></td>
+                            <td style="background:#ffffff !important;"></td>
+                            <td style="background:#ffffff !important;text-align:right;font-weight:900;color:#000000 !important;white-space:nowrap;"><span style="${hl}">${formatNumberBengali(gAmt, true)}</span></td>
+                            <td class="memo-draft-action-col" style="background:#ffffff !important;"></td>
                         </tr>`;
                     }
                 }
