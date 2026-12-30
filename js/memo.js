@@ -200,13 +200,13 @@ function renderMemoBooksGrid() {
                     <span style="font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: ${b.statusBg}; color: ${b.statusColor}; border: 1px solid ${b.statusBorder}; white-space: nowrap;">${b.statusText}</span>
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 12px;">
-                    <div><span style="color: #64748b; font-weight: 600;">মেমো:</span> <strong style="color: #0f172a;">${toBnNum(uniqueMemos)}টি</strong></div>
-                    <div><span style="color: #64748b; font-weight: 600;">মোট এন্ট্রি:</span> <strong style="color: #0f172a;">${toBnNum(rows.length)}টি</strong></div>
-                    <div><span style="color: #64748b; font-weight: 600;">মোট পিস:</span> <strong style="color: #0f172a;">${toBnNum(totalQty)}</strong></div>
-                    <div><span style="color: #64748b; font-weight: 600;">মোট টাকা:</span> <strong style="color: #0f172a;">${formatCurrency(totalAmt)}</strong></div>
+                    <div><span style="color: #64748b; font-weight: 600;">মেমো:</span> <strong style="color: #0f172a;">${translateToBengaliDigits(uniqueMemos)}টি</strong></div>
+                    <div><span style="color: #64748b; font-weight: 600;">মোট এন্ট্রি:</span> <strong style="color: #0f172a;">${translateToBengaliDigits(rows.length)}টি</strong></div>
+                    <div><span style="color: #64748b; font-weight: 600;">মোট পিস:</span> <strong style="color: #0f172a;">${formatNumberBengali(totalQty)}</strong></div>
+                    <div><span style="color: #64748b; font-weight: 600;">মোট টাকা:</span> <strong style="color: #0f172a;">${formatNumberBengali(totalAmt, true)}</strong></div>
                 </div>
                 <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #475569; font-weight: 600;">
-                    <span>${toBnNum(uniqueParties)}টি পার্টি • ${b.note}</span>
+                    <span>${translateToBengaliDigits(uniqueParties)}টি পার্টি • ${b.note}</span>
                     <span style="color: ${b.accent}; font-weight: 800; font-size: 12.5px;">খাতা খুলুন →</span>
                 </div>
             </div>
