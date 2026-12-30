@@ -2597,7 +2597,9 @@
                                     <th style="text-align: center;">মেমো নং</th>
                                     <th>পার্টির নাম (প্রতিষ্ঠান)</th>
                                     <th>ঠিকানা</th>
-                                    <th>মালের বিবরণ</th>
+                                    <th>বিবরণ</th>
+                                    <th>কাপড়</th>
+                                    <th style="text-align: center;">সাইজ</th>
                                     <th>মডেল নং</th>
                                     <th style="text-align: right;">পরিমাণ</th>
                                     <th style="text-align: right;">দর</th>
@@ -3408,7 +3410,7 @@
         }
 
         let memoDraftData = [];
-        const MEMO_DRAFT_STORAGE_KEY = 'al_karim_memo_draft_v1';
+        const MEMO_DRAFT_STORAGE_KEY = 'al_karim_memo_draft_v2';
 
         function saveMemoDraftToStorage() {
             try {
@@ -3473,7 +3475,7 @@
             const rows = memoDraftData.map((r, idx) => ({ ...r, _idx: idx })).filter(r => {
                 if (partyFilter && r.party_name !== partyFilter) return false;
                 if (q) {
-                    const hay = `${r.date} ${r.memo_no} ${r.party_name} ${r.address} ${r.description} ${r.model}`.toLowerCase();
+                    const hay = `${r.date} ${r.memo_no} ${r.party_name} ${r.address} ${r.description} ${r.fabric || ''} ${r.size || ''} ${r.model}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
@@ -3492,7 +3494,7 @@
             }
 
             if (!rows.length) {
-                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
                 return;
             }
 
@@ -3503,6 +3505,8 @@
                     <td style="font-weight:700;white-space:nowrap;">${r.party_name || ''}</td>
                     <td>${r.address || ''}</td>
                     <td>${r.description || ''}</td>
+                    <td>${r.fabric || ''}</td>
+                    <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.size || '')}</td>
                     <td style="white-space:nowrap;">${r.model || ''}</td>
                     <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.qty))}</td>
                     <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.rate))}</td>
@@ -3534,6 +3538,8 @@
             document.getElementById('mdPartyInput').value = row.party_name || '';
             document.getElementById('mdAddressInput').value = row.address || '';
             document.getElementById('mdDescInput').value = row.description || '';
+            document.getElementById('mdFabricInput').value = row.fabric || '';
+            document.getElementById('mdSizeInput').value = row.size || '';
             document.getElementById('mdModelInput').value = row.model || '';
             document.getElementById('mdQtyInput').value = cleanNum(row.qty);
             document.getElementById('mdRateInput').value = cleanNum(row.rate);
@@ -3551,6 +3557,8 @@
                 party_name: document.getElementById('mdPartyInput').value.trim(),
                 address: document.getElementById('mdAddressInput').value.trim(),
                 description: document.getElementById('mdDescInput').value.trim(),
+                fabric: document.getElementById('mdFabricInput').value.trim(),
+                size: document.getElementById('mdSizeInput').value.trim(),
                 model: document.getElementById('mdModelInput').value.trim(),
                 qty: parseFloat(document.getElementById('mdQtyInput').value) || 0,
                 rate: parseFloat(document.getElementById('mdRateInput').value) || 0,
@@ -3578,7 +3586,7 @@
                 title: 'ক্যাশ মেমো ড্রাফট তালিকা (৯৫২–১০০০)',
                 filterNote: partyFilter ? `পার্টি: ${partyFilter}` : 'সকল পার্টি (মেমো ৯৫২–১০০০)',
                 summaryText: document.getElementById('memoDraftSummaryBadge')?.innerText || '',
-                theadHtml: `<tr><th style="text-align:center;">তারিখ</th><th style="text-align:center;">মেমো নং</th><th>পার্টির নাম</th><th>ঠিকানা</th><th>মালের বিবরণ</th><th>মডেল নং</th><th style="text-align:right;">পরিমাণ</th><th style="text-align:right;">দর</th><th style="text-align:right;">টাকা</th></tr>`,
+                theadHtml: `<tr><th style="text-align:center;">তারিখ</th><th style="text-align:center;">মেমো নং</th><th>পার্টির নাম</th><th>ঠিকানা</th><th>বিবরণ</th><th>কাপড়</th><th style="text-align:center;">সাইজ</th><th>মডেল নং</th><th style="text-align:right;">পরিমাণ</th><th style="text-align:right;">দর</th><th style="text-align:right;">টাকা</th></tr>`,
                 tbodyHtml: tbodyClone ? tbodyClone.innerHTML : '',
                 filename: (partyFilter ? partyFilter.replace(/[\\/:*?"<>|]+/g, '_') + '_' : 'Memo_Draft_952_1000_') + 'Hisab.pdf',
                 btnId: 'memoDraftPdfBtn',
@@ -5543,8 +5551,18 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="mdDescInput">মালের বিবরণ</label>
+                        <label for="mdDescInput">বিবরণ</label>
                         <input type="text" id="mdDescInput" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="mdFabricInput">কাপড়</label>
+                        <input type="text" id="mdFabricInput" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mdSizeInput">সাইজ</label>
+                        <input type="text" id="mdSizeInput" class="form-control" placeholder="উদা: ৪০/৪৪">
                     </div>
                     <div class="form-group">
                         <label for="mdModelInput">মডেল নং</label>
