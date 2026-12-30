@@ -1495,6 +1495,14 @@
             display: table-cell;
         }
 
+        .memo-draft-action-col {
+            display: none;
+        }
+
+        .show-memo-draft-actions .memo-draft-action-col {
+            display: table-cell;
+        }
+
         .print-letterhead {
             display: none;
         }
@@ -1674,7 +1682,8 @@
 
             .table-section h3>div,
             .debit-action-col,
-            .credit-action-col {
+            .credit-action-col,
+            .memo-draft-action-col {
                 display: none !important;
             }
 
@@ -2519,7 +2528,13 @@
                             <span id="memoDraftSummaryBadge"
                                 style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fffbeb; border: 1.5px solid #f59e0b; color: #000000; font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 10px; letter-spacing: 0.3px;">মোট: ০টি এন্ট্রি</span>
                         </div>
-                        <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 8px;">
+                            <label
+                                style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; user-select: none; padding: 5px 10px; border: 1.5px solid var(--border); border-radius: 8px; background: #f8fafc;">
+                                <input type="checkbox" id="toggleMemoDraftActions" onchange="toggleMemoDraftActions()"
+                                    style="width: 14px; height: 14px; cursor: pointer; accent-color: #3b82f6;">
+                                Edit
+                            </label>
                             <button id="memoDraftPdfBtn" onclick="downloadMemoDraftPDF()" title="ডাউনলোড (PDF)" aria-label="ডাউনলোড (PDF)"
                                 style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer; border: none; background: var(--primary); color: #ffffff;">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -2587,6 +2602,7 @@
                                     <th style="text-align: right;">পরিমাণ</th>
                                     <th style="text-align: right;">দর</th>
                                     <th style="text-align: right;">টাকা</th>
+                                    <th class="memo-draft-action-col" style="text-align: center;">অ্যাকশন</th>
                                 </tr>
                             </thead>
                             <tbody id="memoDraftTableBody"></tbody>
@@ -3392,6 +3408,18 @@
         }
 
         let memoDraftData = [];
+        const MEMO_DRAFT_STORAGE_KEY = 'al_karim_memo_draft_v1';
+
+        function saveMemoDraftToStorage() {
+            try {
+                localStorage.setItem(MEMO_DRAFT_STORAGE_KEY, JSON.stringify(memoDraftData));
+            } catch (e) { console.error(e); }
+        }
+
+        function toggleMemoDraftActions() {
+            const checked = document.getElementById('toggleMemoDraftActions')?.checked;
+            document.getElementById('memoDraftView')?.classList.toggle('show-memo-draft-actions', !!checked);
+        }
 
         async function openMemoDraftView() {
             document.getElementById('noSelectionView').style.display = 'none';
@@ -3402,10 +3430,16 @@
             document.getElementById('memoDraftView').style.display = 'flex';
 
             if (!memoDraftData.length) {
-                try {
-                    const res = await fetch('./data/memo_draft_951_1000.json?v=' + Date.now());
-                    if (res.ok) memoDraftData = await res.json();
-                } catch (e) { console.error(e); }
+                const saved = localStorage.getItem(MEMO_DRAFT_STORAGE_KEY);
+                if (saved) {
+                    try { memoDraftData = JSON.parse(saved) || []; } catch (e) { memoDraftData = []; }
+                }
+                if (!memoDraftData.length) {
+                    try {
+                        const res = await fetch('./data/memo_draft_951_1000.json?v=' + Date.now());
+                        if (res.ok) memoDraftData = await res.json();
+                    } catch (e) { console.error(e); }
+                }
             }
 
             const selectEl = document.getElementById('memoDraftPartyFilter');
@@ -3436,7 +3470,7 @@
             const partyFilter = (document.getElementById('memoDraftPartyFilter')?.value || '').trim();
             const sortDir = document.getElementById('memoDraftSort')?.value || 'memo_desc';
 
-            const rows = memoDraftData.filter(r => {
+            const rows = memoDraftData.map((r, idx) => ({ ...r, _idx: idx })).filter(r => {
                 if (partyFilter && r.party_name !== partyFilter) return false;
                 if (q) {
                     const hay = `${r.date} ${r.memo_no} ${r.party_name} ${r.address} ${r.description} ${r.model}`.toLowerCase();
@@ -3458,7 +3492,7 @@
             }
 
             if (!rows.length) {
-                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
                 return;
             }
 
@@ -3473,18 +3507,78 @@
                     <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.qty))}</td>
                     <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.rate))}</td>
                     <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(cleanNum(r.amount))}</td>
+                    <td class="memo-draft-action-col" style="text-align:center;white-space:nowrap;">
+                        <button onclick="editMemoDraftRow(${r._idx})" class="btn-action-icon edit" title="এডিট">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        </button>
+                        <button onclick="deleteMemoDraftRow(${r._idx})" class="btn-action-icon delete" title="ডিলিট">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </td>
                 </tr>
             `).join('');
         }
 
+        function calcMemoDraftEditAmount() {
+            const q = parseFloat(document.getElementById('mdQtyInput')?.value) || 0;
+            const r = parseFloat(document.getElementById('mdRateInput')?.value) || 0;
+            document.getElementById('mdAmountInput').value = Math.round(q * r);
+        }
+
+        function editMemoDraftRow(idx) {
+            const row = memoDraftData[idx];
+            if (!row) return;
+            document.getElementById('mdEditIdx').value = idx;
+            document.getElementById('mdDateInput').value = row.date || '';
+            document.getElementById('mdMemoNoInput').value = row.memo_no || '';
+            document.getElementById('mdPartyInput').value = row.party_name || '';
+            document.getElementById('mdAddressInput').value = row.address || '';
+            document.getElementById('mdDescInput').value = row.description || '';
+            document.getElementById('mdModelInput').value = row.model || '';
+            document.getElementById('mdQtyInput').value = cleanNum(row.qty);
+            document.getElementById('mdRateInput').value = cleanNum(row.rate);
+            document.getElementById('mdAmountInput').value = cleanNum(row.amount);
+            openModal('memoDraftEditModal');
+        }
+
+        function saveMemoDraftRow() {
+            const idx = parseInt(document.getElementById('mdEditIdx').value, 10);
+            if (isNaN(idx) || !memoDraftData[idx]) return;
+            memoDraftData[idx] = {
+                memo_no: document.getElementById('mdMemoNoInput').value.trim(),
+                date: document.getElementById('mdDateInput').value.trim(),
+                party_name: document.getElementById('mdPartyInput').value.trim(),
+                address: document.getElementById('mdAddressInput').value.trim(),
+                description: document.getElementById('mdDescInput').value.trim(),
+                model: document.getElementById('mdModelInput').value.trim(),
+                qty: parseFloat(document.getElementById('mdQtyInput').value) || 0,
+                rate: parseFloat(document.getElementById('mdRateInput').value) || 0,
+                amount: parseFloat(document.getElementById('mdAmountInput').value) || 0
+            };
+            saveMemoDraftToStorage();
+            closeModal('memoDraftEditModal');
+            renderMemoDraftTable();
+        }
+
+        function deleteMemoDraftRow(idx) {
+            const row = memoDraftData[idx];
+            if (!row) return;
+            if (!confirm(`আপনি কি নিশ্চিতভাবে মেমো নং "${row.memo_no}" (${row.party_name}) ডিলিট করতে চান?`)) return;
+            memoDraftData.splice(idx, 1);
+            saveMemoDraftToStorage();
+            renderMemoDraftTable();
+        }
+
         async function downloadMemoDraftPDF() {
             const partyFilter = (document.getElementById('memoDraftPartyFilter')?.value || '').trim();
+            const tbodyClone = document.getElementById('memoDraftTableBody')?.cloneNode(true);
+            if (tbodyClone) tbodyClone.querySelectorAll('.memo-draft-action-col').forEach(el => el.remove());
             await exportMasterTablePDF({
                 title: 'ক্যাশ মেমো ড্রাফট তালিকা (৯৫২–১০০০)',
                 filterNote: partyFilter ? `পার্টি: ${partyFilter}` : 'সকল পার্টি (মেমো ৯৫২–১০০০)',
                 summaryText: document.getElementById('memoDraftSummaryBadge')?.innerText || '',
                 theadHtml: `<tr><th style="text-align:center;">তারিখ</th><th style="text-align:center;">মেমো নং</th><th>পার্টির নাম</th><th>ঠিকানা</th><th>মালের বিবরণ</th><th>মডেল নং</th><th style="text-align:right;">পরিমাণ</th><th style="text-align:right;">দর</th><th style="text-align:right;">টাকা</th></tr>`,
-                tbodyHtml: document.getElementById('memoDraftTableBody')?.innerHTML || '',
+                tbodyHtml: tbodyClone ? tbodyClone.innerHTML : '',
                 filename: (partyFilter ? partyFilter.replace(/[\\/:*?"<>|]+/g, '_') + '_' : 'Memo_Draft_952_1000_') + 'Hisab.pdf',
                 btnId: 'memoDraftPdfBtn',
                 fallbackPrintTitle: 'ক্যাশ মেমো ড্রাফট - আল কারিম'
@@ -5391,6 +5485,69 @@
                 <button onclick="saveTransactionRow()" id="saveTransBtn"
                     style="padding: 6px 12px; background: var(--primary); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">সংরক্ষণ
                     করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3B. Memo Draft Edit Modal -->
+    <div id="memoDraftEditModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✏️ ড্রাফট মেমো সংশোধন</h3>
+                <button class="modal-close" onclick="closeModal('memoDraftEditModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="mdEditIdx">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mdDateInput">তারিখ</label>
+                        <input type="text" id="mdDateInput" class="form-control" placeholder="DD/MM/YYYY">
+                    </div>
+                    <div class="form-group">
+                        <label for="mdMemoNoInput">মেমো নং</label>
+                        <input type="text" id="mdMemoNoInput" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mdPartyInput">পার্টির নাম (প্রতিষ্ঠান)</label>
+                        <input type="text" id="mdPartyInput" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="mdAddressInput">ঠিকানা</label>
+                        <input type="text" id="mdAddressInput" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mdDescInput">মালের বিবরণ</label>
+                        <input type="text" id="mdDescInput" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="mdModelInput">মডেল নং</label>
+                        <input type="text" id="mdModelInput" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
+                    <div class="form-group">
+                        <label for="mdQtyInput">পরিমাণ</label>
+                        <input type="number" id="mdQtyInput" class="form-control" oninput="calcMemoDraftEditAmount()">
+                    </div>
+                    <div class="form-group">
+                        <label for="mdRateInput">দর</label>
+                        <input type="number" id="mdRateInput" class="form-control" oninput="calcMemoDraftEditAmount()">
+                    </div>
+                    <div class="form-group">
+                        <label for="mdAmountInput">টাকা</label>
+                        <input type="number" id="mdAmountInput" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeModal('memoDraftEditModal')"
+                    style="padding: 6px 12px; border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">বাতিল</button>
+                <button onclick="saveMemoDraftRow()"
+                    style="padding: 6px 12px; background: var(--primary); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">সংরক্ষণ করুন</button>
             </div>
         </div>
     </div>
