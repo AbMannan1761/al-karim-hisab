@@ -1,0 +1,689 @@
+let memoDraftData = [];
+const MEMO_DRAFT_STORAGE_KEY = 'al_karim_memo_draft_v2';
+const MEMO_HIDDEN_COLS_KEY = 'al_karim_memo_hidden_cols_v1';
+const MEMO_DRAFT_COLUMNS = [
+    { idx: 1, label: 'তারিখ' },
+    { idx: 2, label: 'মেমো নং' },
+    { idx: 3, label: 'পার্টির নাম' },
+    { idx: 4, label: 'ঠিকানা' },
+    { idx: 5, label: 'বিবরণ' },
+    { idx: 6, label: 'কাপড়' },
+    { idx: 7, label: 'সাইজ' },
+    { idx: 8, label: 'মডেল নং' },
+    { idx: 9, label: 'পরিমাণ' },
+    { idx: 10, label: 'দর' },
+    { idx: 11, label: 'টাকা' }
+];
+let memoHiddenCols = (() => {
+    try { return JSON.parse(localStorage.getItem(MEMO_HIDDEN_COLS_KEY) || '[]'); } catch (e) { return []; }
+})();
+
+function renderMemoDraftColumnToggles() {
+    const box = document.getElementById('memoDraftColToggles');
+    if (!box) return;
+    box.innerHTML = MEMO_DRAFT_COLUMNS.map(col => {
+        const isHidden = memoHiddenCols.includes(col.idx);
+        return `<label style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;user-select:none;border:1px solid ${isHidden ? '#cbd5e1' : '#10b981'};background:${isHidden ? '#ffffff' : '#ecfdf5'};color:${isHidden ? '#64748b' : '#065f46'};text-decoration:${isHidden ? 'line-through' : 'none'};">
+            <input type="checkbox" ${isHidden ? '' : 'checked'} onchange="toggleMemoDraftColumn(${col.idx})" style="width:12px;height:12px;accent-color:#059669;cursor:pointer;">
+            ${col.label}
+        </label>`;
+    }).join('');
+}
+
+function applyMemoDraftColumnVisibility() {
+    const styleEl = document.getElementById('memoDraftColHideStyle');
+    if (!styleEl) return;
+    styleEl.textContent = memoHiddenCols.map(idx =>
+        `#memoDraftTable th:nth-child(${idx}), #memoDraftTable td:nth-child(${idx}) { display: none !important; }`
+    ).join('\n');
+    renderMemoDraftColumnToggles();
+}
+
+function toggleMemoDraftColumn(colIdx) {
+    if (memoHiddenCols.includes(colIdx)) {
+        memoHiddenCols = memoHiddenCols.filter(c => c !== colIdx);
+    } else {
+        memoHiddenCols.push(colIdx);
+    }
+    try { localStorage.setItem(MEMO_HIDDEN_COLS_KEY, JSON.stringify(memoHiddenCols)); } catch (e) { }
+    applyMemoDraftColumnVisibility();
+}
+
+function showAllMemoDraftColumns() {
+    memoHiddenCols = [];
+    try { localStorage.setItem(MEMO_HIDDEN_COLS_KEY, '[]'); } catch (e) { }
+    applyMemoDraftColumnVisibility();
+}
+
+function saveMemoDraftToStorage() {
+    try {
+        localStorage.setItem(MEMO_DRAFT_STORAGE_KEY, JSON.stringify(memoDraftData));
+    } catch (e) { console.error(e); }
+}
+
+const MEMO_ZOOM_KEY = 'al_karim_memo_zoom_v1';
+let memoDraftZoom = parseInt(localStorage.getItem(MEMO_ZOOM_KEY) || '100', 10) || 100;
+
+function applyMemoDraftZoom() {
+    const tbl = document.getElementById('memoDraftTable');
+    const lbl = document.getElementById('memoDraftZoomLabel');
+    if (tbl) tbl.style.zoom = (memoDraftZoom / 100);
+    if (lbl) lbl.innerText = translateToBengaliDigits(memoDraftZoom) + '%';
+}
+
+function changeMemoDraftZoom(delta) {
+    memoDraftZoom = delta === 0 ? 100 : Math.min(180, Math.max(60, memoDraftZoom + delta));
+    try { localStorage.setItem(MEMO_ZOOM_KEY, String(memoDraftZoom)); } catch (e) { }
+    applyMemoDraftZoom();
+}
+
+function toggleMemoDraftActions() {
+    const checked = document.getElementById('toggleMemoDraftActions')?.checked;
+    document.getElementById('memoDraftView')?.classList.toggle('show-memo-draft-actions', !!checked);
+}
+
+let currentMemoBookKey = '';
+
+async function ensureMemoDraftDataLoaded() {
+    if (!memoDraftData.length) {
+        const saved = localStorage.getItem(MEMO_DRAFT_STORAGE_KEY);
+        if (saved) {
+            try { memoDraftData = JSON.parse(saved) || []; } catch (e) { memoDraftData = []; }
+        }
+        if (!memoDraftData.length) {
+            try {
+                const res = await fetch('./data/memo_draft_951_1000.json?v=' + Date.now());
+                if (res.ok) memoDraftData = await res.json();
+            } catch (e) { console.error(e); }
+        }
+    }
+
+    if (!localStorage.getItem('al_karim_memo_901_950_merged_v1')) {
+        try {
+            const res2 = await fetch('./data/memo_draft_901_950.json?v=' + Date.now());
+            if (res2.ok) {
+                const batch2 = await res2.json();
+                memoDraftData = [...memoDraftData, ...batch2];
+                saveMemoDraftToStorage();
+                localStorage.setItem('al_karim_memo_901_950_merged_v1', '1');
+            }
+        } catch (e) { console.error(e); }
+    }
+}
+
+function updateMemoDraftViewTitle() {
+    const batchVal = (document.getElementById('memoDraftBatchFilter')?.value || '').trim();
+    const titleEl = document.getElementById('memoDraftViewTitle');
+    if (!titleEl) return;
+    if (batchVal === '951_1000') {
+        titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ৯৫১–১০০০)';
+    } else if (batchVal === '901_950') {
+        titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ৯০১–৯৫০)';
+    } else {
+        titleEl.innerText = 'ক্যাশ মেমো খাতা (সব: ৯০১–১০০০)';
+    }
+}
+
+async function openMemoBooksView() {
+    document.getElementById('noSelectionView').style.display = 'none';
+    document.getElementById('ledgerView').style.display = 'none';
+    document.getElementById('allBillsView').style.display = 'none';
+    document.getElementById('allCreditsView').style.display = 'none';
+    document.getElementById('allSummaryView').style.display = 'none';
+    document.getElementById('memoDraftView').style.display = 'none';
+    document.getElementById('memoBooksView').style.display = 'flex';
+
+    await ensureMemoDraftDataLoaded();
+    renderMemoBooksGrid();
+}
+
+function renderMemoBooksGrid() {
+    const grid = document.getElementById('memoBooksGrid');
+    if (!grid) return;
+
+    const books = [
+        {
+            key: '951_1000',
+            title: 'মেমো খাতা: ৯৫১–১০০০',
+            subtitle: 'ক্যাশ মেমো ৯৫২ থেকে ১০০০',
+            statusText: 'মূল ডাটাবেজে যুক্ত (৯৫২–১০০০)',
+            statusBg: '#dcfce7',
+            statusColor: '#166534',
+            statusBorder: '#86efac',
+            accent: '#059669',
+            note: '৯৫১ নম্বর পাতা PDF-এ ছিল না',
+            filterFn: m => m >= 951 && m <= 1000
+        },
+        {
+            key: '901_950',
+            title: 'মেমো খাতা: ৯০১–৯৫০',
+            subtitle: 'ক্যাশ মেমো ৯০১ থেকে ৯৫০',
+            statusText: 'খসড়া (Draft) — যাচাই চলছে',
+            statusBg: '#fef3c7',
+            statusColor: '#92400e',
+            statusBorder: '#fcd34d',
+            accent: '#d97706',
+            note: '৯২৪ নম্বর পাতা PDF-এ ছিল না',
+            filterFn: m => m >= 901 && m <= 950
+        },
+        {
+            key: '',
+            title: 'সব মেমো খাতা একসাথে',
+            subtitle: 'মেমো ৯০১ থেকে ১০০০ (সমন্বিত)',
+            statusText: 'সব খাতা',
+            statusBg: '#e0f2fe',
+            statusColor: '#075985',
+            statusBorder: '#7dd3fc',
+            accent: '#0284c7',
+            note: 'সব মেমো এক টেবিলে দেখুন ও ফিল্টার করুন',
+            filterFn: () => true
+        }
+    ];
+
+    grid.innerHTML = books.map(b => {
+        const rows = memoDraftData.filter(r => b.filterFn(parseInt(r.memo_no, 10) || 0));
+        const totalQty = rows.reduce((s, r) => s + (parseFloat(r.qty) || 0), 0);
+        const totalAmt = rows.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
+        const uniqueParties = new Set(rows.map(r => String(r.party_name || '').trim()).filter(Boolean)).size;
+        const uniqueMemos = new Set(rows.map(r => String(r.memo_no || '').trim()).filter(Boolean)).size;
+
+        return `
+            <div onclick="openMemoDraftView('${b.key}')"
+                style="background: #ffffff; border: 2px solid ${b.accent}33; border-top: 5px solid ${b.accent}; border-radius: 14px; padding: 16px; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; box-shadow: 0 3px 12px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 10px;"
+                onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 20px rgba(0,0,0,0.12)';"
+                onmouseout="this.style.transform='none';this.style.boxShadow='0 3px 12px rgba(0,0,0,0.06)';">
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
+                    <div>
+                        <div style="font-size: 16px; font-weight: 900; color: #0f172a;">📒 ${b.title}</div>
+                        <div style="font-size: 12px; color: #475569; font-weight: 600; margin-top: 2px;">${b.subtitle}</div>
+                    </div>
+                    <span style="font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: ${b.statusBg}; color: ${b.statusColor}; border: 1px solid ${b.statusBorder}; white-space: nowrap;">${b.statusText}</span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 12px;">
+                    <div><span style="color: #64748b; font-weight: 600;">মেমো:</span> <strong style="color: #0f172a;">${toBnNum(uniqueMemos)}টি</strong></div>
+                    <div><span style="color: #64748b; font-weight: 600;">মোট এন্ট্রি:</span> <strong style="color: #0f172a;">${toBnNum(rows.length)}টি</strong></div>
+                    <div><span style="color: #64748b; font-weight: 600;">মোট পিস:</span> <strong style="color: #0f172a;">${toBnNum(totalQty)}</strong></div>
+                    <div><span style="color: #64748b; font-weight: 600;">মোট টাকা:</span> <strong style="color: #0f172a;">${formatCurrency(totalAmt)}</strong></div>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #475569; font-weight: 600;">
+                    <span>${toBnNum(uniqueParties)}টি পার্টি • ${b.note}</span>
+                    <span style="color: ${b.accent}; font-weight: 800; font-size: 12.5px;">খাতা খুলুন →</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function openMemoDraftView(batchKey = null) {
+    document.getElementById('noSelectionView').style.display = 'none';
+    document.getElementById('ledgerView').style.display = 'none';
+    document.getElementById('allBillsView').style.display = 'none';
+    document.getElementById('allCreditsView').style.display = 'none';
+    document.getElementById('allSummaryView').style.display = 'none';
+    document.getElementById('memoBooksView').style.display = 'none';
+    document.getElementById('memoDraftView').style.display = 'flex';
+
+    await ensureMemoDraftDataLoaded();
+
+    if (batchKey !== null) {
+        currentMemoBookKey = batchKey;
+        const batchEl = document.getElementById('memoDraftBatchFilter');
+        if (batchEl) batchEl.value = batchKey;
+    }
+    updateMemoDraftViewTitle();
+
+    const selectEl = document.getElementById('memoDraftPartyFilter');
+    if (selectEl && memoDraftData.length) {
+        const prevVal = selectEl.value;
+        const names = Array.from(new Set(memoDraftData.map(r => String(r.party_name || '').trim()).filter(Boolean)))
+            .sort((a, b) => a.localeCompare(b, 'bn'));
+        selectEl.innerHTML = '<option value="">সব পার্টি / প্রতিষ্ঠান</option>' +
+            names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
+        if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
+    }
+    applyMemoDraftColumnVisibility();
+    applyMemoDraftZoom();
+    renderMemoDraftTable();
+}
+
+let memoColFilterState = { memo_no: null, party_name: null }; // null = all selected, Set = only those selected
+let activeMemoFilterCol = null;
+
+function openMemoColFilter(evt, colKey) {
+    evt.stopPropagation();
+    const pop = document.getElementById('memoHeaderFilterPopover');
+    if (!pop) return;
+    if (activeMemoFilterCol === colKey && pop.style.display === 'flex') {
+        closeMemoColFilter();
+        return;
+    }
+    activeMemoFilterCol = colKey;
+    const rect = evt.currentTarget.getBoundingClientRect();
+    const leftPos = Math.min(window.innerWidth - 275, Math.max(8, rect.left));
+    pop.style.left = leftPos + 'px';
+    pop.style.top = (rect.bottom + 4) + 'px';
+    pop.style.display = 'flex';
+
+    document.getElementById('memoFilterPopTitle').innerText =
+        colKey === 'memo_no' ? 'মেমো নং ফিল্টার' : 'পার্টির নাম ফিল্টার (একক তালিকা)';
+    const sortRow = document.getElementById('memoFilterPopSortRow');
+    if (colKey === 'memo_no') {
+        sortRow.innerHTML = `
+            <button type="button" onclick="document.getElementById('memoDraftSort').value='memo_desc';renderMemoDraftTable();closeMemoColFilter();"
+                style="flex:1;padding:4px 6px;border:1px solid #94a3b8;border-radius:6px;background:#f8fafc;font-size:11px;font-weight:700;cursor:pointer;">বড় → ছোট</button>
+            <button type="button" onclick="document.getElementById('memoDraftSort').value='memo_asc';renderMemoDraftTable();closeMemoColFilter();"
+                style="flex:1;padding:4px 6px;border:1px solid #94a3b8;border-radius:6px;background:#f8fafc;font-size:11px;font-weight:700;cursor:pointer;">ছোট → বড়</button>
+        `;
+    } else {
+        sortRow.innerHTML = `
+            <button type="button" onclick="memoColFilterState.party_name=null;renderMemoDraftTable();closeMemoColFilter();"
+                style="flex:1;padding:4px 6px;border:1px solid #10b981;border-radius:6px;background:#ecfdf5;color:#065f46;font-size:11px;font-weight:700;cursor:pointer;">সব পার্টি দেখান</button>
+        `;
+    }
+    document.getElementById('memoFilterPopSearch').value = '';
+    renderMemoColFilterList();
+}
+
+function closeMemoColFilter() {
+    const pop = document.getElementById('memoHeaderFilterPopover');
+    if (pop) pop.style.display = 'none';
+    activeMemoFilterCol = null;
+}
+
+function getMemoColUniqueItems(colKey) {
+    const counts = new Map();
+    memoDraftData.forEach(r => {
+        const v = String(r[colKey] || '').trim();
+        if (!v) return;
+        counts.set(v, (counts.get(v) || 0) + 1);
+    });
+    const items = Array.from(counts.entries()).map(([val, count]) => ({ val, count }));
+    if (colKey === 'memo_no') {
+        items.sort((a, b) => (parseInt(b.val, 10) || 0) - (parseInt(a.val, 10) || 0));
+    } else {
+        items.sort((a, b) => a.val.localeCompare(b.val, 'bn'));
+    }
+    return items;
+}
+
+function renderMemoColFilterList() {
+    const listEl = document.getElementById('memoFilterPopList');
+    if (!listEl || !activeMemoFilterCol) return;
+    const q = (document.getElementById('memoFilterPopSearch')?.value || '').trim().toLowerCase();
+    const items = getMemoColUniqueItems(activeMemoFilterCol).filter(it => !q || it.val.toLowerCase().includes(q));
+    const selectedSet = memoColFilterState[activeMemoFilterCol];
+
+    listEl.innerHTML = items.map(it => {
+        const checked = !selectedSet || selectedSet.has(it.val);
+        const disp = activeMemoFilterCol === 'memo_no' ? translateToBengaliDigits(it.val) : it.val;
+        return `<label style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px;border-radius:5px;cursor:pointer;font-size:12px;"
+            onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
+            <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMemoColFilterVal('${it.val.replace(/'/g, "\\'")}')" style="width:13px;height:13px;accent-color:#059669;cursor:pointer;">
+                <span style="font-weight:600;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${disp}</span>
+            </span>
+            <span style="font-size:10.5px;color:#64748b;font-weight:700;">(${translateToBengaliDigits(it.count)})</span>
+        </label>`;
+    }).join('') || '<div style="padding:10px;text-align:center;font-size:11.5px;color:#64748b;">কিছু পাওয়া যায়নি</div>';
+}
+
+function toggleMemoColFilterVal(val) {
+    if (!activeMemoFilterCol) return;
+    const allItems = getMemoColUniqueItems(activeMemoFilterCol).map(i => i.val);
+    if (!memoColFilterState[activeMemoFilterCol]) {
+        memoColFilterState[activeMemoFilterCol] = new Set(allItems);
+    }
+    const set = memoColFilterState[activeMemoFilterCol];
+    if (set.has(val)) set.delete(val);
+    else set.add(val);
+    if (set.size === allItems.length) memoColFilterState[activeMemoFilterCol] = null;
+    renderMemoColFilterList();
+    renderMemoDraftTable();
+}
+
+function setAllMemoColFilter(selectAll) {
+    if (!activeMemoFilterCol) return;
+    memoColFilterState[activeMemoFilterCol] = selectAll ? null : new Set();
+    renderMemoColFilterList();
+    renderMemoDraftTable();
+}
+
+function resetMemoDraftFilters() {
+    document.getElementById('memoDraftSearch').value = '';
+    document.getElementById('memoDraftPartyFilter').value = '';
+    document.getElementById('memoDraftBatchFilter').value = currentMemoBookKey || '';
+    document.getElementById('memoDraftSort').value = 'memo_desc';
+    memoColFilterState = { memo_no: null, party_name: null };
+    closeMemoColFilter();
+    updateMemoDraftViewTitle();
+    renderMemoDraftTable();
+}
+
+function renderMemoDraftTable() {
+    const tbody = document.getElementById('memoDraftTableBody');
+    const badge = document.getElementById('memoDraftSummaryBadge');
+    if (!tbody) return;
+
+    const thMemo = document.getElementById('thMemoNoFilter');
+    const thParty = document.getElementById('thMemoPartyFilter');
+    if (thMemo) thMemo.innerHTML = memoColFilterState.memo_no ? 'মেমো নং ⧩' : 'মেমো নং ▾';
+    if (thParty) thParty.innerHTML = memoColFilterState.party_name ? 'পার্টির নাম ⧩' : 'পার্টির নাম ▾';
+
+    const batchFilter = (document.getElementById('memoDraftBatchFilter')?.value || '').trim();
+    updateMemoDraftViewTitle();
+    const q = (document.getElementById('memoDraftSearch')?.value || '').trim().toLowerCase();
+    const partyFilter = (document.getElementById('memoDraftPartyFilter')?.value || '').trim();
+    const sortDir = document.getElementById('memoDraftSort')?.value || 'memo_desc';
+
+    const rows = memoDraftData.map((r, idx) => ({ ...r, _idx: idx })).filter(r => {
+        const mNum = parseInt(r.memo_no, 10) || 0;
+        if (batchFilter === '901_950' && (mNum < 901 || mNum > 950)) return false;
+        if (batchFilter === '951_1000' && (mNum < 951 || mNum > 1000)) return false;
+        if (partyFilter && r.party_name !== partyFilter) return false;
+        if (memoColFilterState.memo_no && !memoColFilterState.memo_no.has(String(r.memo_no || '').trim())) return false;
+        if (memoColFilterState.party_name && !memoColFilterState.party_name.has(String(r.party_name || '').trim())) return false;
+        if (q) {
+            const hay = `${r.date} ${r.memo_no} ${r.party_name} ${r.address} ${r.description} ${r.fabric || ''} ${r.size || ''} ${r.model}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+        }
+        return true;
+    });
+
+    rows.sort((a, b) => {
+        const ma = parseInt(a.memo_no, 10) || 0;
+        const mb = parseInt(b.memo_no, 10) || 0;
+        return sortDir === 'memo_asc' ? (ma - mb) : (mb - ma);
+    });
+
+    const totalQty = rows.reduce((s, r) => s + cleanNum(r.qty), 0);
+    const totalAmt = rows.reduce((s, r) => s + cleanNum(r.amount), 0);
+    if (badge) {
+        badge.innerHTML = `<span>মোট: ${translateToBengaliDigits(rows.length)}টি এন্ট্রি</span><span style="color:#64748b;">|</span><span>${formatNumberBengali(totalQty)} পিস</span><span style="color:#64748b;">|</span><span>${formatNumberBengali(totalAmt, true)}</span>`;
+    }
+
+    if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
+        updateMemoDraftSelectionSum();
+        return;
+    }
+
+    const showSubtotals = document.getElementById('toggleMemoSubtotals')?.checked !== false;
+    let html = '';
+    for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const qVal = cleanNum(r.qty);
+        const aVal = cleanNum(r.amount);
+        html += `
+        <tr data-qty="${qVal}" data-amt="${aVal}">
+            <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.date || '')}</td>
+            <td style="text-align:center;font-weight:700;">${translateToBengaliDigits(r.memo_no || '')}</td>
+            <td style="font-weight:700;white-space:nowrap;">${r.party_name || ''}</td>
+            <td>${r.address || ''}</td>
+            <td>${r.description || ''}</td>
+            <td>${r.fabric || ''}</td>
+            <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.size || '')}</td>
+            <td style="white-space:nowrap;">${r.model || ''}</td>
+            <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(qVal)}</td>
+            <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.rate))}</td>
+            <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(aVal)}</td>
+            <td class="memo-draft-action-col" style="text-align:center;white-space:nowrap;">
+                <button onclick="editMemoDraftRow(${r._idx})" class="btn-action-icon edit" title="এডিট">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </button>
+                <button onclick="deleteMemoDraftRow(${r._idx})" class="btn-action-icon delete" title="ডিলিট">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+            </td>
+        </tr>`;
+
+        const nextRow = rows[i + 1];
+        if (showSubtotals && (!nextRow || nextRow.memo_no !== r.memo_no)) {
+            const groupRows = rows.filter(x => x.memo_no === r.memo_no);
+            if (groupRows.length > 1) {
+                const gQty = groupRows.reduce((s, x) => s + cleanNum(x.qty), 0);
+                const gAmt = groupRows.reduce((s, x) => s + cleanNum(x.amount), 0);
+                const hl = 'background:#fef08a;color:#000000;padding:1px 5px;border-radius:4px;';
+                html += `
+                <tr class="memo-subtotal-row" style="background:#ffffff !important;font-style:italic !important;">
+                    <td style="background:#ffffff !important;font-weight:800;color:#000000 !important;text-align:center;"><span style="${hl}">মোট</span></td>
+                    <td style="background:#ffffff !important;font-weight:800;color:#000000 !important;text-align:center;"><span style="${hl}">${translateToBengaliDigits(r.memo_no)}</span></td>
+                    <td style="background:#ffffff !important;font-weight:800;color:#000000 !important;white-space:nowrap;"><span style="${hl}">${translateToBengaliDigits(groupRows.length)}টি আইটেমের যোগফল</span></td>
+                    <td style="background:#ffffff !important;"></td>
+                    <td style="background:#ffffff !important;"></td>
+                    <td style="background:#ffffff !important;"></td>
+                    <td style="background:#ffffff !important;"></td>
+                    <td style="background:#ffffff !important;"></td>
+                    <td style="background:#ffffff !important;text-align:right;font-weight:800;color:#000000 !important;white-space:nowrap;"><span style="${hl}">${formatNumberBengali(gQty)}</span></td>
+                    <td style="background:#ffffff !important;"></td>
+                    <td style="background:#ffffff !important;text-align:right;font-weight:900;color:#000000 !important;white-space:nowrap;"><span style="${hl}">${formatNumberBengali(gAmt, true)}</span></td>
+                    <td class="memo-draft-action-col" style="background:#ffffff !important;"></td>
+                </tr>`;
+            }
+        }
+    }
+    tbody.innerHTML = html;
+    updateMemoDraftSelectionSum();
+}
+
+function updateMemoDraftSelectionSum() {
+    const sumEl = document.getElementById('memoDraftSelectionSum');
+    const tbody = document.getElementById('memoDraftTableBody');
+    if (!sumEl || !tbody) return;
+    const selected = tbody.querySelectorAll('tr.row-selected:not(.memo-subtotal-row)');
+    if (!selected.length) {
+        sumEl.style.display = 'none';
+        sumEl.innerHTML = '';
+        return;
+    }
+    let sQty = 0, sAmt = 0;
+    selected.forEach(tr => {
+        sQty += parseFloat(tr.getAttribute('data-qty')) || 0;
+        sAmt += parseFloat(tr.getAttribute('data-amt')) || 0;
+    });
+    sumEl.style.display = 'inline-flex';
+    sumEl.innerHTML = `<span>সিলেক্টেড: ${translateToBengaliDigits(selected.length)}টি রো</span><span>|</span><span>${formatNumberBengali(sQty)} পিস</span><span>|</span><span>${formatNumberBengali(sAmt, true)}</span>`;
+}
+
+function calcMemoDraftEditAmount() {
+    const q = parseFloat(document.getElementById('mdQtyInput')?.value) || 0;
+    const r = parseFloat(document.getElementById('mdRateInput')?.value) || 0;
+    document.getElementById('mdAmountInput').value = Math.round(q * r);
+}
+
+function populateMemoClientDatalist() {
+    const dl = document.getElementById('mdClientDatalist');
+    if (!dl) return;
+    dl.innerHTML = indexData.map(c => `<option value="${c.party_name.replace(/"/g, '&quot;')}">${c.address || ''}</option>`).join('');
+}
+
+function findExistingClientMatch(inputName) {
+    const raw = String(inputName || '').trim();
+    if (!raw) return null;
+    const norm = formatPartyName(raw).toLowerCase();
+    return indexData.find(c =>
+        c.party_name.toLowerCase() === raw.toLowerCase() ||
+        formatPartyName(c.party_name).toLowerCase() === norm
+    ) || null;
+}
+
+function checkMemoDraftPartyMatch() {
+    const val = (document.getElementById('mdPartyInput')?.value || '').trim();
+    const statusEl = document.getElementById('mdPartyMatchStatus');
+    const addrEl = document.getElementById('mdAddressInput');
+    if (!statusEl) return;
+    if (!val) {
+        statusEl.innerHTML = '<span style="color:#64748b;">সার্চ করে বিদ্যমান গ্রাহক সিলেক্ট করুন অথবা নতুন নাম লিখুন।</span>';
+        return;
+    }
+    const match = findExistingClientMatch(val);
+    if (match) {
+        statusEl.innerHTML = `<span style="color:#059669;">✓ বিদ্যমান গ্রাহক: ${match.party_name}</span>`;
+        if (addrEl && !addrEl.value.trim() && match.address) {
+            addrEl.value = match.address;
+        }
+    } else {
+        statusEl.innerHTML = `<span style="color:#d97706;">⚠️ তালিকায় নেই (নতুন গ্রাহক)</span> <button type="button" onclick="quickAddNewClientFromMemo()" style="margin-left:6px;padding:2px 8px;border:1px solid #059669;background:#ecfdf5;color:#065f46;border-radius:5px;font-size:10.5px;font-weight:800;cursor:pointer;">+ নতুন গ্রাহক হিসেবে যোগ করুন</button>`;
+    }
+}
+
+async function quickAddNewClientFromMemo() {
+    const partyName = (document.getElementById('mdPartyInput')?.value || '').trim();
+    const address = (document.getElementById('mdAddressInput')?.value || '').trim();
+    if (!partyName) return;
+    const statusEl = document.getElementById('mdPartyMatchStatus');
+    if (statusEl) statusEl.innerHTML = '<span style="color:#2563eb;">⏳ নতুন গ্রাহক যোগ হচ্ছে...</span>';
+    const res = await callSheetsAPI({
+        action: 'add_client',
+        party_name: partyName,
+        address: address,
+        ledger_page: 1,
+        pdf_page: null,
+        notes: 'মেমো থেকে যুক্ত'
+    });
+    if (res && res.status === 'success') {
+        await loadData(false);
+        populateMemoClientDatalist();
+        checkMemoDraftPartyMatch();
+    } else {
+        alert('নতুন গ্রাহক যোগ করতে ব্যর্থ হয়েছে!');
+        checkMemoDraftPartyMatch();
+    }
+}
+
+function addMemoDraftRow() {
+    populateMemoClientDatalist();
+    const titleEl = document.getElementById('memoDraftModalTitle');
+    if (titleEl) titleEl.innerText = '➕ নতুন ড্রাফট মেমো যোগ';
+    document.getElementById('mdEditIdx').value = '-1';
+    const today = new Date();
+    const todayStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+    document.getElementById('mdDateInput').value = todayStr;
+    document.getElementById('mdMemoNoInput').value = '';
+    document.getElementById('mdPartyInput').value = '';
+    document.getElementById('mdAddressInput').value = '';
+    document.getElementById('mdDescInput').value = '';
+    document.getElementById('mdFabricInput').value = '';
+    document.getElementById('mdSizeInput').value = '';
+    document.getElementById('mdModelInput').value = '';
+    document.getElementById('mdQtyInput').value = '';
+    document.getElementById('mdRateInput').value = '';
+    document.getElementById('mdAmountInput').value = '';
+    syncDatePickerPair('mdDateInput', 'mdDatePicker');
+    checkMemoDraftPartyMatch();
+    openModal('memoDraftEditModal');
+}
+
+function editMemoDraftRow(idx) {
+    const row = memoDraftData[idx];
+    if (!row) return;
+    populateMemoClientDatalist();
+    const titleEl = document.getElementById('memoDraftModalTitle');
+    if (titleEl) titleEl.innerText = '✏️ ড্রাফট মেমো সংশোধন';
+    document.getElementById('mdEditIdx').value = idx;
+    document.getElementById('mdDateInput').value = row.date || '';
+    document.getElementById('mdMemoNoInput').value = row.memo_no || '';
+    document.getElementById('mdPartyInput').value = row.party_name || '';
+    document.getElementById('mdAddressInput').value = row.address || '';
+    document.getElementById('mdDescInput').value = row.description || '';
+    document.getElementById('mdFabricInput').value = row.fabric || '';
+    document.getElementById('mdSizeInput').value = row.size || '';
+    document.getElementById('mdModelInput').value = row.model || '';
+    document.getElementById('mdQtyInput').value = cleanNum(row.qty);
+    document.getElementById('mdRateInput').value = cleanNum(row.rate);
+    document.getElementById('mdAmountInput').value = cleanNum(row.amount);
+    syncDatePickerPair('mdDateInput', 'mdDatePicker');
+    checkMemoDraftPartyMatch();
+    openModal('memoDraftEditModal');
+}
+
+function saveMemoDraftRow() {
+    const idx = parseInt(document.getElementById('mdEditIdx').value, 10);
+    const memoNo = document.getElementById('mdMemoNoInput').value.trim();
+    const partyName = document.getElementById('mdPartyInput').value.trim();
+    if (!memoNo || !partyName) {
+        alert('মেমো নং এবং পার্টির নাম অবশ্যই দিতে হবে!');
+        return;
+    }
+    const entry = {
+        memo_no: memoNo,
+        date: document.getElementById('mdDateInput').value.trim(),
+        party_name: partyName,
+        address: document.getElementById('mdAddressInput').value.trim(),
+        description: document.getElementById('mdDescInput').value.trim(),
+        fabric: document.getElementById('mdFabricInput').value.trim(),
+        size: document.getElementById('mdSizeInput').value.trim(),
+        model: document.getElementById('mdModelInput').value.trim(),
+        qty: parseFloat(document.getElementById('mdQtyInput').value) || 0,
+        rate: parseFloat(document.getElementById('mdRateInput').value) || 0,
+        amount: parseFloat(document.getElementById('mdAmountInput').value) || 0
+    };
+    if (idx === -1) {
+        memoDraftData.push(entry);
+        const selectEl = document.getElementById('memoDraftPartyFilter');
+        if (selectEl) {
+            const prevVal = selectEl.value;
+            const names = Array.from(new Set(memoDraftData.map(r => String(r.party_name || '').trim()).filter(Boolean)))
+                .sort((a, b) => a.localeCompare(b, 'bn'));
+            selectEl.innerHTML = '<option value="">সব পার্টি / প্রতিষ্ঠান</option>' +
+                names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
+            if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
+        }
+    } else if (!isNaN(idx) && memoDraftData[idx]) {
+        memoDraftData[idx] = entry;
+    } else {
+        return;
+    }
+    saveMemoDraftToStorage();
+    closeModal('memoDraftEditModal');
+    renderMemoDraftTable();
+}
+
+function deleteMemoDraftRow(idx) {
+    const row = memoDraftData[idx];
+    if (!row) return;
+    if (!confirm(`আপনি কি নিশ্চিতভাবে মেমো নং "${row.memo_no}" (${row.party_name}) ডিলিট করতে চান?`)) return;
+    memoDraftData.splice(idx, 1);
+    saveMemoDraftToStorage();
+    renderMemoDraftTable();
+}
+
+async function downloadMemoDraftPDF() {
+    const partyFilter = (document.getElementById('memoDraftPartyFilter')?.value || '').trim();
+    const tbodyClone = document.getElementById('memoDraftTableBody')?.cloneNode(true);
+    if (tbodyClone) {
+        tbodyClone.querySelectorAll('.memo-draft-action-col').forEach(el => el.remove());
+        if (memoHiddenCols.length) {
+            tbodyClone.querySelectorAll('tr').forEach(tr => {
+                [...memoHiddenCols].sort((a, b) => b - a).forEach(colIdx => {
+                    const td = tr.children[colIdx - 1];
+                    if (td) td.remove();
+                });
+            });
+        }
+    }
+    const theadCols = [
+        { idx: 1, html: '<th style="text-align:center;">তারিখ</th>' },
+        { idx: 2, html: '<th style="text-align:center;">মেমো নং</th>' },
+        { idx: 3, html: '<th>পার্টির নাম</th>' },
+        { idx: 4, html: '<th>ঠিকানা</th>' },
+        { idx: 5, html: '<th>বিবরণ</th>' },
+        { idx: 6, html: '<th>কাপড়</th>' },
+        { idx: 7, html: '<th style="text-align:center;">সাইজ</th>' },
+        { idx: 8, html: '<th>মডেল নং</th>' },
+        { idx: 9, html: '<th style="text-align:right;">পরিমাণ</th>' },
+        { idx: 10, html: '<th style="text-align:right;">দর</th>' },
+        { idx: 11, html: '<th style="text-align:right;">টাকা</th>' }
+    ].filter(c => !memoHiddenCols.includes(c.idx)).map(c => c.html).join('');
+
+    await exportMasterTablePDF({
+        title: 'ক্যাশ মেমো ড্রাফট তালিকা (৯৫২–১০০০)',
+        filterNote: partyFilter ? `পার্টি: ${partyFilter}` : 'সকল পার্টি (মেমো ৯৫২–১০০০)',
+        summaryText: document.getElementById('memoDraftSummaryBadge')?.innerText || '',
+        theadHtml: `<tr>${theadCols}</tr>`,
+        tbodyHtml: tbodyClone ? tbodyClone.innerHTML : '',
+        filename: (partyFilter ? partyFilter.replace(/[\\/:*?"<>|]+/g, '_') + '_' : 'Memo_Draft_952_1000_') + 'Hisab.pdf',
+        btnId: 'memoDraftPdfBtn',
+        fallbackPrintTitle: 'ক্যাশ মেমো ড্রাফট - আল কারিম'
+    });
+}
+
