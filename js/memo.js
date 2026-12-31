@@ -728,6 +728,32 @@ function closeMemoImageInline() {
     if (frame) frame.src = 'about:blank';
 }
 
+// ছবির উজ্জ্বলতা ও রঙিন লাইটিং ফিল্টার পরিবর্তন করে (অন্ধকার ছবি স্পষ্ট দেখার জন্য)
+function setMemoImageLight(mode) {
+    const frame = document.getElementById('memoInlineImageFrame');
+    if (!frame) return;
+    const filters = {
+        normal: 'none',
+        bright: 'brightness(1.35) contrast(1.25)',
+        sharp: 'brightness(1.45) contrast(1.65) saturate(1.2)',
+        bw: 'grayscale(1) brightness(1.4) contrast(1.8)',
+        warm: 'brightness(1.35) contrast(1.35) sepia(0.35) saturate(1.4)',
+        cool: 'brightness(1.35) contrast(1.35) hue-rotate(190deg) saturate(1.3)'
+    };
+    frame.style.filter = filters[mode] || 'none';
+
+    const bar = document.getElementById('memoInlineLightBar');
+    if (bar) {
+        bar.querySelectorAll('button[data-light]').forEach(btn => {
+            const active = btn.getAttribute('data-light') === mode;
+            btn.style.borderColor = active ? '#059669' : '#cbd5e1';
+            btn.style.background = active ? '#ecfdf5' : '#ffffff';
+            btn.style.color = active ? '#065f46' : '#334155';
+            btn.style.fontWeight = active ? '800' : '700';
+        });
+    }
+}
+
 function updateMemoDraftSelectionSum() {
     const sumEl = document.getElementById('memoDraftSelectionSum');
     const tbody = document.getElementById('memoDraftTableBody');
