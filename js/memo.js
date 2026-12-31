@@ -1209,6 +1209,7 @@ function saveMemoDraftRow() {
         }
     } else if (!isNaN(idx) && memoDraftData[idx]) {
         const oldRow = memoDraftData[idx];
+        entry.checked = !!oldRow.checked;
         memoDraftData[idx] = entry;
 
         // স্মার্ট মেমো-গ্রুপ সিঙ্ক: একই মেমো নম্বরের (memo_no) অধীনে একাধিক আইটেম থাকলে,
@@ -1227,6 +1228,8 @@ function saveMemoDraftRow() {
                 }
             });
         }
+        // যদি মেমোটি আগেই মূল Supabase ডাটাবেজে যুক্ত হয়ে থাকে, তবে সেখানেও অটো সিঙ্ক করে
+        syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow);
     } else {
         return;
     }
@@ -1243,6 +1246,50 @@ function saveMemoDraftRow() {
     saveMemoDraftToStorage();
     closeModal('memoDraftEditModal');
     renderMemoDraftTable();
+}
+
+// ড্রাফট মেমো এডিট করলে মূল Supabase ডাটাবেজ (al_karim_debits) ও ড্যাশবোর্ডেও অটো সিঙ্ক করে
+async function syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow) {
+    if (typeof supabaseFetch !== 'function' || !memoNo) return;
+    try {
+        const liveRows = await supabaseFetch(`al_karim_debits?bill_no=eq.${encodeURIComponent(memoNo)}&select=id,bill_no,client_name,ledger_page,date,qty,rate,total`);
+        if (!Array.isArray(liveRows) || !liveRows.length) return;
+
+        const normTarget = normalizeMemoPartySearch(entry.party_name || '');
+        const matchedClient = Array.isArray(indexData)
+            ? (indexData.find(c => c.party_name === entry.party_name)
+                || indexData.find(c => normalizeMemoPartySearch(c.party_name) === normTarget))
+            : null;
+
+        const patch = {};
+        if (matchedClient) {
+            patch.client_name = matchedClient.party_name;
+            if (matchedClient.page) patch.ledger_page = matchedClient.page;
+        }
+        if (entry.date) patch.date = entry.date;
+
+        if (Object.keys(patch).length) {
+            await supabaseFetch(`al_karim_debits?bill_no=eq.${encodeURIComponent(memoNo)}`, {
+                method: 'PATCH',
+                body: JSON.stringify(patch)
+            });
+
+            // মেমোরিতে থাকা ড্যাশবোর্ড ডেটা (sheetsDB.Debits) সাথে সাথে আপডেট করা হয়
+            if (window.sheetsDB && Array.isArray(sheetsDB.Debits)) {
+                sheetsDB.Debits.forEach(d => {
+                    if (String(d['Bill No'] || '').trim() === memoNo) {
+                        if (patch.client_name) d['Client Name'] = patch.client_name;
+                        if (patch.ledger_page) d['Ledger Page'] = patch.ledger_page;
+                        if (patch.date) d['Date'] = patch.date;
+                    }
+                });
+                if (typeof calculateGlobalSummary === 'function') calculateGlobalSummary();
+                if (typeof renderClientList === 'function' && Array.isArray(indexData)) renderClientList(indexData);
+            }
+        }
+    } catch (e) {
+        console.warn('Live Supabase sync skipped:', e);
+    }
 }
 
 function deleteMemoDraftRow(idx) {
