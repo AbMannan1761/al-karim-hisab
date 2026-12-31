@@ -1061,7 +1061,13 @@
                                 <span id="memoInlineImageTitle"
                                     style="font-size: 12.5px; font-weight: 900; color: #065f46; white-space: nowrap;">🖼️
                                     মেমো ছবি</span>
-                                <div style="display: inline-flex; align-items: center; gap: 5px;">
+                                <div style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;">
+                                    <button type="button" id="memoModeOrigBtn" onclick="setMemoImageMode('orig')"
+                                        title="আসল ছবি দেখুন"
+                                        style="padding: 3px 7px; border: 1px solid #059669; background: #059669; color: #ffffff; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">📷 আসল</button>
+                                    <button type="button" id="memoModeScannedBtn" onclick="setMemoImageMode('scanned')"
+                                        title="হাতের লেখা হাইলাইট করা স্ক্যান ছবি দেখুন"
+                                        style="padding: 3px 7px; border: 1px solid #7c3aed; background: #f5f3ff; color: #6d28d9; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">✨ স্ক্যান</button>
                                     <button type="button" id="memoInlineImageExpandBtn"
                                         onclick="toggleMemoImagePaneSize()" title="বড় বা ছোট করুন"
                                         style="padding: 3px 8px; border: 1px solid #059669; background: #ffffff; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">⤢
@@ -1300,7 +1306,7 @@
     </div>
 
     <script src="js/core.js"></script>
-    <script src="js/memo.js?v=1001_1200_light"></script>
+    <script src="js/memo.js?v=1001_1200_scan"></script>
     <script src="js/ocr.js"></script>
     <script src="js/notes.js"></script>
 

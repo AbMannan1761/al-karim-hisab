@@ -18,8 +18,9 @@
 
 // মেমোর সব ড্রাফট সারি (Row) এখানে মেমোরিতে জমা থাকে
 let memoDraftData = [];
-// মেমো নং অনুযায়ী Google Drive ছবির আইডি ম্যাপিং (data/memo_images.json থেকে লোড হয়)
+// মেমো নং অনুযায়ী Google Drive ছবির আইডি ম্যাপিং (আসল এবং স্ক্যান করা)
 let memoImageMap = {};
+let memoScannedImageMap = {};
 // localStorage-এ ডেটা সেভ রাখার চাবি (Key) নাম
 const MEMO_DRAFT_STORAGE_KEY = 'al_karim_memo_draft_v2';
 const MEMO_HIDDEN_COLS_KEY = 'al_karim_memo_hidden_cols_v1';
@@ -237,11 +238,17 @@ async function ensureMemoDraftDataLoaded() {
             }
         } catch (e) { console.error(e); }
     }
-    // Google Drive-এর মেমো ছবির শর্টকাট লিংক ম্যাপিং লোড করা হয়
+    // Google Drive-এর মেমো ছবির শর্টকাট লিংক ম্যাপিং (আসল + স্ক্যান) লোড করা হয়
     if (!Object.keys(memoImageMap).length) {
         try {
             const imgRes = await fetch('./data/memo_images.json?v=' + Date.now());
             if (imgRes.ok) memoImageMap = (await imgRes.json()) || {};
+        } catch (e) { console.error(e); }
+    }
+    if (!Object.keys(memoScannedImageMap).length) {
+        try {
+            const scanRes = await fetch('./data/memo_images_scanned.json?v=' + Date.now());
+            if (scanRes.ok) memoScannedImageMap = (await scanRes.json()) || {};
         } catch (e) { console.error(e); }
     }
 }
@@ -691,20 +698,56 @@ function renderMemoDraftTable() {
 
 // ডান পাশের ইনলাইন প্যানেলে একই ট্যাবে মেমোর ছবি প্রদর্শন করে
 let memoImagePaneExpanded = false;
+let currentMemoImageState = { memoNo: '', origId: '', scannedId: '', mode: 'orig' };
+
+function _applyMemoImageSrc() {
+    const frame = document.getElementById('memoInlineImageFrame');
+    const driveLink = document.getElementById('memoInlineImageDriveLink');
+    const origBtn = document.getElementById('memoModeOrigBtn');
+    const scanBtn = document.getElementById('memoModeScannedBtn');
+    if (!frame) return;
+
+    const useScan = currentMemoImageState.mode === 'scanned' && !!currentMemoImageState.scannedId;
+    const activeId = useScan ? currentMemoImageState.scannedId : currentMemoImageState.origId;
+    if (driveLink && activeId) driveLink.href = `https://drive.google.com/file/d/${activeId}/view`;
+    if (activeId) frame.src = `https://drive.google.com/file/d/${activeId}/preview`;
+
+    if (origBtn) {
+        origBtn.style.background = !useScan ? '#059669' : '#ffffff';
+        origBtn.style.color = !useScan ? '#ffffff' : '#065f46';
+    }
+    if (scanBtn) {
+        scanBtn.style.display = currentMemoImageState.scannedId ? 'inline-block' : 'none';
+        scanBtn.style.background = useScan ? '#6d28d9' : '#f5f3ff';
+        scanBtn.style.color = useScan ? '#ffffff' : '#6d28d9';
+    }
+}
+
+function setMemoImageMode(mode) {
+    if (mode === 'scanned' && !currentMemoImageState.scannedId) return;
+    currentMemoImageState.mode = mode === 'scanned' ? 'scanned' : 'orig';
+    _applyMemoImageSrc();
+}
+
 function openMemoImageInline(ev, fileId, memoNo) {
     if (ev) {
         ev.preventDefault();
         ev.stopPropagation();
     }
     const pane = document.getElementById('memoInlineImagePane');
-    const frame = document.getElementById('memoInlineImageFrame');
     const title = document.getElementById('memoInlineImageTitle');
-    const driveLink = document.getElementById('memoInlineImageDriveLink');
-    if (!pane || !frame) return;
+    if (!pane) return;
 
-    if (title) title.innerText = `🖼️ মেমো #${translateToBengaliDigits(memoNo || '')}`;
-    if (driveLink) driveLink.href = `https://drive.google.com/file/d/${fileId}/view`;
-    frame.src = `https://drive.google.com/file/d/${fileId}/preview`;
+    const key = String(memoNo || '').trim();
+    currentMemoImageState.memoNo = key;
+    currentMemoImageState.origId = fileId;
+    currentMemoImageState.scannedId = memoScannedImageMap[key] || '';
+    if (currentMemoImageState.mode === 'scanned' && !currentMemoImageState.scannedId) {
+        currentMemoImageState.mode = 'orig';
+    }
+
+    if (title) title.innerText = `🖼️ মেমো #${translateToBengaliDigits(key)}`;
+    _applyMemoImageSrc();
     pane.style.display = 'flex';
 }
 
