@@ -257,6 +257,16 @@ async function ensureMemoDraftDataLoaded() {
             }
         } catch (e) { console.error(e); }
     }
+    // মুজাহিদ গার্মেন্টস / গাঃ -> হুজাইফা গাঃ হিসেবে সিঙ্ক করা হয়
+    let changedHuzaifa = false;
+    memoDraftData.forEach(r => {
+        if (String(r.party_name || '').includes('মুজাহিদ')) {
+            r.party_name = 'হুজাইফা গাঃ';
+            changedHuzaifa = true;
+        }
+    });
+    if (changedHuzaifa) saveMemoDraftToStorage();
+
     await ensureMemoImageMapsLoaded();
 
     // Supabase সার্ভার (al_karim_memo_checks) থেকে সব 'চেক' টিক চিহ্ন সিঙ্ক করা হয়
