@@ -871,6 +871,11 @@
                                 style="display: none; flex-wrap: wrap; align-items: center; gap: 10px; background: #d9f99d; border: 1.5px solid #4d7c0f; color: #052e16; font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 10px;"></span>
                         </div>
                         <div class="all-bills-actions" style="display: inline-flex; align-items: center; gap: 8px;">
+                            <button type="button" id="memoDraftControlsToggleBtn" onclick="toggleMemoDraftControls()"
+                                title="উপরের ফিল্টার ও হেডার লুকান বা দেখান"
+                                style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; background: #f1f5f9; border: 1.5px solid #94a3b8; color: #334155; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap;">
+                                ▲ হেডার লুকান
+                            </button>
                             <button type="button" onclick="addMemoDraftRow()"
                                 style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; background: #dbeafe; border: 1.5px solid #93c5fd; color: #1e40af; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap;">
                                 + নতুন মেমো যোগ
@@ -913,6 +918,7 @@
                             </button>
                         </div>
                     </div>
+                    <div id="memoDraftHeaderControls">
                     <div id="memoDraftNoticeBanner" class="all-bills-filters"
                         style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-bottom: 10px;">
                         <span>খসড়া (Draft) তালিকা — এটি এখনও লাইভ ডাটাবেজের সাথে যুক্ত হয়নি। যাচাই করে নিশ্চিত করলে মূল
@@ -1001,6 +1007,7 @@
                             <button type="button" onclick="changeMemoDraftZoom(10)" title="বড় করুন"
                                 style="width: 22px; height: 22px; border: 1px solid #cbd5e1; background: #f1f5f9; border-radius: 5px; font-weight: 900; cursor: pointer; line-height: 1;">+</button>
                         </div>
+                    </div>
                     </div>
                     <style id="memoDraftColHideStyle"></style>
                     <div id="memoHeaderFilterPopover" class="all-bills-filters"
@@ -1310,7 +1317,7 @@
     </div>
 
     <script src="js/core.js"></script>
-    <script src="js/memo.js?v=1001_1200_srvchk"></script>
+    <script src="js/memo.js?v=1001_1200_hdr"></script>
     <script src="js/ocr.js"></script>
     <script src="js/notes.js"></script>
 

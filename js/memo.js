@@ -119,6 +119,25 @@ function toggleMemoDraftActions() {
     document.getElementById('memoDraftView')?.classList.toggle('show-memo-draft-actions', !!checked);
 }
 
+// উপরের নোটিশ, ফিল্টার ও কলাম টগল হেডারগুলো হাইড/আনহাইড করে টেবিলের জায়গা বাড়ায়
+function toggleMemoDraftControls() {
+    const box = document.getElementById('memoDraftHeaderControls');
+    const btn = document.getElementById('memoDraftControlsToggleBtn');
+    const wrap = document.querySelector('#memoDraftSplitWrap .master-table-wrap');
+    if (!box) return;
+    const isHidden = box.style.display === 'none';
+    box.style.display = isHidden ? '' : 'none';
+    if (btn) {
+        btn.innerText = isHidden ? '▲ হেডার লুকান' : '▼ হেডার দেখান';
+        btn.style.background = isHidden ? '#f1f5f9' : '#ecfdf5';
+        btn.style.borderColor = isHidden ? '#94a3b8' : '#059669';
+        btn.style.color = isHidden ? '#334155' : '#065f46';
+    }
+    if (wrap) {
+        wrap.style.maxHeight = isHidden ? '76vh' : '86vh';
+    }
+}
+
 let currentMemoBookKey = '';
 
 async function ensureMemoDraftDataLoaded() {
