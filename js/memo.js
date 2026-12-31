@@ -181,6 +181,28 @@ async function ensureMemoDraftDataLoaded() {
         if (changedAzad) saveMemoDraftToStorage();
         localStorage.setItem('al_karim_memo_azad_unify_v1', '1');
     }
+
+    // All bill ফোল্ডারের পরিষ্কার JPG ছবিগুলো থেকে পাওয়া নাম/ঠিকানা/মডেল আপডেট সিঙ্ক করা হয়
+    if (!localStorage.getItem('al_karim_memo_835_hd_clarify_v1')) {
+        let changedHd = false;
+        memoDraftData.forEach(r => {
+            const m = String(r.memo_no || '').trim();
+            if (m === '835') { r.fabric = 'জাপরান'; changedHd = true; }
+            else if (m === '836') { r.party_name = 'সাদ গাঃ'; r.fabric = 'ভলকান'; changedHd = true; }
+            else if (m === '837') { r.party_name = 'জিহাদ গাঃ'; r.address = 'ইষ্ট বেঙ্গল'; r.model = 'F127'; if ((r.size || '').includes('১১৯') || (r.size || '').includes('119')) r.size = '৩২/৩৬'; changedHd = true; }
+            else if (m === '838') { r.party_name = 'জাহানারা গাঃ'; r.address = 'হকার্স মার্কেট'; r.fabric = 'ভলকান'; r.model = 'F328, F435'; changedHd = true; }
+            else if (m === '851') { r.model = 'F372'; changedHd = true; }
+            else if (m === '852') { r.address = 'ইষ্ট বেঙ্গল'; r.model = 'F385'; changedHd = true; }
+            else if (m === '853') { r.address = 'ইষ্ট বেঙ্গল'; r.model = 'F427'; changedHd = true; }
+            else if (m === '856') { r.address = 'মুন কমপ্লেক্স'; r.model = 'F198'; changedHd = true; }
+            else if (m === '857') { r.address = 'ইষ্ট বেঙ্গল'; changedHd = true; }
+            else if (m === '858') { r.model = 'F407'; changedHd = true; }
+            else if (m === '859') { r.address = 'ইষ্ট বেঙ্গল'; changedHd = true; }
+            else if (m === '1231') { r.party_name = 'দাদা গার্মেন্টস'; changedHd = true; }
+        });
+        if (changedHd) saveMemoDraftToStorage();
+        localStorage.setItem('al_karim_memo_835_hd_clarify_v1', '1');
+    }
 }
 
 function updateMemoDraftViewTitle() {
