@@ -72,6 +72,18 @@ function toggleMemoDraftColumn(colIdx) {
     }
     try { localStorage.setItem(MEMO_HIDDEN_COLS_KEY, JSON.stringify(memoHiddenCols)); } catch (e) { }
     applyMemoDraftColumnVisibility();
+    // 'ছবি' কলাম (idx 12) চালু করলে ডান পাশের ছবির প্যানেল ওপেন হয়, বন্ধ করলে প্যানেলও বন্ধ হয়
+    if (colIdx === 12) {
+        if (memoHiddenCols.includes(12)) {
+            closeMemoImageInline();
+        } else {
+            const targetTr = document.querySelector('#memoDraftTableBody tr.row-selected[data-img]:not([data-img=""])')
+                || document.querySelector('#memoDraftTableBody tr[data-img]:not([data-img=""])');
+            if (targetTr) {
+                openMemoImageInline(null, targetTr.dataset.img, targetTr.dataset.memo);
+            }
+        }
+    }
 }
 
 function showAllMemoDraftColumns() {
@@ -645,7 +657,7 @@ function renderMemoDraftTable() {
             : '<span style="color:#cbd5e1;">—</span>';
         const isChecked = !!r.checked;
         html += `
-        <tr data-qty="${qVal}" data-amt="${aVal}" style="${isChecked ? 'background:#f0fdf4;' : ''}">
+        <tr data-qty="${qVal}" data-amt="${aVal}" data-memo="${safeMno}" data-img="${imgId || ''}" onclick="onMemoDraftRowClick(event, this)" style="cursor:pointer;${isChecked ? 'background:#f0fdf4;' : ''}">
             <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.date || '')}</td>
             <td style="text-align:center;font-weight:700;">${translateToBengaliDigits(r.memo_no || '')}</td>
             <td style="font-weight:700;white-space:nowrap;">${formatPartyName(r.party_name || '')}</td>
@@ -700,6 +712,17 @@ function renderMemoDraftTable() {
     }
     tbody.innerHTML = html;
     updateMemoDraftSelectionSum();
+}
+
+// সারিতে ক্লিক করলে ওই সারির সংশ্লিষ্ট মেমোর ছবি ডান পাশের প্যানেলে ওপেন হয়
+function onMemoDraftRowClick(ev, tr) {
+    if (ev && ev.target && ev.target.closest('button, a, input, label')) return;
+    if (!tr) return;
+    const imgId = tr.dataset.img || '';
+    const memoNo = tr.dataset.memo || '';
+    if (imgId) {
+        openMemoImageInline(null, imgId, memoNo);
+    }
 }
 
 // সারির 'চেক' (চেক ভার্সন) টিক চিহ্ন অন/অফ করে এবং ব্রাউজারে স্থায়ীভাবে সেভ রাখে
