@@ -293,6 +293,7 @@ async function syncMemoChecksFromServer() {
 
         memoDraftData.forEach(r => {
             const k = getMemoRowCheckKey(r);
+            const ck = 'CANCEL|' + k;
             if (srvSet.has(k)) {
                 if (!r.checked) {
                     r.checked = true;
@@ -300,6 +301,14 @@ async function syncMemoChecksFromServer() {
                 }
             } else if (r.checked) {
                 localOnlyToPush.push({ row_key: k, checked: true, updated_at: new Date().toISOString() });
+            }
+            if (srvSet.has(ck)) {
+                if (!r.cancelled) {
+                    r.cancelled = true;
+                    changed = true;
+                }
+            } else if (r.cancelled) {
+                localOnlyToPush.push({ row_key: ck, checked: true, updated_at: new Date().toISOString() });
             }
         });
 
@@ -682,8 +691,8 @@ function renderMemoDraftTable() {
         return sortDir === 'memo_asc' ? (ma - mb) : (mb - ma);
     });
 
-    const totalQty = rows.reduce((s, r) => s + cleanNum(r.qty), 0);
-    const totalAmt = rows.reduce((s, r) => s + cleanNum(r.amount), 0);
+    const totalQty = rows.reduce((s, r) => s + (r.cancelled ? 0 : cleanNum(r.qty)), 0);
+    const totalAmt = rows.reduce((s, r) => s + (r.cancelled ? 0 : cleanNum(r.amount)), 0);
     if (badge) {
         badge.innerHTML = `<span>মোট: ${translateToBengaliDigits(rows.length)}টি এন্ট্রি</span><span style="color:#64748b;">|</span><span>${formatNumberBengali(totalQty)} পিস</span><span style="color:#64748b;">|</span><span>${formatNumberBengali(totalAmt, true)}</span>`;
     }
@@ -698,33 +707,36 @@ function renderMemoDraftTable() {
     let html = '';
     for (let i = 0; i < rows.length; i++) {
         const r = rows[i];
-        const qVal = cleanNum(r.qty);
-        const aVal = cleanNum(r.amount);
+        const isCancelled = !!r.cancelled;
+        const qVal = isCancelled ? 0 : cleanNum(r.qty);
+        const aVal = isCancelled ? 0 : cleanNum(r.amount);
         const imgId = memoImageMap[String(r.memo_no || '').trim()];
         const safeMno = String(r.memo_no || '').trim().replace(/'/g, '');
         const isChecked = !!r.checked;
+        const rowBg = isCancelled ? 'background:#fef2f2;opacity:0.7;text-decoration:line-through;' : (isChecked ? 'background:#f0fdf4;' : '');
+        const cancelBadge = isCancelled ? ' <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;text-decoration:none !important;">বাতিল</span>' : '';
         html += `
-        <tr data-qty="${qVal}" data-amt="${aVal}" data-memo="${safeMno}" data-img="${imgId || ''}" onclick="onMemoDraftRowClick(event, this)" style="cursor:pointer;${isChecked ? 'background:#f0fdf4;' : ''}">
+        <tr data-qty="${qVal}" data-amt="${aVal}" data-memo="${safeMno}" data-img="${imgId || ''}" onclick="onMemoDraftRowClick(event, this)" style="cursor:pointer;${rowBg}">
             <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.date || '')}</td>
-            <td style="text-align:center;font-weight:700;">${translateToBengaliDigits(r.memo_no || '')}</td>
+            <td style="text-align:center;font-weight:700;">${translateToBengaliDigits(r.memo_no || '')}${cancelBadge}</td>
             <td style="font-weight:700;white-space:nowrap;">${formatPartyName(r.party_name || '')}</td>
             <td>${r.address || ''}</td>
             <td>${r.description || ''}</td>
             <td>${r.fabric || ''}</td>
             <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.size || '')}</td>
             <td style="white-space:nowrap;">${r.model || ''}</td>
-            <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(qVal)}</td>
+            <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.qty))}</td>
             <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.rate))}</td>
-            <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(aVal)}</td>
+            <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(cleanNum(r.amount))}</td>
             <td style="text-align:center;white-space:nowrap;">
                 <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="toggleMemoRowChecked(event, ${r._idx})" title="${isChecked ? 'চেক করা হয়েছে' : 'চেক করতে ক্লিক করুন'}" style="width:16px;height:16px;accent-color:#059669;cursor:pointer;vertical-align:middle;">
             </td>
             <td class="memo-draft-action-col" style="text-align:center;white-space:nowrap;">
-                <button onclick="editMemoDraftRow(${r._idx})" class="btn-action-icon edit" title="এডিট">
+                <button onclick="event.stopPropagation(); editMemoDraftRow(${r._idx})" class="btn-action-icon edit" title="এডিট">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                 </button>
-                <button onclick="deleteMemoDraftRow(${r._idx})" class="btn-action-icon delete" title="ডিলিট">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                <button onclick="toggleMemoRowCancelled(event, ${r._idx})" class="btn-action-icon" title="${isCancelled ? 'বাতিল উঠিয়ে সচল করুন' : 'মেমো বাতিল করুন'}" style="color:${isCancelled ? '#059669' : '#dc2626'};font-size:13px;font-weight:800;">
+                    ${isCancelled ? '↺' : '🚫'}
                 </button>
             </td>
         </tr>`;
@@ -733,8 +745,8 @@ function renderMemoDraftTable() {
         if (showSubtotals && (!nextRow || nextRow.memo_no !== r.memo_no)) {
             const groupRows = rows.filter(x => x.memo_no === r.memo_no);
             if (groupRows.length > 1) {
-                const gQty = groupRows.reduce((s, x) => s + cleanNum(x.qty), 0);
-                const gAmt = groupRows.reduce((s, x) => s + cleanNum(x.amount), 0);
+                const gQty = groupRows.reduce((s, x) => s + (x.cancelled ? 0 : cleanNum(x.qty)), 0);
+                const gAmt = groupRows.reduce((s, x) => s + (x.cancelled ? 0 : cleanNum(x.amount)), 0);
                 const hl = 'background:#fef08a;color:#000000;padding:1px 5px;border-radius:4px;';
                 html += `
                 <tr class="memo-subtotal-row" style="background:#ffffff !important;font-style:italic !important;">
@@ -1387,13 +1399,30 @@ async function syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow) {
     }
 }
 
-function deleteMemoDraftRow(idx) {
+function toggleMemoRowCancelled(ev, idx) {
+    if (ev) ev.stopPropagation();
     const row = memoDraftData[idx];
     if (!row) return;
-    if (!confirm(`আপনি কি নিশ্চিতভাবে মেমো নং "${row.memo_no}" (${row.party_name}) ডিলিট করতে চান?`)) return;
-    memoDraftData.splice(idx, 1);
+    const nextState = !row.cancelled;
+    const msg = nextState
+        ? `আপনি কি মেমো নং "${translateToBengaliDigits(row.memo_no)}" (${row.party_name}) 'বাতিল' হিসেবে চিহ্নিত করতে চান?\n(তালিকায় থাকবে, তবে মোট হিসাব থেকে বাদ যাবে।)`
+        : `আপনি কি মেমো নং "${translateToBengaliDigits(row.memo_no)}"-এর বাতিল চিহ্ন তুলে পুনরায় সচল করতে চান?`;
+    if (!confirm(msg)) return;
+    row.cancelled = nextState;
     saveMemoDraftToStorage();
     renderMemoDraftTable();
+    if (typeof supabaseFetch === 'function') {
+        const payload = {
+            row_key: 'CANCEL|' + getMemoRowCheckKey(row),
+            checked: nextState,
+            updated_at: new Date().toISOString()
+        };
+        supabaseFetch('al_karim_memo_checks', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates' },
+            body: JSON.stringify(payload)
+        }).catch(e => console.warn('Cancel state sync failed:', e));
+    }
 }
 
 async function downloadMemoDraftPDF() {
