@@ -636,7 +636,7 @@ function renderMemoDraftTable() {
         const aVal = cleanNum(r.amount);
         const imgId = memoImageMap[String(r.memo_no || '').trim()];
         const imgCell = imgId
-            ? `<a href="https://drive.google.com/file/d/${imgId}/view" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Google Drive-এ মেমোর ছবি দেখুন" style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:11px;font-weight:800;text-decoration:none;">🖼️ দেখুন</a>`
+            ? `<a href="https://drive.google.com/file/d/${imgId}/view" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="মেমো #${translateToBengaliDigits(r.memo_no || '')} ছবি দেখুন" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;border-radius:6px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:13px;text-decoration:none;">🖼️</a>`
             : '<span style="color:#cbd5e1;">—</span>';
         html += `
         <tr data-qty="${qVal}" data-amt="${aVal}">
