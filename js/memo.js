@@ -836,7 +836,8 @@ function toggleMemoRowChecked(ev, idx) {
 // ডান পাশের ইনলাইন প্যানেলে একই ট্যাবে মেমোর ছবি প্রদর্শন করে (memo এবং allBills উভয় প্যানেলে কাজ করে)
 const inlineImagePaneStates = {
     memo: { memoNo: '', origId: '', scannedId: '', mode: 'orig', expanded: false, rotation: 0 },
-    allBills: { memoNo: '', origId: '', scannedId: '', mode: 'orig', expanded: false, rotation: 0 }
+    allBills: { memoNo: '', origId: '', scannedId: '', mode: 'orig', expanded: false, rotation: 0 },
+    ledger: { memoNo: '', origId: '', scannedId: '', mode: 'orig', expanded: false, rotation: 0 }
 };
 
 function _applyPaneImageSrc(prefix) {

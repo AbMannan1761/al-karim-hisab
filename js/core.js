@@ -412,6 +412,42 @@ function toggleAllBillsImagePanel() {
     }
 }
 
+function onLedgerBillRowClick(ev, imgId, billNo) {
+    if (ev && ev.target && ev.target.closest('button, a, input, label')) return;
+    if (typeof openInlineMemoImageInPane === 'function') {
+        if (!imgId && typeof ensureMemoImageMapsLoaded === 'function') {
+            ensureMemoImageMapsLoaded().then(() => {
+                const resolved = (typeof memoImageMap !== 'undefined' && memoImageMap[billNo]) ? memoImageMap[billNo] : '';
+                openInlineMemoImageInPane('ledger', null, resolved, billNo || '');
+            });
+            return;
+        }
+        openInlineMemoImageInPane('ledger', null, imgId || '', billNo || '');
+    }
+}
+
+async function toggleLedgerImagePanel() {
+    const pane = document.getElementById('ledgerInlineImagePane');
+    if (!pane || typeof openInlineMemoImageInPane !== 'function') return;
+    if (pane.style.display === 'flex') {
+        if (typeof closePaneImage === 'function') closePaneImage('ledger');
+        return;
+    }
+    if (typeof ensureMemoImageMapsLoaded === 'function') {
+        await ensureMemoImageMapsLoaded();
+    }
+    const targetTr = document.querySelector('#debitTableBody tr.row-selected[data-bill]')
+        || document.querySelector('#debitTableBody tr[data-img]:not([data-img=""])')
+        || document.querySelector('#debitTableBody tr[data-bill]');
+    if (targetTr) {
+        const b = targetTr.dataset.bill || '';
+        const img = targetTr.dataset.img || ((typeof memoImageMap !== 'undefined' && memoImageMap[b]) ? memoImageMap[b] : '');
+        openInlineMemoImageInPane('ledger', null, img, b);
+    } else {
+        openInlineMemoImageInPane('ledger', null, '', '');
+    }
+}
+
 function toggleBillNoSort() {
     const sel = document.getElementById('allBillsSort');
     if (!sel) return;
@@ -1449,14 +1485,20 @@ async function selectClient(client, rowElement) {
 
             totalDebit += rowAmount;
 
+            const billKey = String(row.bill || '').trim();
+            const imgId = (typeof memoImageMap !== 'undefined' && memoImageMap[billKey]) ? memoImageMap[billKey] : '';
             const tr = document.createElement('tr');
+            tr.dataset.bill = billKey;
+            tr.dataset.img = imgId;
+            tr.style.cursor = 'pointer';
+            tr.onclick = (ev) => onLedgerBillRowClick(ev, imgId, billKey);
             tr.innerHTML = `
                 <td>${translateToBengaliDigits(row.no || '')}</td>
                 <td>${translateToBengaliDigits(row.date || '')}</td>
                 <td>${row.bi_ka || ''}</td>
                 <td>${row.description || ''}</td>
                 <td>${translateToBengaliDigits(row.size || '')}</td>
-                <td>${translateToBengaliDigits(row.bill || '')}</td>
+                <td style="white-space:nowrap;">${translateToBengaliDigits(row.bill || '')}${imgId ? ' <span title="ক্লিক করে মেমোর ছবি পাশে দেখুন" style="font-size:12px;">🖼️</span>' : ''}</td>
                 <td>${translateToBengaliDigits(row.qty || '')}</td>
                 <td>${translateToBengaliDigits(row.taka || '')}</td>
                 <td class="amount-col">${formatNumberBengali(rowAmount)}</td>
