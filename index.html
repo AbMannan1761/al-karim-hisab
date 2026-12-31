@@ -795,6 +795,7 @@
                                     <th style="text-align: right;">বকেয়া (বাকি)</th>
                                     <th style="text-align: right;">আদায় %</th>
                                     <th style="text-align: right;">বাকি %</th>
+                                    <th style="width: 56px; text-align: center;" title="টিক থাকলে সূচি ও ড্যাশবোর্ড সামারিতে দেখাবে">সূচি</th>
                                 </tr>
                             </thead>
                             <tbody id="allSummaryTableBody"></tbody>
@@ -1316,143 +1317,159 @@
 
                 <!-- Tables -->
                 <div id="ledgerSplitWrap" style="display: flex; align-items: flex-start; gap: 14px; width: 100%;">
-                <div class="tables-grid" style="flex: 1 1 auto; min-width: 0;">
-                    <!-- Debit Left Table -->
-                    <div class="table-section" id="debitTableSection">
-                        <h3
-                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
-                            <span>📈 বিল (মোট সম্পাদিত বিল)</span>
-                            <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
-                                <button type="button" id="ledgerImagePanelToggleBtn" onclick="toggleLedgerImagePanel()"
-                                    title="ডান পাশে মেমোর ছবি দেখার প্যানেল খুলুন বা বন্ধ করুন"
-                                    style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; border: 1px solid #1d4ed8; background: #eff6ff; color: #1d4ed8;">
-                                    🖼️ মেমো ছবি
-                                </button>
-                                <span id="debitHeaderTotalBadge"
-                                    style="background: #2563eb; color: #ffffff; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);">মোট
-                                    বিল: ০ ৳</span>
-                                <label
-                                    style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
-                                    <input type="checkbox" id="toggleDebitActions"
-                                        onchange="toggleTableActions('debit')"
-                                        style="width: 14px; height: 14px; cursor: pointer; accent-color: #3b82f6;">
-                                    Edit
-                                </label>
-                                <button onclick="openTransactionModal('debit', true)"
-                                    style="background: #dbeafe; border: 1px solid #93c5fd; color: #1e40af; padding: 4px 9px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition); white-space: nowrap;"
-                                    onmouseover="this.style.filter='brightness(0.95)'"
-                                    onmouseout="this.style.filter='none'">+ নতুন ডেবিট যোগ</button>
-                            </div>
-                        </h3>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th style="width: 30px;">নং</th>
-                                    <th>তারিখ</th>
-                                    <th>বিবরণ</th>
-                                    <th>কাপড়</th>
-                                    <th>সাইজ</th>
-                                    <th onclick="toggleBillNoSort()" style="cursor: pointer;"
-                                        title="বিল নং অনুযায়ী সাজাতে ক্লিক করুন">বিল নং ⇅</th>
-                                    <th>পিস</th>
-                                    <th>দর</th>
-                                    <th class="amount-col">মোট টাকা</th>
-                                    <th class="amount-col">ব্যালেন্স</th>
-                                    <th class="debit-action-col" style="width: 65px; text-align: center;">অ্যাকশন</th>
-                                </tr>
-                            </thead>
-                            <tbody id="debitTableBody">
-                                <!-- Debit rows -->
-                            </tbody>
-                        </table>
-                    </div>
+                    <div class="tables-grid" style="flex: 1 1 auto; min-width: 0;">
+                        <!-- Debit Left Table -->
+                        <div class="table-section" id="debitTableSection">
+                            <h3
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
+                                <span>📈 বিল (মোট সম্পাদিত বিল)</span>
+                                <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+                                    <button type="button" id="ledgerImagePanelToggleBtn"
+                                        onclick="toggleLedgerImagePanel()"
+                                        title="ডান পাশে মেমোর ছবি দেখার প্যানেল খুলুন বা বন্ধ করুন"
+                                        style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; border: 1px solid #1d4ed8; background: #eff6ff; color: #1d4ed8;">
+                                        🖼️ মেমো ছবি
+                                    </button>
+                                    <span id="debitHeaderTotalBadge"
+                                        style="background: #2563eb; color: #ffffff; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);">মোট
+                                        বিল: ০ ৳</span>
+                                    <label
+                                        style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
+                                        <input type="checkbox" id="toggleDebitActions"
+                                            onchange="toggleTableActions('debit')"
+                                            style="width: 14px; height: 14px; cursor: pointer; accent-color: #3b82f6;">
+                                        Edit
+                                    </label>
+                                    <button onclick="openTransactionModal('debit', true)"
+                                        style="background: #dbeafe; border: 1px solid #93c5fd; color: #1e40af; padding: 4px 9px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition); white-space: nowrap;"
+                                        onmouseover="this.style.filter='brightness(0.95)'"
+                                        onmouseout="this.style.filter='none'">+ নতুন ডেবিট যোগ</button>
+                                </div>
+                            </h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width: 30px;">নং</th>
+                                        <th>তারিখ</th>
+                                        <th>বিবরণ</th>
+                                        <th>কাপড়</th>
+                                        <th>সাইজ</th>
+                                        <th onclick="toggleBillNoSort()" style="cursor: pointer;"
+                                            title="বিল নং অনুযায়ী সাজাতে ক্লিক করুন">বিল নং ⇅</th>
+                                        <th>পিস</th>
+                                        <th>দর</th>
+                                        <th class="amount-col">মোট টাকা</th>
+                                        <th class="amount-col">ব্যালেন্স</th>
+                                        <th class="debit-action-col" style="width: 65px; text-align: center;">অ্যাকশন
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="debitTableBody">
+                                    <!-- Debit rows -->
+                                </tbody>
+                            </table>
+                        </div>
 
-                    <!-- Credit Right Table -->
-                    <div class="table-section" id="creditTableSection">
-                        <h3
-                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
-                            <span>📉 ক্রেডিট / খরচ প্রদান</span>
-                            <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
-                                <span id="creditHeaderTotalBadge"
-                                    style="background: #059669; color: #ffffff; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.28);">মোট
-                                    জমা: ০ ৳</span>
-                                <label
-                                    style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
-                                    <input type="checkbox" id="toggleCreditActions"
-                                        onchange="toggleTableActions('credit')"
-                                        style="width: 14px; height: 14px; cursor: pointer; accent-color: var(--primary);">
-                                    Edit
-                                </label>
-                                <button onclick="openTransactionModal('credit', true)"
-                                    style="background: #dcfce7; border: 1px solid #86efac; color: #166534; padding: 4px 9px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition); white-space: nowrap;"
-                                    onmouseover="this.style.filter='brightness(0.95)'"
-                                    onmouseout="this.style.filter='none'">+ নতুন ক্রেডিট যোগ</button>
-                            </div>
-                        </h3>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th style="width: 30px;">নং</th>
-                                    <th>তারিখ</th>
-                                    <th class="amount-col">পরিমাণ</th>
-                                    <th>মন্তব্য</th>
-                                    <th class="credit-action-col" style="width: 65px; text-align: center;">অ্যাকশন</th>
-                                </tr>
-                            </thead>
-                            <tbody id="creditTableBody">
-                                <!-- Credit rows -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                <div id="ledgerInlineImagePane" class="all-bills-filters"
-                    style="display: none; flex: 0 0 360px; position: sticky; top: 12px; background: #ffffff; border: 2px solid #059669; border-radius: 12px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14); overflow: hidden; flex-direction: column;">
-                    <div
-                        style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; background: #ecfdf5; border-bottom: 1.5px solid #a7f3d0;">
-                        <span id="ledgerInlineImageTitle"
-                            style="font-size: 12.5px; font-weight: 900; color: #065f46; white-space: nowrap;">🖼️ মেমো ছবি</span>
-                        <div style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;">
-                            <button type="button" id="ledgerModeOrigBtn" onclick="setPaneImageMode('ledger', 'orig')"
-                                title="আসল ছবি দেখুন"
-                                style="padding: 3px 7px; border: 1px solid #059669; background: #059669; color: #ffffff; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">📷 আসল</button>
-                            <button type="button" id="ledgerModeScannedBtn" onclick="setPaneImageMode('ledger', 'scanned')"
-                                title="হাতের লেখা হাইলাইট করা স্ক্যান ছবি দেখুন"
-                                style="padding: 3px 7px; border: 1px solid #7c3aed; background: #f5f3ff; color: #6d28d9; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">✨ স্ক্যান</button>
-                            <button type="button" id="ledgerInlineImageExpandBtn" onclick="togglePaneImageSize('ledger')"
-                                title="বড় বা ছোট করুন"
-                                style="padding: 3px 8px; border: 1px solid #059669; background: #ffffff; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">⤢ বড় করুন</button>
-                            <a id="ledgerInlineImageDriveLink" href="#" target="_blank" rel="noopener noreferrer"
-                                title="Google Drive-এ খুলুন"
-                                style="padding: 3px 8px; border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 6px; font-size: 11px; font-weight: 800; text-decoration: none;">↗ Drive</a>
-                            <button type="button" onclick="closePaneImage('ledger')" title="বন্ধ করুন"
-                                style="width: 24px; height: 24px; border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 6px; font-size: 14px; font-weight: 900; cursor: pointer; line-height: 1;">&times;</button>
+                        <!-- Credit Right Table -->
+                        <div class="table-section" id="creditTableSection">
+                            <h3
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
+                                <span>📉 ক্রেডিট / খরচ প্রদান</span>
+                                <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+                                    <span id="creditHeaderTotalBadge"
+                                        style="background: #059669; color: #ffffff; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.28);">মোট
+                                        জমা: ০ ৳</span>
+                                    <label
+                                        style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none;">
+                                        <input type="checkbox" id="toggleCreditActions"
+                                            onchange="toggleTableActions('credit')"
+                                            style="width: 14px; height: 14px; cursor: pointer; accent-color: var(--primary);">
+                                        Edit
+                                    </label>
+                                    <button onclick="openTransactionModal('credit', true)"
+                                        style="background: #dcfce7; border: 1px solid #86efac; color: #166534; padding: 4px 9px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; transition: var(--transition); white-space: nowrap;"
+                                        onmouseover="this.style.filter='brightness(0.95)'"
+                                        onmouseout="this.style.filter='none'">+ নতুন ক্রেডিট যোগ</button>
+                                </div>
+                            </h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width: 30px;">নং</th>
+                                        <th>তারিখ</th>
+                                        <th class="amount-col">পরিমাণ</th>
+                                        <th>মন্তব্য</th>
+                                        <th class="credit-action-col" style="width: 65px; text-align: center;">অ্যাকশন
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="creditTableBody">
+                                    <!-- Credit rows -->
+                                </tbody>
+                            </table>
                         </div>
                     </div>
-                    <div id="ledgerInlineLightBar"
-                        style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                        <span style="font-size: 11px; font-weight: 800; color: #475569; margin-right: 2px;">💡 লাইট:</span>
-                        <button type="button" data-light="normal" onclick="setPaneImageLight('ledger', 'normal')"
-                            style="padding: 2px 7px; border-radius: 999px; border: 1px solid #059669; background: #ecfdf5; color: #065f46; font-size: 10.5px; font-weight: 800; cursor: pointer;">নরমাল</button>
-                        <button type="button" data-light="bright" onclick="setPaneImageLight('ledger', 'bright')"
-                            style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">💡 লাইট অন</button>
-                        <button type="button" data-light="sharp" onclick="setPaneImageLight('ledger', 'sharp')"
-                            style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">☀️ স্পষ্ট কালি</button>
-                        <button type="button" data-light="bw" onclick="setPaneImageLight('ledger', 'bw')"
-                            style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">⚫ সাদা-কালো</button>
-                        <button type="button" data-light="warm" onclick="setPaneImageLight('ledger', 'warm')"
-                            style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">🟡 ওয়ার্ম</button>
-                        <button type="button" data-light="cool" onclick="setPaneImageLight('ledger', 'cool')"
-                            style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">🔵 কুল</button>
-                        <button type="button" onclick="rotatePaneImage('ledger', 90)" title="ছবি ৯০° ঘোরান"
-                            style="padding: 2px 8px; border-radius: 999px; border: 1px solid #0284c7; background: #e0f2fe; color: #0369a1; font-size: 10.5px; font-weight: 800; cursor: pointer;">↻ ঘোরান</button>
+                    <div id="ledgerInlineImagePane" class="all-bills-filters"
+                        style="display: none; flex: 0 0 360px; position: sticky; top: 12px; background: #ffffff; border: 2px solid #059669; border-radius: 12px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14); overflow: hidden; flex-direction: column;">
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; background: #ecfdf5; border-bottom: 1.5px solid #a7f3d0;">
+                            <span id="ledgerInlineImageTitle"
+                                style="font-size: 12.5px; font-weight: 900; color: #065f46; white-space: nowrap;">🖼️
+                                মেমো ছবি</span>
+                            <div style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;">
+                                <button type="button" id="ledgerModeOrigBtn"
+                                    onclick="setPaneImageMode('ledger', 'orig')" title="আসল ছবি দেখুন"
+                                    style="padding: 3px 7px; border: 1px solid #059669; background: #059669; color: #ffffff; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">📷
+                                    আসল</button>
+                                <button type="button" id="ledgerModeScannedBtn"
+                                    onclick="setPaneImageMode('ledger', 'scanned')"
+                                    title="হাতের লেখা হাইলাইট করা স্ক্যান ছবি দেখুন"
+                                    style="padding: 3px 7px; border: 1px solid #7c3aed; background: #f5f3ff; color: #6d28d9; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">✨
+                                    স্ক্যান</button>
+                                <button type="button" id="ledgerInlineImageExpandBtn"
+                                    onclick="togglePaneImageSize('ledger')" title="বড় বা ছোট করুন"
+                                    style="padding: 3px 8px; border: 1px solid #059669; background: #ffffff; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">⤢
+                                    বড় করুন</button>
+                                <a id="ledgerInlineImageDriveLink" href="#" target="_blank" rel="noopener noreferrer"
+                                    title="Google Drive-এ খুলুন"
+                                    style="padding: 3px 8px; border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 6px; font-size: 11px; font-weight: 800; text-decoration: none;">↗
+                                    Drive</a>
+                                <button type="button" onclick="closePaneImage('ledger')" title="বন্ধ করুন"
+                                    style="width: 24px; height: 24px; border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 6px; font-size: 14px; font-weight: 900; cursor: pointer; line-height: 1;">&times;</button>
+                            </div>
+                        </div>
+                        <div id="ledgerInlineLightBar"
+                            style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                            <span style="font-size: 11px; font-weight: 800; color: #475569; margin-right: 2px;">💡
+                                লাইট:</span>
+                            <button type="button" data-light="normal" onclick="setPaneImageLight('ledger', 'normal')"
+                                style="padding: 2px 7px; border-radius: 999px; border: 1px solid #059669; background: #ecfdf5; color: #065f46; font-size: 10.5px; font-weight: 800; cursor: pointer;">নরমাল</button>
+                            <button type="button" data-light="bright" onclick="setPaneImageLight('ledger', 'bright')"
+                                style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">💡
+                                লাইট অন</button>
+                            <button type="button" data-light="sharp" onclick="setPaneImageLight('ledger', 'sharp')"
+                                style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">☀️
+                                স্পষ্ট কালি</button>
+                            <button type="button" data-light="bw" onclick="setPaneImageLight('ledger', 'bw')"
+                                style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">⚫
+                                সাদা-কালো</button>
+                            <button type="button" data-light="warm" onclick="setPaneImageLight('ledger', 'warm')"
+                                style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">🟡
+                                ওয়ার্ম</button>
+                            <button type="button" data-light="cool" onclick="setPaneImageLight('ledger', 'cool')"
+                                style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">🔵
+                                কুল</button>
+                            <button type="button" onclick="rotatePaneImage('ledger', 90)" title="ছবি ৯০° ঘোরান"
+                                style="padding: 2px 8px; border-radius: 999px; border: 1px solid #0284c7; background: #e0f2fe; color: #0369a1; font-size: 10.5px; font-weight: 800; cursor: pointer;">↻
+                                ঘোরান</button>
+                        </div>
+                        <div id="ledgerInlineImageEmptyMsg"
+                            style="display: none; padding: 28px 16px; text-align: center; color: #64748b; font-size: 12.5px; font-weight: 700; background: #f8fafc;">
+                        </div>
+                        <iframe id="ledgerInlineImageFrame" src="about:blank"
+                            style="width: 100%; height: 70vh; border: none; background: #f8fafc;"
+                            allow="autoplay"></iframe>
                     </div>
-                    <div id="ledgerInlineImageEmptyMsg"
-                        style="display: none; padding: 28px 16px; text-align: center; color: #64748b; font-size: 12.5px; font-weight: 700; background: #f8fafc;">
-                    </div>
-                    <iframe id="ledgerInlineImageFrame" src="about:blank"
-                        style="width: 100%; height: 70vh; border: none; background: #f8fafc;"
-                        allow="autoplay"></iframe>
-                </div>
                 </div>
                 <div class="print-signature-footer">
                     <div class="print-sig-box">
@@ -1466,7 +1483,7 @@
         </div>
     </div>
 
-    <script src="js/core.js?v=1001_1200_ledgerimg"></script>
+    <script src="js/core.js?v=1001_1200_indexchk"></script>
     <script src="js/memo.js?v=1001_1200_ledgerimg"></script>
     <script src="js/ocr.js"></script>
     <script src="js/notes.js"></script>

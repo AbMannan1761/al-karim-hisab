@@ -762,11 +762,12 @@ function renderAllSummaryTable() {
         badge.style.background = mode === 'due' ? '#dc2626' : '#7c3aed';
     }
 
-    const clientMap = {};
+    const allClientMap = {};
     indexData.forEach(c => {
-        clientMap[c.party_name] = {
+        allClientMap[c.party_name] = {
             party_name: c.party_name,
             address: c.address || 'N/A',
+            show_in_index: c.show_in_index !== false,
             sales: 0,
             paid: 0
         };
@@ -774,17 +775,17 @@ function renderAllSummaryTable() {
     (sheetsDB.Debit_Transactions || []).forEach(row => {
         const cname = String(row["Client Name"] || '').trim();
         if (!cname) return;
-        if (!clientMap[cname]) clientMap[cname] = { party_name: cname, address: 'N/A', sales: 0, paid: 0 };
-        clientMap[cname].sales += getDebitRowAmount(row);
+        if (!allClientMap[cname]) allClientMap[cname] = { party_name: cname, address: 'N/A', show_in_index: true, sales: 0, paid: 0 };
+        allClientMap[cname].sales += getDebitRowAmount(row);
     });
     (sheetsDB.Credit_Transactions || []).forEach(row => {
         const cname = String(row["Client Name"] || '').trim();
         if (!cname) return;
-        if (!clientMap[cname]) clientMap[cname] = { party_name: cname, address: 'N/A', sales: 0, paid: 0 };
-        clientMap[cname].paid += cleanNum(row["Amount"]);
+        if (!allClientMap[cname]) allClientMap[cname] = { party_name: cname, address: 'N/A', show_in_index: true, sales: 0, paid: 0 };
+        allClientMap[cname].paid += cleanNum(row["Amount"]);
     });
 
-    const rows = Object.values(clientMap).map(c => {
+    const rows = Object.values(allClientMap).map(c => {
         const due = Math.max(0, c.sales - c.paid);
         const pct = c.sales > 0 ? Math.min(100, (c.paid / c.sales) * 100) : (c.paid > 0 ? 100 : 0);
         return { ...c, due, pct };
@@ -813,25 +814,55 @@ function renderAllSummaryTable() {
     }
 
     if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো গ্রাহক পাওয়া যায়নি</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো গ্রাহক পাওয়া যায়নি</td></tr>';
         return;
     }
 
     tbody.innerHTML = rows.map((r, i) => {
         const duePct = r.sales > 0 ? Math.max(0, 100 - r.pct) : 0;
+        const isChecked = r.show_in_index !== false;
+        const safeName = r.party_name.replace(/'/g, "\\'");
         return `
-        <tr>
+        <tr style="${isChecked ? '' : 'opacity:0.62;background:#f8fafc;'}">
             <td style="text-align:center;">${translateToBengaliDigits(i + 1)}</td>
-            <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${r.party_name.replace(/'/g, "\\'")}')">${r.party_name}</td>
+            <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${safeName}')">${r.party_name}</td>
             <td>${r.address}</td>
             <td style="text-align:right;font-weight:600;white-space:nowrap;">${formatNumberBengali(r.sales)}</td>
             <td style="text-align:right;font-weight:700;color:#059669;white-space:nowrap;">${formatNumberBengali(r.paid)}</td>
             <td style="text-align:right;font-weight:700;color:#dc2626;white-space:nowrap;">${formatNumberBengali(r.due)}</td>
             <td style="text-align:right;font-weight:600;color:#059669;white-space:nowrap;">${translateToBengaliDigits(r.pct.toFixed(1))}%</td>
             <td style="text-align:right;font-weight:700;color:#dc2626;white-space:nowrap;">${translateToBengaliDigits(duePct.toFixed(1))}%</td>
+            <td style="text-align:center;">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="toggleClientShowInIndex(event, '${safeName}')" title="${isChecked ? 'সূচি ও সামারিতে সক্রিয় (বাদ দিতে আনচেক করুন)' : 'সূচি থেকে বাদ দেওয়া (যোগ করতে টিক দিন)'}" style="width:16px;height:16px;accent-color:#059669;cursor:pointer;vertical-align:middle;">
+            </td>
         </tr>
     `;
     }).join('');
+}
+
+async function toggleClientShowInIndex(ev, partyName) {
+    if (ev) ev.stopPropagation();
+    const client = indexData.find(c => c.party_name === partyName);
+    if (!client) return;
+    const nextVal = !!(ev?.target ? ev.target.checked : client.show_in_index === false);
+    client.show_in_index = nextVal;
+
+    if (sheetsDB && Array.isArray(sheetsDB.Client_Index)) {
+        const sRow = sheetsDB.Client_Index.find(r => r["Party Name"] === partyName);
+        if (sRow) sRow["Show In Index"] = nextVal;
+    }
+
+    renderClientList(indexData);
+    calculateGlobalSummary();
+    renderAllSummaryTable();
+
+    if (client.raw_client_no) {
+        try {
+            await sbRequest(`al_karim_clients?client_no=eq.${client.raw_client_no}`, 'PATCH', { show_in_index: nextVal });
+        } catch (e) {
+            console.warn('Client show_in_index sync failed:', e);
+        }
+    }
 }
 
 async function downloadAllSummaryPDF() {
@@ -862,18 +893,16 @@ async function downloadAllSummaryPDF() {
 function openClientByName(partyName) {
     const idx = indexData.findIndex(c => c.party_name === partyName);
     if (idx === -1) return;
-    const rows = document.querySelectorAll('#clientTableBody .client-row');
-    // If search filter is active, clear it first so row exists
     if (document.getElementById('searchInput').value) {
         document.getElementById('searchInput').value = '';
         renderClientList(indexData);
     }
+    const visibleList = indexData.filter(c => c.show_in_index !== false);
+    const visIdx = visibleList.findIndex(c => c.party_name === partyName);
     const allRows = document.querySelectorAll('#clientTableBody .client-row');
-    const targetRow = allRows[idx];
-    if (targetRow) {
-        selectClient(indexData[idx], targetRow);
-        targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    const targetRow = visIdx !== -1 ? allRows[visIdx] : null;
+    selectClient(indexData[idx], targetRow);
+    if (targetRow) targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function numberToBengaliWords(num) {
@@ -916,12 +945,14 @@ function renderDashboard() {
 
     const debits = sheetsDB.Debit_Transactions || [];
     const credits = sheetsDB.Credit_Transactions || [];
+    const hiddenClientSet = new Set(indexData.filter(c => c.show_in_index === false).map(c => c.party_name));
+    const activeClients = indexData.filter(c => c.show_in_index !== false);
 
     let totalSales = 0;
     let totalPayments = 0;
     const clientMap = {};
 
-    indexData.forEach(c => {
+    activeClients.forEach(c => {
         clientMap[c.party_name] = {
             party_name: c.party_name,
             displayName: formatPartyName(c.party_name),
@@ -931,8 +962,11 @@ function renderDashboard() {
     });
 
     let totalDebitPieces = 0;
+    let activeDebitCount = 0;
     debits.forEach(row => {
         const cname = String(row["Client Name"] || "");
+        if (hiddenClientSet.has(cname)) return;
+        activeDebitCount++;
         const amt = getDebitRowAmount(row);
         totalDebitPieces += cleanNum(row["Qty"] !== undefined ? row["Qty"] : row.qty);
         totalSales += amt;
@@ -944,6 +978,7 @@ function renderDashboard() {
 
     credits.forEach(row => {
         const cname = String(row["Client Name"] || "");
+        if (hiddenClientSet.has(cname)) return;
         const amt = cleanNum(row["Amount"]);
         totalPayments += amt;
         if (!clientMap[cname]) {
@@ -958,14 +993,14 @@ function renderDashboard() {
 
     document.getElementById('dashTotalSales').innerText = formatNumberBengali(totalSales, true);
     document.getElementById('dashTotalSalesWords').innerText = numberToBengaliWords(totalSales);
-    document.getElementById('dashTotalDebitRows').innerText = `মোট ${translateToBengaliDigits(debits.length)}টি বিল • ${formatNumberBengali(totalDebitPieces)} পিস`;
+    document.getElementById('dashTotalDebitRows').innerText = `মোট ${translateToBengaliDigits(activeDebitCount)}টি বিল • ${formatNumberBengali(totalDebitPieces)} পিস`;
     document.getElementById('dashTotalPaid').innerText = formatNumberBengali(totalPayments, true);
     document.getElementById('dashTotalPaidWords').innerText = numberToBengaliWords(totalPayments);
     document.getElementById('dashPaidPercentBadge').innerText = `${translateToBengaliDigits(paidPct.toFixed(1))}%`;
     document.getElementById('dashTotalDue').innerText = formatNumberBengali(totalDue, true);
     document.getElementById('dashTotalDueWords').innerText = numberToBengaliWords(totalDue);
     document.getElementById('dashDuePercentBadge').innerText = `${translateToBengaliDigits(duePct.toFixed(1))}%`;
-    document.getElementById('dashTotalClients').innerText = `${translateToBengaliDigits(indexData.length)} জন`;
+    document.getElementById('dashTotalClients').innerText = `${translateToBengaliDigits(activeClients.length)} জন`;
 
     const activeCount = Object.values(clientMap).filter(c => c.sales > 0 || c.paid > 0).length;
     document.getElementById('dashActiveClientsText').innerText = `${translateToBengaliDigits(activeCount)}টি কোম্পানির লেনদেন সক্রিয়`;
@@ -1222,7 +1257,8 @@ async function loadData(isRefresh = false) {
                 "Address": r.address || "",
                 "Ledger Page": r.ledger_page,
                 "PDF Page": r.pdf_page,
-                "Notes": r.notes || ""
+                "Notes": r.notes || "",
+                "Show In Index": r.show_in_index !== false
             })),
             Debit_Transactions: (debits || []).map(r => ({
                 id: r.id,
@@ -1255,10 +1291,12 @@ async function loadData(isRefresh = false) {
         googleSheetsURL = SUPABASE_URL;
         indexData = sheetsDB.Client_Index.map(row => ({
             no: translateToBengaliDigits(String(row["Client No"] || "")),
+            raw_client_no: cleanNum(row["Client No"] || 0),
             party_name: String(row["Party Name"] || ""),
             address: String(row["Address"] || ""),
             page: parseInt(cleanNum(row["Ledger Page"] || 0)),
-            notes: String(row["Notes"] || "")
+            notes: String(row["Notes"] || ""),
+            show_in_index: row["Show In Index"] !== false
         }));
         const prevSelectedParty = currentSelectedClient ? currentSelectedClient.party_name : null;
         calculateGlobalSummary();
@@ -1382,7 +1420,7 @@ function renderClientList(list) {
     const tbody = document.getElementById('clientTableBody');
     tbody.innerHTML = '';
 
-    list.forEach((client, index) => {
+    list.filter(c => c.show_in_index !== false).forEach((client, index) => {
         const displayName = formatPartyName(client.party_name);
         const tr = document.createElement('tr');
         tr.className = 'client-row';
@@ -1402,7 +1440,7 @@ async function selectClient(client, rowElement) {
         toggleClientList(false);
     }
     document.querySelectorAll('.client-row').forEach(item => item.classList.remove('active'));
-    rowElement.classList.add('active');
+    if (rowElement) rowElement.classList.add('active');
 
     const ledgerPage = parseInt(client.page);
     const name = client.party_name;
