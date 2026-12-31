@@ -795,7 +795,8 @@
                                     <th style="text-align: right;">বকেয়া (বাকি)</th>
                                     <th style="text-align: right;">আদায় %</th>
                                     <th style="text-align: right;">বাকি %</th>
-                                    <th style="width: 56px; text-align: center;" title="টিক থাকলে সূচি ও ড্যাশবোর্ড সামারিতে দেখাবে">সূচি</th>
+                                    <th style="width: 56px; text-align: center;"
+                                        title="টিক থাকলে সূচি ও ড্যাশবোর্ড সামারিতে দেখাবে">সূচি</th>
                                 </tr>
                             </thead>
                             <tbody id="allSummaryTableBody"></tbody>
@@ -1488,7 +1489,7 @@
         </div>
     </div>
 
-    <script src="js/core.js?v=1001_1200_lvoid"></script>
+    <script src="js/core.js?v=1001_1200_txfix"></script>
     <script src="js/memo.js?v=1001_1200_ledgerimg"></script>
     <script src="js/ocr.js"></script>
     <script src="js/notes.js"></script>
@@ -1654,12 +1655,12 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="transQtyInput">পরিমাণ/পিস (Qty) *</label>
-                            <input type="number" id="transQtyInput" class="form-control" oninput="calculateTransTotal()"
+                            <input type="text" inputmode="decimal" id="transQtyInput" class="form-control" oninput="calculateTransTotal()"
                                 placeholder="উদা: ১২০">
                         </div>
                         <div class="form-group">
                             <label for="transRateInput">দর (Rate) *</label>
-                            <input type="number" id="transRateInput" class="form-control"
+                            <input type="text" inputmode="decimal" id="transRateInput" class="form-control"
                                 oninput="calculateTransTotal()" placeholder="উদা: ২৫০">
                         </div>
                     </div>
@@ -1692,7 +1693,7 @@
                 <div id="creditFormFields" style="display: none;">
                     <div class="form-group">
                         <label for="transAmountInput">পরিমাণ/আদায় (Amount) *</label>
-                        <input type="number" id="transAmountInput" class="form-control"
+                        <input type="text" inputmode="decimal" id="transAmountInput" class="form-control"
                             placeholder="নগদ বা আদায়কৃত মোট টাকা">
                     </div>
                     <div class="form-group">

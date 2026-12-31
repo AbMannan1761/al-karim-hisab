@@ -2337,8 +2337,20 @@ function openTransactionModal(type, isNew, rowData = null) {
         }
     }
     document.getElementById('transNoVal').value = isNew ? '' : rowData.no;
+    ['transDateInput', 'transAmountInput', 'transCreditRemarksInput', 'transQtyInput', 'transRateInput', 'transBillInput', 'transRemarksInput'].forEach(fid => {
+        const el = document.getElementById(fid);
+        if (el) { el.disabled = false; el.readOnly = false; }
+    });
+    const saveBtnEl = document.getElementById('saveTransBtn');
+    if (saveBtnEl) { saveBtnEl.disabled = false; saveBtnEl.innerText = 'সংরক্ষণ করুন'; }
     syncTransDatePickerFromText();
     openModal('transactionModal');
+    setTimeout(() => {
+        const focusTarget = type === 'credit'
+            ? document.getElementById('transAmountInput')
+            : document.getElementById('transQtyInput');
+        if (focusTarget) focusTarget.focus();
+    }, 80);
 }
 
 async function saveTransactionRow() {
@@ -2395,8 +2407,9 @@ async function saveTransactionRow() {
         payload.total = document.getElementById('transTotalInput').value ? parseFloat(document.getElementById('transTotalInput').value) : null;
         payload.remarks = document.getElementById('transRemarksInput').value.trim();
     } else {
-        const amt = document.getElementById('transAmountInput').value;
-        if (!amt) {
+        const amtRaw = document.getElementById('transAmountInput').value;
+        const amt = cleanNum(amtRaw);
+        if (!String(amtRaw || '').trim() || isNaN(amt)) {
             alert('পরিমাণ অবশ্যই দিতে হবে!');
             saveBtn.disabled = false;
             saveBtn.innerText = 'সংরক্ষণ করুন';
@@ -2405,7 +2418,7 @@ async function saveTransactionRow() {
 
         payload.action = isEdit ? 'edit_credit' : 'add_credit';
         payload.ledger_page = targetClient.page;
-        payload.amount = parseFloat(amt);
+        payload.amount = amt;
         payload.remarks = document.getElementById('transCreditRemarksInput').value.trim();
     }
 
