@@ -257,7 +257,13 @@ async function ensureMemoDraftDataLoaded() {
             }
         } catch (e) { console.error(e); }
     }
-    // Google Drive-এর মেমো ছবির শর্টকাট লিংক ম্যাপিং (আসল + স্ক্যান) লোড করা হয়
+    await ensureMemoImageMapsLoaded();
+
+    // Supabase সার্ভার (al_karim_memo_checks) থেকে সব 'চেক' টিক চিহ্ন সিঙ্ক করা হয়
+    await syncMemoChecksFromServer();
+}
+
+async function ensureMemoImageMapsLoaded() {
     if (!Object.keys(memoImageMap).length) {
         try {
             const imgRes = await fetch('./data/memo_images.json?v=' + Date.now());
@@ -270,9 +276,6 @@ async function ensureMemoDraftDataLoaded() {
             if (scanRes.ok) memoScannedImageMap = (await scanRes.json()) || {};
         } catch (e) { console.error(e); }
     }
-
-    // Supabase সার্ভার (al_karim_memo_checks) থেকে সব 'চেক' টিক চিহ্ন সিঙ্ক করা হয়
-    await syncMemoChecksFromServer();
 }
 
 function getMemoRowCheckKey(r) {
@@ -792,19 +795,22 @@ function toggleMemoRowChecked(ev, idx) {
     }
 }
 
-// ডান পাশের ইনলাইন প্যানেলে একই ট্যাবে মেমোর ছবি প্রদর্শন করে
-let memoImagePaneExpanded = false;
-let currentMemoImageState = { memoNo: '', origId: '', scannedId: '', mode: 'orig' };
+// ডান পাশের ইনলাইন প্যানেলে একই ট্যাবে মেমোর ছবি প্রদর্শন করে (memo এবং allBills উভয় প্যানেলে কাজ করে)
+const inlineImagePaneStates = {
+    memo: { memoNo: '', origId: '', scannedId: '', mode: 'orig', expanded: false },
+    allBills: { memoNo: '', origId: '', scannedId: '', mode: 'orig', expanded: false }
+};
 
-function _applyMemoImageSrc() {
-    const frame = document.getElementById('memoInlineImageFrame');
-    const driveLink = document.getElementById('memoInlineImageDriveLink');
-    const origBtn = document.getElementById('memoModeOrigBtn');
-    const scanBtn = document.getElementById('memoModeScannedBtn');
-    if (!frame) return;
+function _applyPaneImageSrc(prefix) {
+    const st = inlineImagePaneStates[prefix];
+    const frame = document.getElementById(`${prefix}InlineImageFrame`);
+    const driveLink = document.getElementById(`${prefix}InlineImageDriveLink`);
+    const origBtn = document.getElementById(`${prefix}ModeOrigBtn`);
+    const scanBtn = document.getElementById(`${prefix}ModeScannedBtn`);
+    if (!frame || !st) return;
 
-    const useScan = currentMemoImageState.mode === 'scanned' && !!currentMemoImageState.scannedId;
-    const activeId = useScan ? currentMemoImageState.scannedId : currentMemoImageState.origId;
+    const useScan = st.mode === 'scanned' && !!st.scannedId;
+    const activeId = useScan ? st.scannedId : st.origId;
     if (driveLink && activeId) driveLink.href = `https://drive.google.com/file/d/${activeId}/view`;
     if (activeId) frame.src = `https://drive.google.com/file/d/${activeId}/preview`;
 
@@ -813,63 +819,61 @@ function _applyMemoImageSrc() {
         origBtn.style.color = !useScan ? '#ffffff' : '#065f46';
     }
     if (scanBtn) {
-        scanBtn.style.display = currentMemoImageState.scannedId ? 'inline-block' : 'none';
+        scanBtn.style.display = st.scannedId ? 'inline-block' : 'none';
         scanBtn.style.background = useScan ? '#6d28d9' : '#f5f3ff';
         scanBtn.style.color = useScan ? '#ffffff' : '#6d28d9';
     }
 }
 
-function setMemoImageMode(mode) {
-    if (mode === 'scanned' && !currentMemoImageState.scannedId) return;
-    currentMemoImageState.mode = mode === 'scanned' ? 'scanned' : 'orig';
-    _applyMemoImageSrc();
+function setPaneImageMode(prefix, mode) {
+    const st = inlineImagePaneStates[prefix];
+    if (!st || (mode === 'scanned' && !st.scannedId)) return;
+    st.mode = mode === 'scanned' ? 'scanned' : 'orig';
+    _applyPaneImageSrc(prefix);
 }
 
-function openMemoImageInline(ev, fileId, memoNo) {
+function openInlineMemoImageInPane(prefix, ev, fileId, memoNo) {
     if (ev) {
         ev.preventDefault();
         ev.stopPropagation();
     }
-    const pane = document.getElementById('memoInlineImagePane');
-    const title = document.getElementById('memoInlineImageTitle');
-    if (!pane) return;
+    const st = inlineImagePaneStates[prefix];
+    const pane = document.getElementById(`${prefix}InlineImagePane`);
+    const title = document.getElementById(`${prefix}InlineImageTitle`);
+    if (!pane || !st) return;
 
     const key = String(memoNo || '').trim();
-    currentMemoImageState.memoNo = key;
-    currentMemoImageState.origId = fileId;
-    currentMemoImageState.scannedId = memoScannedImageMap[key] || '';
-    if (currentMemoImageState.mode === 'scanned' && !currentMemoImageState.scannedId) {
-        currentMemoImageState.mode = 'orig';
-    }
+    st.memoNo = key;
+    st.origId = fileId;
+    st.scannedId = memoScannedImageMap[key] || '';
+    if (st.mode === 'scanned' && !st.scannedId) st.mode = 'orig';
 
     if (title) title.innerText = `🖼️ মেমো #${translateToBengaliDigits(key)}`;
-    _applyMemoImageSrc();
+    _applyPaneImageSrc(prefix);
     pane.style.display = 'flex';
 }
 
-// ডান পাশের ছবির প্যানেলটি বড় (৬৮০px) ও ছোট (৩৬০px) করার টগল ফাংশন
-function toggleMemoImagePaneSize() {
-    const pane = document.getElementById('memoInlineImagePane');
-    const frame = document.getElementById('memoInlineImageFrame');
-    const btn = document.getElementById('memoInlineImageExpandBtn');
-    if (!pane || !frame) return;
-    memoImagePaneExpanded = !memoImagePaneExpanded;
-    pane.style.flex = memoImagePaneExpanded ? '0 0 650px' : '0 0 360px';
-    frame.style.height = memoImagePaneExpanded ? '76vh' : '500px';
-    if (btn) btn.innerText = memoImagePaneExpanded ? '⤡ ছোট করুন' : '⤢ বড় করুন';
+function togglePaneImageSize(prefix) {
+    const st = inlineImagePaneStates[prefix];
+    const pane = document.getElementById(`${prefix}InlineImagePane`);
+    const frame = document.getElementById(`${prefix}InlineImageFrame`);
+    const btn = document.getElementById(`${prefix}InlineImageExpandBtn`);
+    if (!pane || !frame || !st) return;
+    st.expanded = !st.expanded;
+    pane.style.flex = st.expanded ? '0 0 650px' : '0 0 360px';
+    frame.style.height = st.expanded ? '76vh' : '70vh';
+    if (btn) btn.innerText = st.expanded ? '⤡ ছোট করুন' : '⤢ বড় করুন';
 }
 
-// ডান পাশের ছবির প্যানেলটি বন্ধ করে
-function closeMemoImageInline() {
-    const pane = document.getElementById('memoInlineImagePane');
-    const frame = document.getElementById('memoInlineImageFrame');
+function closePaneImage(prefix) {
+    const pane = document.getElementById(`${prefix}InlineImagePane`);
+    const frame = document.getElementById(`${prefix}InlineImageFrame`);
     if (pane) pane.style.display = 'none';
     if (frame) frame.src = 'about:blank';
 }
 
-// ছবির উজ্জ্বলতা ও রঙিন লাইটিং ফিল্টার পরিবর্তন করে (অন্ধকার ছবি স্পষ্ট দেখার জন্য)
-function setMemoImageLight(mode) {
-    const frame = document.getElementById('memoInlineImageFrame');
+function setPaneImageLight(prefix, mode) {
+    const frame = document.getElementById(`${prefix}InlineImageFrame`);
     if (!frame) return;
     const filters = {
         normal: 'none',
@@ -881,7 +885,7 @@ function setMemoImageLight(mode) {
     };
     frame.style.filter = filters[mode] || 'none';
 
-    const bar = document.getElementById('memoInlineLightBar');
+    const bar = document.getElementById(`${prefix}InlineLightBar`);
     if (bar) {
         bar.querySelectorAll('button[data-light]').forEach(btn => {
             const active = btn.getAttribute('data-light') === mode;
@@ -892,6 +896,13 @@ function setMemoImageLight(mode) {
         });
     }
 }
+
+// ড্রাফট মেমো টেবিলের ব্যাকওয়ার্ড-কম্প্যাটিবল র‍্যাপার ফাংশনসমূহ
+function setMemoImageMode(mode) { setPaneImageMode('memo', mode); }
+function openMemoImageInline(ev, fileId, memoNo) { openInlineMemoImageInPane('memo', ev, fileId, memoNo); }
+function toggleMemoImagePaneSize() { togglePaneImageSize('memo'); }
+function closeMemoImageInline() { closePaneImage('memo'); }
+function setMemoImageLight(mode) { setPaneImageLight('memo', mode); }
 
 function updateMemoDraftSelectionSum() {
     const sumEl = document.getElementById('memoDraftSelectionSum');

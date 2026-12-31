@@ -277,6 +277,9 @@ function openAllBillsView() {
     }
     applyMasterTableCols('bills');
     renderAllBillsTable();
+    if (typeof ensureMemoImageMapsLoaded === 'function') {
+        ensureMemoImageMapsLoaded().then(() => renderAllBillsTable());
+    }
 }
 
 function resetAllBillsFilters() {
@@ -287,6 +290,9 @@ function resetAllBillsFilters() {
     document.getElementById('allBillsSort').value = 'desc';
     applyMasterTableCols('bills');
     renderAllBillsTable();
+    if (typeof ensureMemoImageMapsLoaded === 'function') {
+        ensureMemoImageMapsLoaded().then(() => renderAllBillsTable());
+    }
 }
 
 function renderAllBillsTable() {
@@ -356,26 +362,37 @@ function renderAllBillsTable() {
         return;
     }
 
-    tbody.innerHTML = rows.map((r, i) => `
-        <tr>
+    tbody.innerHTML = rows.map((r, i) => {
+        const billKey = String(r.billNo || '').trim();
+        const imgId = (typeof memoImageMap !== 'undefined' && memoImageMap[billKey]) ? memoImageMap[billKey] : '';
+        const safeBill = billKey.replace(/'/g, '');
+        return `
+        <tr onclick="onAllBillsRowClick(event, '${imgId}', '${safeBill}')" style="${imgId ? 'cursor:pointer;' : ''}">
             <td>${translateToBengaliDigits(i + 1)}</td>
-            <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${r.clientName.replace(/'/g, "\\'")}')">${r.clientName}</td>
+            <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="event.stopPropagation(); openClientByName('${r.clientName.replace(/'/g, "\\'")}')">${r.clientName}</td>
             <td style="white-space:nowrap;">${translateToBengaliDigits(r.dateFmt)}</td>
             <td>${r.details}</td>
             <td>${r.fabric}</td>
             <td>${r.size}</td>
-            <td>${translateToBengaliDigits(r.billNo)}</td>
+            <td style="white-space:nowrap;">${translateToBengaliDigits(r.billNo)}${imgId ? ' <span title="ক্লিক করে মেমোর ছবি পাশে দেখুন" style="font-size:12px;">🖼️</span>' : ''}</td>
             <td>${translateToBengaliDigits(r.qty)}</td>
             <td>${translateToBengaliDigits(r.rate)}</td>
             <td style="text-align:right;font-weight:700;">${formatNumberBengali(r.total)}</td>
             <td style="min-width:110px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                     <span style="font-size:12px;color:#334155;">${r.remarks || '<span style="color:#cbd5e1;">—</span>'}</span>
-                    <button type="button" onclick="editAllBillsRemark(${r.id}, '${(r.remarks || '').replace(/'/g, "\\'")}')" title="মন্তব্য লিখুন/সংশোধন করুন" style="border:none;background:transparent;cursor:pointer;font-size:12px;opacity:0.75;">✏️</button>
+                    <button type="button" onclick="event.stopPropagation(); editAllBillsRemark(${r.id}, '${(r.remarks || '').replace(/'/g, "\\'")}')" title="মন্তব্য লিখুন/সংশোধন করুন" style="border:none;background:transparent;cursor:pointer;font-size:12px;opacity:0.75;">✏️</button>
                 </div>
             </td>
         </tr>
-    `).join('');
+    `; }).join('');
+}
+
+function onAllBillsRowClick(ev, imgId, billNo) {
+    if (ev && ev.target && ev.target.closest('button, a, input, label')) return;
+    if (imgId && typeof openInlineMemoImageInPane === 'function') {
+        openInlineMemoImageInPane('allBills', null, imgId, billNo);
+    }
 }
 
 function toggleBillNoSort() {
@@ -384,6 +401,9 @@ function toggleBillNoSort() {
     sel.value = sel.value === 'bill_desc' ? 'bill_asc' : 'bill_desc';
     applyMasterTableCols('bills');
     renderAllBillsTable();
+    if (typeof ensureMemoImageMapsLoaded === 'function') {
+        ensureMemoImageMapsLoaded().then(() => renderAllBillsTable());
+    }
 }
 
 function getPrintDateTimeText() {
