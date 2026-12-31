@@ -367,7 +367,7 @@ function renderAllBillsTable() {
         const imgId = (typeof memoImageMap !== 'undefined' && memoImageMap[billKey]) ? memoImageMap[billKey] : '';
         const safeBill = billKey.replace(/'/g, '');
         return `
-        <tr onclick="onAllBillsRowClick(event, '${imgId}', '${safeBill}')" style="${imgId ? 'cursor:pointer;' : ''}">
+        <tr data-bill="${safeBill}" data-img="${imgId || ''}" onclick="onAllBillsRowClick(event, '${imgId}', '${safeBill}')" style="cursor:pointer;">
             <td>${translateToBengaliDigits(i + 1)}</td>
             <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="event.stopPropagation(); openClientByName('${r.clientName.replace(/'/g, "\\'")}')">${r.clientName}</td>
             <td style="white-space:nowrap;">${translateToBengaliDigits(r.dateFmt)}</td>
@@ -385,13 +385,30 @@ function renderAllBillsTable() {
                 </div>
             </td>
         </tr>
-    `; }).join('');
+    `;
+    }).join('');
 }
 
 function onAllBillsRowClick(ev, imgId, billNo) {
     if (ev && ev.target && ev.target.closest('button, a, input, label')) return;
-    if (imgId && typeof openInlineMemoImageInPane === 'function') {
-        openInlineMemoImageInPane('allBills', null, imgId, billNo);
+    if (typeof openInlineMemoImageInPane === 'function') {
+        openInlineMemoImageInPane('allBills', null, imgId || '', billNo || '');
+    }
+}
+
+function toggleAllBillsImagePanel() {
+    const pane = document.getElementById('allBillsInlineImagePane');
+    if (!pane || typeof openInlineMemoImageInPane !== 'function') return;
+    if (pane.style.display === 'flex') {
+        if (typeof closePaneImage === 'function') closePaneImage('allBills');
+        return;
+    }
+    const targetTr = document.querySelector('#allBillsTableBody tr[data-img]:not([data-img=""])')
+        || document.querySelector('#allBillsTableBody tr[data-bill]');
+    if (targetTr) {
+        openInlineMemoImageInPane('allBills', null, targetTr.dataset.img || '', targetTr.dataset.bill || '');
+    } else {
+        openInlineMemoImageInPane('allBills', null, '', '');
     }
 }
 
@@ -1277,7 +1294,7 @@ function toggleSidebarCollapse(forceState) {
         : !container.classList.contains('sidebar-collapsed');
     container.classList.toggle('sidebar-collapsed', next);
     // localStorage-এ সেভ রাখা হয় যেন পেজ রিলোড করলেও আপনার পছন্দ মনে থাকে
-    try { localStorage.setItem('al_karim_sidebar_collapsed', next ? '1' : '0'); } catch (e) {}
+    try { localStorage.setItem('al_karim_sidebar_collapsed', next ? '1' : '0'); } catch (e) { }
     // প্যানেল ছোট/বড় হলে ড্যাশবোর্ডের বার-চার্ট যেন নতুন মাপে সুন্দরভাবে বসে (Resize)
     if (typeof dashBarChartInstance !== 'undefined' && dashBarChartInstance) {
         setTimeout(() => dashBarChartInstance.resize(), 240);
@@ -1290,7 +1307,7 @@ window.addEventListener('DOMContentLoaded', () => {
         if (window.innerWidth > 768 && localStorage.getItem('al_karim_sidebar_collapsed') === '1') {
             document.querySelector('.container')?.classList.add('sidebar-collapsed');
         }
-    } catch (e) {}
+    } catch (e) { }
 });
 
 function toggleClientList(forceState) {
