@@ -919,95 +919,100 @@
                         </div>
                     </div>
                     <div id="memoDraftHeaderControls">
-                    <div id="memoDraftNoticeBanner" class="all-bills-filters"
-                        style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-bottom: 10px;">
-                        <span>খসড়া (Draft) তালিকা — এটি এখনও লাইভ ডাটাবেজের সাথে যুক্ত হয়নি। যাচাই করে নিশ্চিত করলে মূল
-                            ডাটাবেজে যোগ করা হবে। (নোট: মেমো ৯৫৫ দুইবার স্ক্যান থাকায় একবার রাখা হয়েছে; ৯৫১ ও ৯২৪ নম্বর পাতা
-                            PDF-এ ছিল না—চাইলে '+ নতুন মেমো যোগ' দিয়ে বসাতে পারবেন।)</span>
-                        <button type="button" onclick="document.getElementById('memoDraftNoticeBanner').style.display='none'"
-                            title="নোটিশটি লুকান"
-                            style="flex-shrink: 0; width: 22px; height: 22px; border: 1px solid #f59e0b; background: #fffbeb; color: #92400e; border-radius: 6px; font-size: 15px; font-weight: 900; cursor: pointer; line-height: 1; display: inline-flex; align-items: center; justify-content: center;">&times;</button>
-                    </div>
-                    <div class="all-bills-filters"
-                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
-                        <div>
-                            <label
-                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">ব্যাচ
-                                (মেমো রেঞ্জ)</label>
-                            <select id="memoDraftBatchFilter" onchange="renderMemoDraftTable()"
-                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
-                                <option value="">সব (৮৩৫–১২০০)</option>
-                                <option value="835_900">৮৩৫–৯০০</option>
-                                <option value="901_950">৯০১–৯৫০</option>
-                                <option value="951_1000">৯৫১–১০০০</option>
-                                <option value="1001_1050">১০০১–১০৫০</option>
-                                <option value="1051_1100">১০৫১–১১০০</option>
-                                <option value="1101_1150">১১০১–১১৫০</option>
-                                <option value="1151_1200">১১৫১–১২০০</option>
-                            </select>
+                        <div id="memoDraftNoticeBanner" class="all-bills-filters"
+                            style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-bottom: 10px;">
+                            <span>খসড়া (Draft) তালিকা — এটি এখনও লাইভ ডাটাবেজের সাথে যুক্ত হয়নি। যাচাই করে নিশ্চিত করলে
+                                মূল
+                                ডাটাবেজে যোগ করা হবে। (নোট: মেমো ৯৫৫ দুইবার স্ক্যান থাকায় একবার রাখা হয়েছে; ৯৫১ ও ৯২৪
+                                নম্বর পাতা
+                                PDF-এ ছিল না—চাইলে '+ নতুন মেমো যোগ' দিয়ে বসাতে পারবেন।)</span>
+                            <button type="button"
+                                onclick="document.getElementById('memoDraftNoticeBanner').style.display='none'"
+                                title="নোটিশটি লুকান"
+                                style="flex-shrink: 0; width: 22px; height: 22px; border: 1px solid #f59e0b; background: #fffbeb; color: #92400e; border-radius: 6px; font-size: 15px; font-weight: 900; cursor: pointer; line-height: 1; display: inline-flex; align-items: center; justify-content: center;">&times;</button>
                         </div>
-                        <div>
-                            <label
-                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
-                            <input type="text" id="memoDraftSearch" oninput="renderMemoDraftTable()"
-                                placeholder="মেমো নং, পার্টি, মডেল..."
-                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
+                        <div class="all-bills-filters"
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; align-items: end;">
+                            <div>
+                                <label
+                                    style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">ব্যাচ
+                                    (মেমো রেঞ্জ)</label>
+                                <select id="memoDraftBatchFilter" onchange="renderMemoDraftTable()"
+                                    style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
+                                    <option value="">সব (৮৩৫–১২০০)</option>
+                                    <option value="835_900">৮৩৫–৯০০</option>
+                                    <option value="901_950">৯০১–৯৫০</option>
+                                    <option value="951_1000">৯৫১–১০০০</option>
+                                    <option value="1001_1050">১০০১–১০৫০</option>
+                                    <option value="1051_1100">১০৫১–১১০০</option>
+                                    <option value="1101_1150">১১০১–১১৫০</option>
+                                    <option value="1151_1200">১১৫১–১২০০</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label
+                                    style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
+                                <input type="text" id="memoDraftSearch" oninput="renderMemoDraftTable()"
+                                    placeholder="মেমো নং, পার্টি, মডেল..."
+                                    style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit;">
+                            </div>
+                            <div>
+                                <label
+                                    style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">পার্টির
+                                    নাম</label>
+                                <select id="memoDraftPartyFilter" onchange="renderMemoDraftTable()"
+                                    style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
+                                    <option value="">সব পার্টি / প্রতিষ্ঠান</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label
+                                    style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">মেমো
+                                    সিরিয়াল</label>
+                                <select id="memoDraftSort" onchange="renderMemoDraftTable()"
+                                    style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
+                                    <option value="memo_desc">১০০০ → ৯০১ (বড় থেকে ছোট)</option>
+                                    <option value="memo_asc">৯০১ → ১০০০ (ছোট থেকে বড়)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <button onclick="resetMemoDraftFilters()"
+                                    style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer;">
+                                    রিসেট ফিল্টার
+                                </button>
+                            </div>
                         </div>
-                        <div>
-                            <label
-                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">পার্টির
-                                নাম</label>
-                            <select id="memoDraftPartyFilter" onchange="renderMemoDraftTable()"
-                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
-                                <option value="">সব পার্টি / প্রতিষ্ঠান</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label
-                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">মেমো
-                                সিরিয়াল</label>
-                            <select id="memoDraftSort" onchange="renderMemoDraftTable()"
-                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; background: #fff;">
-                                <option value="memo_desc">১০০০ → ৯০১ (বড় থেকে ছোট)</option>
-                                <option value="memo_asc">৯০১ → ১০০০ (ছোট থেকে বড়)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <button onclick="resetMemoDraftFilters()"
-                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer;">
-                                রিসেট ফিল্টার
+                        <div class="all-bills-filters"
+                            style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; padding: 8px 10px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 9px;">
+                            <span style="font-size: 11.5px; font-weight: 800; color: #065f46; margin-right: 4px;">👁️
+                                কলাম
+                                দেখান/লুকান:</span>
+                            <div id="memoDraftColToggles"
+                                style="display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center;"></div>
+                            <button type="button" onclick="showAllMemoDraftColumns()"
+                                style="margin-left: auto; padding: 3px 9px; border: 1px solid #94a3b8; background: #ffffff; color: #0f172a; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                                সব দেখান
                             </button>
+                            <label
+                                style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; border: 1px solid #059669; background: #ecfdf5; color: #065f46; user-select: none;">
+                                <input type="checkbox" id="toggleMemoSubtotals" checked
+                                    onchange="renderMemoDraftTable()"
+                                    style="width: 12px; height: 12px; accent-color: #059669; cursor: pointer;">
+                                প্রতি মেমো সামারি
+                            </label>
+                            <div
+                                style="display: inline-flex; align-items: center; gap: 3px; background: #ffffff; border: 1px solid #94a3b8; border-radius: 7px; padding: 2px 5px;">
+                                <span style="font-size: 11px; font-weight: 700; color: #334155; margin-right: 2px;">🔍
+                                    জুম:</span>
+                                <button type="button" onclick="changeMemoDraftZoom(-10)" title="ছোট করুন"
+                                    style="width: 22px; height: 22px; border: 1px solid #cbd5e1; background: #f1f5f9; border-radius: 5px; font-weight: 900; cursor: pointer; line-height: 1;">−</button>
+                                <button type="button" id="memoDraftZoomLabel" onclick="changeMemoDraftZoom(0)"
+                                    title="১০০% রিসেট"
+                                    style="min-width: 42px; height: 22px; border: none; background: transparent; font-size: 11px; font-weight: 800; color: #065f46; cursor: pointer;">১০০%</button>
+                                <button type="button" onclick="changeMemoDraftZoom(10)" title="বড় করুন"
+                                    style="width: 22px; height: 22px; border: 1px solid #cbd5e1; background: #f1f5f9; border-radius: 5px; font-weight: 900; cursor: pointer; line-height: 1;">+</button>
+                            </div>
                         </div>
-                    </div>
-                    <div class="all-bills-filters"
-                        style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; padding: 8px 10px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 9px;">
-                        <span style="font-size: 11.5px; font-weight: 800; color: #065f46; margin-right: 4px;">👁️ কলাম
-                            দেখান/লুকান:</span>
-                        <div id="memoDraftColToggles"
-                            style="display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center;"></div>
-                        <button type="button" onclick="showAllMemoDraftColumns()"
-                            style="margin-left: auto; padding: 3px 9px; border: 1px solid #94a3b8; background: #ffffff; color: #0f172a; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">
-                            সব দেখান
-                        </button>
-                        <label
-                            style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; border: 1px solid #059669; background: #ecfdf5; color: #065f46; user-select: none;">
-                            <input type="checkbox" id="toggleMemoSubtotals" checked onchange="renderMemoDraftTable()"
-                                style="width: 12px; height: 12px; accent-color: #059669; cursor: pointer;">
-                            প্রতি মেমো সামারি
-                        </label>
-                        <div
-                            style="display: inline-flex; align-items: center; gap: 3px; background: #ffffff; border: 1px solid #94a3b8; border-radius: 7px; padding: 2px 5px;">
-                            <span style="font-size: 11px; font-weight: 700; color: #334155; margin-right: 2px;">🔍
-                                জুম:</span>
-                            <button type="button" onclick="changeMemoDraftZoom(-10)" title="ছোট করুন"
-                                style="width: 22px; height: 22px; border: 1px solid #cbd5e1; background: #f1f5f9; border-radius: 5px; font-weight: 900; cursor: pointer; line-height: 1;">−</button>
-                            <button type="button" id="memoDraftZoomLabel" onclick="changeMemoDraftZoom(0)"
-                                title="১০০% রিসেট"
-                                style="min-width: 42px; height: 22px; border: none; background: transparent; font-size: 11px; font-weight: 800; color: #065f46; cursor: pointer;">১০০%</button>
-                            <button type="button" onclick="changeMemoDraftZoom(10)" title="বড় করুন"
-                                style="width: 22px; height: 22px; border: 1px solid #cbd5e1; background: #f1f5f9; border-radius: 5px; font-weight: 900; cursor: pointer; line-height: 1;">+</button>
-                        </div>
-                    </div>
                     </div>
                     <style id="memoDraftColHideStyle"></style>
                     <div id="memoHeaderFilterPopover" class="all-bills-filters"
@@ -1057,7 +1062,6 @@
                                         <th style="text-align: right;">পরিমাণ</th>
                                         <th style="text-align: right;">দর</th>
                                         <th style="text-align: right;">টাকা</th>
-                                        <th style="text-align: center;">ছবি</th>
                                         <th style="text-align: center;" title="চেক ভার্সন (যাচাই সম্পন্ন)">চেক</th>
                                         <th class="memo-draft-action-col" style="text-align: center;">অ্যাকশন</th>
                                     </tr>
@@ -1075,10 +1079,12 @@
                                 <div style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;">
                                     <button type="button" id="memoModeOrigBtn" onclick="setMemoImageMode('orig')"
                                         title="আসল ছবি দেখুন"
-                                        style="padding: 3px 7px; border: 1px solid #059669; background: #059669; color: #ffffff; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">📷 আসল</button>
+                                        style="padding: 3px 7px; border: 1px solid #059669; background: #059669; color: #ffffff; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">📷
+                                        আসল</button>
                                     <button type="button" id="memoModeScannedBtn" onclick="setMemoImageMode('scanned')"
                                         title="হাতের লেখা হাইলাইট করা স্ক্যান ছবি দেখুন"
-                                        style="padding: 3px 7px; border: 1px solid #7c3aed; background: #f5f3ff; color: #6d28d9; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">✨ স্ক্যান</button>
+                                        style="padding: 3px 7px; border: 1px solid #7c3aed; background: #f5f3ff; color: #6d28d9; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">✨
+                                        স্ক্যান</button>
                                     <button type="button" id="memoInlineImageExpandBtn"
                                         onclick="toggleMemoImagePaneSize()" title="বড় বা ছোট করুন"
                                         style="padding: 3px 8px; border: 1px solid #059669; background: #ffffff; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">⤢
@@ -1093,19 +1099,25 @@
                             </div>
                             <div id="memoInlineLightBar"
                                 style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                                <span style="font-size: 11px; font-weight: 800; color: #475569; margin-right: 2px;">💡 লাইট:</span>
+                                <span style="font-size: 11px; font-weight: 800; color: #475569; margin-right: 2px;">💡
+                                    লাইট:</span>
                                 <button type="button" data-light="normal" onclick="setMemoImageLight('normal')"
                                     style="padding: 2px 7px; border-radius: 999px; border: 1px solid #059669; background: #ecfdf5; color: #065f46; font-size: 10.5px; font-weight: 800; cursor: pointer;">নরমাল</button>
                                 <button type="button" data-light="bright" onclick="setMemoImageLight('bright')"
-                                    style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">💡 লাইট অন</button>
+                                    style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">💡
+                                    লাইট অন</button>
                                 <button type="button" data-light="sharp" onclick="setMemoImageLight('sharp')"
-                                    style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">☀️ স্পষ্ট কালি</button>
+                                    style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">☀️
+                                    স্পষ্ট কালি</button>
                                 <button type="button" data-light="bw" onclick="setMemoImageLight('bw')"
-                                    style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">⚫ সাদা-কালো</button>
+                                    style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">⚫
+                                    সাদা-কালো</button>
                                 <button type="button" data-light="warm" onclick="setMemoImageLight('warm')"
-                                    style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">🟡 ওয়ার্ম</button>
+                                    style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">🟡
+                                    ওয়ার্ম</button>
                                 <button type="button" data-light="cool" onclick="setMemoImageLight('cool')"
-                                    style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">🔵 কুল</button>
+                                    style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">🔵
+                                    কুল</button>
                             </div>
                             <iframe id="memoInlineImageFrame" src="about:blank"
                                 style="width: 100%; height: 70vh; border: none; background: #f8fafc;"
@@ -1317,7 +1329,7 @@
     </div>
 
     <script src="js/core.js"></script>
-    <script src="js/memo.js?v=1001_1200_hdr"></script>
+    <script src="js/memo.js?v=1001_1200_noimgcol"></script>
     <script src="js/ocr.js"></script>
     <script src="js/notes.js"></script>
 

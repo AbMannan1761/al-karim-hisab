@@ -36,8 +36,7 @@ const MEMO_DRAFT_COLUMNS = [
     { idx: 9, label: 'পরিমাণ' },
     { idx: 10, label: 'দর' },
     { idx: 11, label: 'টাকা' },
-    { idx: 12, label: 'ছবি' },
-    { idx: 13, label: 'চেক' }
+    { idx: 12, label: 'চেক' }
 ];
 let memoHiddenCols = (() => {
     try { return JSON.parse(localStorage.getItem(MEMO_HIDDEN_COLS_KEY) || '[]'); } catch (e) { return []; }
@@ -72,18 +71,6 @@ function toggleMemoDraftColumn(colIdx) {
     }
     try { localStorage.setItem(MEMO_HIDDEN_COLS_KEY, JSON.stringify(memoHiddenCols)); } catch (e) { }
     applyMemoDraftColumnVisibility();
-    // 'ছবি' কলাম (idx 12) চালু করলে ডান পাশের ছবির প্যানেল ওপেন হয়, বন্ধ করলে প্যানেলও বন্ধ হয়
-    if (colIdx === 12) {
-        if (memoHiddenCols.includes(12)) {
-            closeMemoImageInline();
-        } else {
-            const targetTr = document.querySelector('#memoDraftTableBody tr.row-selected[data-img]:not([data-img=""])')
-                || document.querySelector('#memoDraftTableBody tr[data-img]:not([data-img=""])');
-            if (targetTr) {
-                openMemoImageInline(null, targetTr.dataset.img, targetTr.dataset.memo);
-            }
-        }
-    }
 }
 
 function showAllMemoDraftColumns() {
@@ -699,7 +686,7 @@ function renderMemoDraftTable() {
     }
 
     if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
         updateMemoDraftSelectionSum();
         return;
     }
@@ -712,9 +699,6 @@ function renderMemoDraftTable() {
         const aVal = cleanNum(r.amount);
         const imgId = memoImageMap[String(r.memo_no || '').trim()];
         const safeMno = String(r.memo_no || '').trim().replace(/'/g, '');
-        const imgCell = imgId
-            ? `<a href="https://drive.google.com/file/d/${imgId}/view" onclick="openMemoImageInline(event, '${imgId}', '${safeMno}')" title="মেমো #${translateToBengaliDigits(safeMno)} ছবি পাশে দেখুন" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;border-radius:6px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:13px;text-decoration:none;">🖼️</a>`
-            : '<span style="color:#cbd5e1;">—</span>';
         const isChecked = !!r.checked;
         html += `
         <tr data-qty="${qVal}" data-amt="${aVal}" data-memo="${safeMno}" data-img="${imgId || ''}" onclick="onMemoDraftRowClick(event, this)" style="cursor:pointer;${isChecked ? 'background:#f0fdf4;' : ''}">
@@ -729,7 +713,6 @@ function renderMemoDraftTable() {
             <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(qVal)}</td>
             <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.rate))}</td>
             <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(aVal)}</td>
-            <td style="text-align:center;white-space:nowrap;">${imgCell}</td>
             <td style="text-align:center;white-space:nowrap;">
                 <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="toggleMemoRowChecked(event, ${r._idx})" title="${isChecked ? 'চেক করা হয়েছে' : 'চেক করতে ক্লিক করুন'}" style="width:16px;height:16px;accent-color:#059669;cursor:pointer;vertical-align:middle;">
             </td>
@@ -763,7 +746,6 @@ function renderMemoDraftTable() {
                     <td style="background:#ffffff !important;text-align:right;font-weight:800;color:#000000 !important;white-space:nowrap;"><span style="${hl}">${formatNumberBengali(gQty)}</span></td>
                     <td style="background:#ffffff !important;"></td>
                     <td style="background:#ffffff !important;text-align:right;font-weight:900;color:#000000 !important;white-space:nowrap;"><span style="${hl}">${formatNumberBengali(gAmt, true)}</span></td>
-                    <td style="background:#ffffff !important;"></td>
                     <td style="background:#ffffff !important;"></td>
                     <td class="memo-draft-action-col" style="background:#ffffff !important;"></td>
                 </tr>`;
