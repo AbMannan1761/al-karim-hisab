@@ -1382,44 +1382,102 @@ function saveMemoDraftRow() {
     renderMemoDraftTable();
 }
 
-// ড্রাফট মেমো এডিট করলে মূল Supabase ডাটাবেজ (al_karim_debits) ও ড্যাশবোর্ডেও অটো সিঙ্ক করে
+// ড্রাফট মেমো এডিট করলে মূল Supabase ডাটাবেজ (al_karim_debits + al_karim_clients) ও ড্যাশবোর্ডেও অটো সিঙ্ক করে
 async function syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow) {
     if (typeof supabaseFetch !== 'function' || !memoNo) return;
     try {
-        const liveRows = await supabaseFetch(`al_karim_debits?bill_no=eq.${encodeURIComponent(memoNo)}&select=id,bill_no,client_name,ledger_page,date,qty,rate,total`);
+        const liveRows = await supabaseFetch(`al_karim_debits?bill_no=eq.${encodeURIComponent(memoNo)}&select=id,bill_no,client_name,ledger_page,date,qty,rate,total,model`);
         if (!Array.isArray(liveRows) || !liveRows.length) return;
 
+        // সরাসরি Supabase থেকে সর্বশেষ গ্রাহক তালিকা এনে মেলানো হয়
+        const srvClients = await supabaseFetch('al_karim_clients?select=client_no,party_name,address,ledger_page&order=client_no.asc');
         const normTarget = normalizeMemoPartySearch(entry.party_name || '');
-        const matchedClient = Array.isArray(indexData)
-            ? (indexData.find(c => c.party_name === entry.party_name)
-                || indexData.find(c => normalizeMemoPartySearch(c.party_name) === normTarget))
+        let matchedClient = Array.isArray(srvClients)
+            ? (srvClients.find(c => c.party_name === entry.party_name)
+                || srvClients.find(c => normalizeMemoPartySearch(c.party_name) === normTarget))
             : null;
 
-        const patch = {};
-        if (matchedClient) {
-            patch.client_name = matchedClient.party_name;
-            if (matchedClient.page) patch.ledger_page = matchedClient.page;
+        // নতুন গ্রাহক হলে Client-First নিয়মে আগে al_karim_clients-এ যোগ করা হয়
+        if (!matchedClient && entry.party_name) {
+            const maxNo = (srvClients || []).reduce((m, c) => Math.max(m, parseInt(c.client_no, 10) || 0), 0);
+            const created = await supabaseFetch('al_karim_clients', {
+                method: 'POST',
+                headers: { 'Prefer': 'return=representation' },
+                body: JSON.stringify({
+                    client_no: maxNo + 1,
+                    party_name: entry.party_name,
+                    address: entry.address || '',
+                    ledger_page: 1,
+                    notes: `মেমো #${memoNo} থেকে যুক্ত`
+                })
+            });
+            if (Array.isArray(created) && created[0]) {
+                matchedClient = created[0];
+                if (Array.isArray(indexData)) {
+                    indexData.push({
+                        no: translateToBengaliDigits(String(matchedClient.client_no || '')),
+                        party_name: matchedClient.party_name,
+                        address: matchedClient.address || '',
+                        page: parseInt(matchedClient.ledger_page || 1, 10),
+                        notes: matchedClient.notes || ''
+                    });
+                }
+            }
         }
-        if (entry.date) patch.date = entry.date;
 
-        if (Object.keys(patch).length) {
+        const headerPatch = {};
+        if (matchedClient) {
+            headerPatch.client_name = matchedClient.party_name;
+            if (matchedClient.ledger_page) headerPatch.ledger_page = matchedClient.ledger_page;
+        }
+        if (entry.date) headerPatch.date = entry.date;
+
+        if (Object.keys(headerPatch).length) {
             await supabaseFetch(`al_karim_debits?bill_no=eq.${encodeURIComponent(memoNo)}`, {
                 method: 'PATCH',
-                body: JSON.stringify(patch)
+                body: JSON.stringify(headerPatch)
             });
+        }
 
-            // মেমোরিতে থাকা ড্যাশবোর্ড ডেটা (sheetsDB.Debits) সাথে সাথে আপডেট করা হয়
-            if (window.sheetsDB && Array.isArray(sheetsDB.Debits)) {
-                sheetsDB.Debits.forEach(d => {
-                    if (String(d['Bill No'] || '').trim() === memoNo) {
-                        if (patch.client_name) d['Client Name'] = patch.client_name;
-                        if (patch.ledger_page) d['Ledger Page'] = patch.ledger_page;
-                        if (patch.date) d['Date'] = patch.date;
+        // একই মেমোর নির্দিষ্ট আইটেমের পরিমাণ/দর/মোট টাকা/বিবরণ বদলালে সেটিও সিঙ্ক করা হয়
+        const targetLive = liveRows.length === 1
+            ? liveRows[0]
+            : liveRows.find(r => (oldRow && String(r.model || '').trim() === String(oldRow.model || '').trim() && Number(r.qty) === Number(oldRow.qty)));
+        if (targetLive) {
+            await supabaseFetch(`al_karim_debits?id=eq.${targetLive.id}`, {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    description: entry.description || '',
+                    bi_ka: entry.fabric || '',
+                    size: entry.size || '',
+                    model: entry.model || '',
+                    qty: Number(entry.qty) || 0,
+                    rate: Number(entry.rate) || 0,
+                    total: Number(entry.amount) || 0
+                })
+            });
+        }
+
+        // মেমোরিতে থাকা ড্যাশবোর্ড ডেটা (sheetsDB.Debit_Transactions) সাথে সাথে আপডেট করা হয়
+        if (window.sheetsDB && Array.isArray(sheetsDB.Debit_Transactions)) {
+            sheetsDB.Debit_Transactions.forEach(d => {
+                if (String(d['Bill No'] || '').trim() === memoNo) {
+                    if (headerPatch.client_name) d['Client Name'] = headerPatch.client_name;
+                    if (headerPatch.ledger_page) d['Ledger Page'] = headerPatch.ledger_page;
+                    if (headerPatch.date) d['Date'] = headerPatch.date;
+                    if (targetLive && d.id === targetLive.id) {
+                        d['Description'] = entry.description || '';
+                        d['Bi_Ka'] = entry.fabric || '';
+                        d['Size'] = entry.size || '';
+                        d['Model'] = entry.model || '';
+                        d['Qty'] = Number(entry.qty) || 0;
+                        d['Rate'] = Number(entry.rate) || 0;
+                        d['Total'] = Number(entry.amount) || 0;
                     }
-                });
-                if (typeof calculateGlobalSummary === 'function') calculateGlobalSummary();
-                if (typeof renderClientList === 'function' && Array.isArray(indexData)) renderClientList(indexData);
-            }
+                }
+            });
+            if (typeof calculateGlobalSummary === 'function') calculateGlobalSummary();
+            if (typeof renderClientList === 'function' && Array.isArray(indexData)) renderClientList(indexData);
         }
     } catch (e) {
         console.warn('Live Supabase sync skipped:', e);
