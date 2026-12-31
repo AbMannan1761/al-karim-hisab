@@ -1885,6 +1885,7 @@ async function callSheetsAPI(payload) {
                 total: cleanNum(payload.total),
                 remarks: String(payload.remarks || '')
             });
+            if (typeof syncCoreEditToMemoDraft === 'function') syncCoreEditToMemoDraft(payload);
         } else if (action === 'edit_debit') {
             const encName = encodeURIComponent(payload.party_name);
             const filter = payload.id
@@ -1903,6 +1904,7 @@ async function callSheetsAPI(payload) {
                 total: cleanNum(payload.total),
                 remarks: String(payload.remarks || '')
             });
+            if (typeof syncCoreEditToMemoDraft === 'function') syncCoreEditToMemoDraft(payload);
         } else if (action === 'delete_debit') {
             const encName = encodeURIComponent(payload.party_name);
             const filter = payload.id

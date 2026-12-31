@@ -1398,8 +1398,7 @@ function saveMemoDraftRow() {
 async function syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow) {
     if (typeof supabaseFetch !== 'function' || !memoNo) return;
     try {
-        const liveRows = await supabaseFetch(`al_karim_debits?bill_no=eq.${encodeURIComponent(memoNo)}&select=id,bill_no,client_name,ledger_page,date,qty,rate,total,model`);
-        if (!Array.isArray(liveRows) || !liveRows.length) return;
+        const liveRows = await supabaseFetch(`al_karim_debits?bill_no=eq.${encodeURIComponent(memoNo)}&select=id,bill_no,client_name,ledger_page,date,qty,rate,pd,total,model`);
 
         // সরাসরি Supabase থেকে সর্বশেষ গ্রাহক তালিকা এনে মেলানো হয়
         const srvClients = await supabaseFetch('al_karim_clients?select=client_no,party_name,address,ledger_page&order=client_no.asc');
@@ -1420,7 +1419,8 @@ async function syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow) {
                     party_name: entry.party_name,
                     address: entry.address || '',
                     ledger_page: 1,
-                    notes: `মেমো #${memoNo} থেকে যুক্ত`
+                    notes: `মেমো #${memoNo} থেকে যুক্ত`,
+                    show_in_index: false
                 })
             });
             if (Array.isArray(created) && created[0]) {
@@ -1431,10 +1431,49 @@ async function syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow) {
                         party_name: matchedClient.party_name,
                         address: matchedClient.address || '',
                         page: parseInt(matchedClient.ledger_page || 1, 10),
-                        notes: matchedClient.notes || ''
+                        notes: matchedClient.notes || '',
+                        show_in_index: false
                     });
                 }
             }
+        }
+
+        // যদি লাইভ ডাটাবেজে এই মেমো না থাকে (যেমন '+ নতুন মেমো যোগ' থেকে নতুন তৈরি), তবে সরাসরি INSERT করা হয়
+        if (!Array.isArray(liveRows) || !liveRows.length) {
+            const clientName = matchedClient ? matchedClient.party_name : (entry.party_name || '');
+            const ledgerPage = matchedClient ? (matchedClient.ledger_page || 1) : 1;
+            const pdVal = Number(entry.amount) || ((Number(entry.qty) || 0) * (Number(entry.rate) || 0));
+            const inserted = await supabaseFetch('al_karim_debits', {
+                method: 'POST',
+                headers: { 'Prefer': 'return=representation' },
+                body: JSON.stringify({
+                    client_name: clientName,
+                    ledger_page: ledgerPage,
+                    row_no: 1,
+                    date: entry.date || '',
+                    bi_ka: entry.description || '',
+                    description: entry.fabric || '',
+                    size: entry.size || '',
+                    model: entry.model || '',
+                    bill_no: String(memoNo),
+                    qty: Number(entry.qty) || 0,
+                    rate: Number(entry.rate) || 0,
+                    pd: pdVal,
+                    total: pdVal,
+                    remarks: `মেমো #${memoNo} থেকে যুক্ত`
+                })
+            });
+            if (Array.isArray(inserted) && inserted[0] && window.sheetsDB && Array.isArray(sheetsDB.Debit_Transactions)) {
+                const r = inserted[0];
+                sheetsDB.Debit_Transactions.push({
+                    id: r.id, 'Client Name': r.client_name, 'Ledger Page': r.ledger_page, 'No': r.row_no,
+                    'Date': r.date, 'Bi_Ka': r.bi_ka, 'Description': r.description, 'Size': r.size,
+                    'Model': r.model, 'Bill No': r.bill_no, 'Qty': r.qty, 'Rate': r.rate, 'Pd': r.pd, 'Total': r.total, 'Remarks': r.remarks
+                });
+                if (typeof calculateGlobalSummary === 'function') calculateGlobalSummary();
+                if (typeof renderClientList === 'function' && Array.isArray(indexData)) renderClientList(indexData);
+            }
+            return;
         }
 
         const headerPatch = {};
@@ -1455,17 +1494,18 @@ async function syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow) {
         const targetLive = liveRows.length === 1
             ? liveRows[0]
             : liveRows.find(r => (oldRow && String(r.model || '').trim() === String(oldRow.model || '').trim() && Number(r.qty) === Number(oldRow.qty)));
+        const pdAmount = Number(entry.amount) || ((Number(entry.qty) || 0) * (Number(entry.rate) || 0));
         if (targetLive) {
             await supabaseFetch(`al_karim_debits?id=eq.${targetLive.id}`, {
                 method: 'PATCH',
                 body: JSON.stringify({
-                    description: entry.description || '',
-                    bi_ka: entry.fabric || '',
+                    bi_ka: entry.description || '',
+                    description: entry.fabric || '',
                     size: entry.size || '',
                     model: entry.model || '',
                     qty: Number(entry.qty) || 0,
                     rate: Number(entry.rate) || 0,
-                    total: Number(entry.amount) || 0
+                    pd: pdAmount
                 })
             });
         }
@@ -1478,13 +1518,13 @@ async function syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow) {
                     if (headerPatch.ledger_page) d['Ledger Page'] = headerPatch.ledger_page;
                     if (headerPatch.date) d['Date'] = headerPatch.date;
                     if (targetLive && d.id === targetLive.id) {
-                        d['Description'] = entry.description || '';
-                        d['Bi_Ka'] = entry.fabric || '';
+                        d['Bi_Ka'] = entry.description || '';
+                        d['Description'] = entry.fabric || '';
                         d['Size'] = entry.size || '';
                         d['Model'] = entry.model || '';
                         d['Qty'] = Number(entry.qty) || 0;
                         d['Rate'] = Number(entry.rate) || 0;
-                        d['Total'] = Number(entry.amount) || 0;
+                        d['Pd'] = pdAmount;
                     }
                 }
             });
@@ -1494,6 +1534,38 @@ async function syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow) {
     } catch (e) {
         console.warn('Live Supabase sync skipped:', e);
     }
+}
+
+// মূল ড্যাশবোর্ড / ইন্ডিভিজুয়াল লেজার থেকে কোনো বিল এডিট করলে মেমো খাতাতেও (localStorage) অটো-সিঙ্ক হয়
+function syncCoreEditToMemoDraft(payload) {
+    try {
+        const billNo = String(payload.bill || '').trim();
+        if (!billNo) return;
+        let list = memoDraftData;
+        if (!list.length) {
+            const saved = localStorage.getItem(MEMO_DRAFT_STORAGE_KEY);
+            if (saved) list = JSON.parse(saved) || [];
+        }
+        const candidates = list.filter(r => String(r.memo_no || '').trim() === billNo);
+        if (!candidates.length) return;
+        const target = candidates.length === 1
+            ? candidates[0]
+            : (candidates.find(r => String(r.model || '').trim() === String(payload.model || '').trim() && Number(r.qty) === Number(payload.qty)) || candidates[0]);
+        if (target) {
+            if (payload.date) target.date = String(payload.date);
+            if (payload.bi_ka !== undefined) target.description = String(payload.bi_ka || '');
+            if (payload.description !== undefined) target.fabric = String(payload.description || '');
+            if (payload.size !== undefined) target.size = String(payload.size || '');
+            if (payload.model !== undefined) target.model = String(payload.model || '');
+            if (payload.qty !== undefined) target.qty = Number(payload.qty) || 0;
+            if (payload.taka !== undefined) target.rate = Number(payload.taka) || 0;
+            if (payload.pd !== undefined) target.amount = Number(payload.pd) || 0;
+            localStorage.setItem(MEMO_DRAFT_STORAGE_KEY, JSON.stringify(list));
+            if (document.getElementById('memoDraftView')?.style.display !== 'none') {
+                renderMemoDraftTable();
+            }
+        }
+    } catch (e) { console.warn('syncCoreEditToMemoDraft skipped:', e); }
 }
 
 function toggleMemoRowCancelled(ev, idx) {
