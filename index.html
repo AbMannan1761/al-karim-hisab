@@ -521,6 +521,9 @@
                                 <button type="button" data-light="cool" onclick="setPaneImageLight('allBills', 'cool')"
                                     style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">🔵
                                     কুল</button>
+                                <button type="button" onclick="rotatePaneImage('allBills', 90)" title="ছবি ৯০° ঘোরান"
+                                    style="padding: 2px 8px; border-radius: 999px; border: 1px solid #0284c7; background: #e0f2fe; color: #0369a1; font-size: 10.5px; font-weight: 800; cursor: pointer;">↻
+                                    ঘোরান</button>
                             </div>
                             <div id="allBillsInlineImageEmptyMsg"
                                 style="display: none; padding: 28px 16px; text-align: center; color: #64748b; font-size: 12.5px; font-weight: 700; background: #f8fafc;">
@@ -1192,6 +1195,9 @@
                                 <button type="button" data-light="cool" onclick="setMemoImageLight('cool')"
                                     style="padding: 2px 7px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer;">🔵
                                     কুল</button>
+                                <button type="button" onclick="rotatePaneImage('memo', 90)" title="ছবি ৯০° ঘোরান"
+                                    style="padding: 2px 8px; border-radius: 999px; border: 1px solid #0284c7; background: #e0f2fe; color: #0369a1; font-size: 10.5px; font-weight: 800; cursor: pointer;">↻
+                                    ঘোরান</button>
                             </div>
                             <div id="memoInlineImageEmptyMsg"
                                 style="display: none; padding: 28px 16px; text-align: center; color: #64748b; font-size: 12.5px; font-weight: 700; background: #f8fafc;">
@@ -1406,7 +1412,7 @@
     </div>
 
     <script src="js/core.js?v=1001_1200_abbtn"></script>
-    <script src="js/memo.js?v=1001_1200_void"></script>
+    <script src="js/memo.js?v=1001_1200_rot"></script>
     <script src="js/ocr.js"></script>
     <script src="js/notes.js"></script>
 

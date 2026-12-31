@@ -825,8 +825,8 @@ function toggleMemoRowChecked(ev, idx) {
 
 // ডান পাশের ইনলাইন প্যানেলে একই ট্যাবে মেমোর ছবি প্রদর্শন করে (memo এবং allBills উভয় প্যানেলে কাজ করে)
 const inlineImagePaneStates = {
-    memo: { memoNo: '', origId: '', scannedId: '', mode: 'orig', expanded: false },
-    allBills: { memoNo: '', origId: '', scannedId: '', mode: 'orig', expanded: false }
+    memo: { memoNo: '', origId: '', scannedId: '', mode: 'orig', expanded: false, rotation: 0 },
+    allBills: { memoNo: '', origId: '', scannedId: '', mode: 'orig', expanded: false, rotation: 0 }
 };
 
 function _applyPaneImageSrc(prefix) {
@@ -876,6 +876,8 @@ function openInlineMemoImageInPane(prefix, ev, fileId, memoNo) {
     st.memoNo = key;
     st.origId = fileId || '';
     st.scannedId = memoScannedImageMap[key] || '';
+    st.rotation = 0;
+    if (frame) frame.style.transform = '';
     if (st.mode === 'scanned' && !st.scannedId) st.mode = 'orig';
 
     if (title) title.innerText = key ? `🖼️ মেমো #${translateToBengaliDigits(key)}` : '🖼️ মেমো ছবি';
@@ -936,6 +938,21 @@ function setPaneImageLight(prefix, mode) {
             btn.style.color = active ? '#065f46' : '#334155';
             btn.style.fontWeight = active ? '800' : '700';
         });
+    }
+}
+
+function rotatePaneImage(prefix, delta) {
+    const st = inlineImagePaneStates[prefix];
+    const frame = document.getElementById(`${prefix}InlineImageFrame`);
+    if (!st || !frame) return;
+    st.rotation = ((st.rotation || 0) + (delta || 90) + 360) % 360;
+    frame.style.transformOrigin = 'center center';
+    frame.style.transition = 'transform 0.2s ease';
+    if (st.rotation === 90 || st.rotation === 270) {
+        const sc = st.expanded ? 0.85 : 0.72;
+        frame.style.transform = `rotate(${st.rotation}deg) scale(${sc})`;
+    } else {
+        frame.style.transform = st.rotation ? `rotate(${st.rotation}deg)` : '';
     }
 }
 
