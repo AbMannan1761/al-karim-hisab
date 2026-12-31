@@ -855,6 +855,9 @@ async function toggleClientShowInIndex(ev, partyName) {
     renderClientList(indexData);
     calculateGlobalSummary();
     renderAllSummaryTable();
+    if (currentSelectedClient && currentSelectedClient.party_name === partyName) {
+        updateLedgerIndexToggleBtn(client);
+    }
 
     if (client.raw_client_no) {
         try {
@@ -1435,12 +1438,28 @@ function renderClientList(list) {
 }
 
 // Select Client & Load Details
+function updateLedgerIndexToggleBtn(client) {
+    const btn = document.getElementById('ledgerToggleIndexBtn');
+    if (!btn || !client) return;
+    const isActive = client.show_in_index !== false;
+    btn.innerText = isActive ? '🚫 সূচি থেকে বাদ' : '↺ সূচিতে ফেরত আনুন';
+    btn.style.borderColor = isActive ? '#fca5a5' : '#86efac';
+    btn.style.background = isActive ? '#fef2f2' : '#ecfdf5';
+    btn.style.color = isActive ? '#dc2626' : '#059669';
+}
+
+function toggleCurrentClientShowInIndex() {
+    if (!currentSelectedClient) return;
+    toggleClientShowInIndex(null, currentSelectedClient.party_name);
+}
+
 async function selectClient(client, rowElement) {
     if (window.innerWidth <= 768) {
         toggleClientList(false);
     }
     document.querySelectorAll('.client-row').forEach(item => item.classList.remove('active'));
     if (rowElement) rowElement.classList.add('active');
+    updateLedgerIndexToggleBtn(client);
 
     const ledgerPage = parseInt(client.page);
     const name = client.party_name;
