@@ -264,6 +264,47 @@ async function ensureMemoDraftDataLoaded() {
             if (scanRes.ok) memoScannedImageMap = (await scanRes.json()) || {};
         } catch (e) { console.error(e); }
     }
+
+    // Supabase সার্ভার (al_karim_memo_checks) থেকে সব 'চেক' টিক চিহ্ন সিঙ্ক করা হয়
+    await syncMemoChecksFromServer();
+}
+
+function getMemoRowCheckKey(r) {
+    return `${String(r.memo_no || '').trim()}|${String(r.model || '').trim()}|${String(r.size || '').trim()}|${cleanNum(r.qty)}|${cleanNum(r.amount)}`;
+}
+
+async function syncMemoChecksFromServer() {
+    if (typeof supabaseFetch !== 'function' || !memoDraftData.length) return;
+    try {
+        const srvRows = await supabaseFetch('al_karim_memo_checks?checked=eq.true&select=row_key');
+        if (!Array.isArray(srvRows)) return;
+        const srvSet = new Set(srvRows.map(x => x.row_key));
+        const localOnlyToPush = [];
+        let changed = false;
+
+        memoDraftData.forEach(r => {
+            const k = getMemoRowCheckKey(r);
+            if (srvSet.has(k)) {
+                if (!r.checked) {
+                    r.checked = true;
+                    changed = true;
+                }
+            } else if (r.checked) {
+                localOnlyToPush.push({ row_key: k, checked: true, updated_at: new Date().toISOString() });
+            }
+        });
+
+        if (changed) saveMemoDraftToStorage();
+        if (localOnlyToPush.length) {
+            await supabaseFetch('al_karim_memo_checks', {
+                method: 'POST',
+                headers: { 'Prefer': 'resolution=merge-duplicates' },
+                body: JSON.stringify(localOnlyToPush)
+            });
+        }
+    } catch (e) {
+        console.warn('Memo check server sync failed:', e);
+    }
 }
 
 function updateMemoDraftViewTitle() {
@@ -725,7 +766,7 @@ function onMemoDraftRowClick(ev, tr) {
     }
 }
 
-// সারির 'চেক' (চেক ভার্সন) টিক চিহ্ন অন/অফ করে এবং ব্রাউজারে স্থায়ীভাবে সেভ রাখে
+// সারির 'চেক' (চেক ভার্সন) টিক চিহ্ন অন/অফ করে এবং localStorage ও Supabase সার্ভারে সেভ রাখে
 function toggleMemoRowChecked(ev, idx) {
     if (ev) ev.stopPropagation();
     const row = memoDraftData[idx];
@@ -735,6 +776,18 @@ function toggleMemoRowChecked(ev, idx) {
     const tr = ev?.target?.closest('tr');
     if (tr) {
         tr.style.background = row.checked ? '#f0fdf4' : '';
+    }
+    if (typeof supabaseFetch === 'function') {
+        const payload = {
+            row_key: getMemoRowCheckKey(row),
+            checked: row.checked,
+            updated_at: new Date().toISOString()
+        };
+        supabaseFetch('al_karim_memo_checks', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates' },
+            body: JSON.stringify(payload)
+        }).catch(e => console.warn('Check save to server failed:', e));
     }
 }
 
