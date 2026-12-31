@@ -178,14 +178,18 @@ async function ensureMemoDraftDataLoaded() {
         if (changed927) saveMemoDraftToStorage();
         localStorage.setItem('al_karim_memo_927_sohrab_v1', '1');
     }
-    // নতুন মেমো খাতা ৮৩৫–৯০০ (memo_draft_835_900.json) একবার লোড করে localStorage-এ যুক্ত করা হয়
-    if (!localStorage.getItem('al_karim_memo_835_900_merged_v1')) {
+    // নতুন মেমো খাতা ৮৩৫–৯০০ (memo_draft_835_900.json) না থাকলে লোড করে localStorage-এ যুক্ত করা হয়
+    if (!localStorage.getItem('al_karim_memo_835_900_merged_v1') || !memoDraftData.some(r => { const n = parseInt(r.memo_no, 10); return n >= 835 && n <= 900; })) {
         try {
             const res3 = await fetch('./data/memo_draft_835_900.json?v=' + Date.now());
             if (res3.ok) {
                 const batch3 = await res3.json();
-                memoDraftData = [...memoDraftData, ...batch3];
-                saveMemoDraftToStorage();
+                const existingNos = new Set(memoDraftData.map(r => String(r.memo_no || '').trim()));
+                const newRows3 = batch3.filter(r => !existingNos.has(String(r.memo_no || '').trim()));
+                if (newRows3.length) {
+                    memoDraftData = [...memoDraftData, ...newRows3];
+                    saveMemoDraftToStorage();
+                }
                 localStorage.setItem('al_karim_memo_835_900_merged_v1', '1');
             }
         } catch (e) { console.error(e); }
@@ -242,8 +246,9 @@ async function ensureMemoDraftDataLoaded() {
         } catch (e) { console.error(e); }
     }
 
-    // নতুন মেমো খাতা ১০০১–১২০০ (memo_draft_1001_1200.json) না থাকলে লোড করে localStorage-এ যুক্ত করা হয়
-    if (!memoDraftData.some(r => parseInt(r.memo_no, 10) >= 1001 && parseInt(r.memo_no, 10) <= 1200)) {
+    // নতুন মেমো খাতা ১০০১–১২০০ (memo_draft_1001_1200.json) — কোনো রেঞ্জ (১০০১–১০৫০, ১০৫১–১১০০, ১১০১–১১৫০, ১১৫১–১২০০) বাদ থাকলে লোড করে যুক্ত করা হয়
+    const hasRange = (lo, hi) => memoDraftData.some(r => { const n = parseInt(r.memo_no, 10); return n >= lo && n <= hi; });
+    if (!hasRange(1001, 1050) || !hasRange(1051, 1100) || !hasRange(1101, 1150) || !hasRange(1151, 1200)) {
         try {
             const res4 = await fetch('./data/memo_draft_1001_1200.json?v=' + Date.now());
             if (res4.ok) {
@@ -530,6 +535,12 @@ async function openMemoDraftView(batchKey = null) {
         currentMemoBookKey = batchKey;
         const batchEl = document.getElementById('memoDraftBatchFilter');
         if (batchEl) batchEl.value = batchKey;
+        // নতুন খাতা খোলার সময় পুরোনো কলাম ফিল্টার রিসেট করা হয় যেন ডেটা লুকিয়ে না থাকে
+        memoColFilterState = { memo_no: null, party_name: null };
+        const qEl = document.getElementById('memoDraftSearch');
+        if (qEl) qEl.value = '';
+        const pEl = document.getElementById('memoDraftPartyFilter');
+        if (pEl) pEl.value = '';
     }
     updateMemoDraftViewTitle();
 
