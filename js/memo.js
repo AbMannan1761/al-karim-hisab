@@ -18,6 +18,8 @@
 
 // মেমোর সব ড্রাফট সারি (Row) এখানে মেমোরিতে জমা থাকে
 let memoDraftData = [];
+// মেমো নং অনুযায়ী Google Drive ছবির আইডি ম্যাপিং (data/memo_images.json থেকে লোড হয়)
+let memoImageMap = {};
 // localStorage-এ ডেটা সেভ রাখার চাবি (Key) নাম
 const MEMO_DRAFT_STORAGE_KEY = 'al_karim_memo_draft_v2';
 const MEMO_HIDDEN_COLS_KEY = 'al_karim_memo_hidden_cols_v1';
@@ -32,7 +34,8 @@ const MEMO_DRAFT_COLUMNS = [
     { idx: 8, label: 'মডেল নং' },
     { idx: 9, label: 'পরিমাণ' },
     { idx: 10, label: 'দর' },
-    { idx: 11, label: 'টাকা' }
+    { idx: 11, label: 'টাকা' },
+    { idx: 12, label: 'ছবি' }
 ];
 let memoHiddenCols = (() => {
     try { return JSON.parse(localStorage.getItem(MEMO_HIDDEN_COLS_KEY) || '[]'); } catch (e) { return []; }
@@ -236,6 +239,13 @@ async function ensureMemoDraftDataLoaded() {
                 }
                 localStorage.setItem('al_karim_memo_1001_1200_merged_v1', '1');
             }
+        } catch (e) { console.error(e); }
+    }
+    // Google Drive-এর মেমো ছবির শর্টকাট লিংক ম্যাপিং লোড করা হয়
+    if (!Object.keys(memoImageMap).length) {
+        try {
+            const imgRes = await fetch('./data/memo_images.json?v=' + Date.now());
+            if (imgRes.ok) memoImageMap = (await imgRes.json()) || {};
         } catch (e) { console.error(e); }
     }
 }
@@ -613,7 +623,7 @@ function renderMemoDraftTable() {
     }
 
     if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
         updateMemoDraftSelectionSum();
         return;
     }
@@ -624,6 +634,10 @@ function renderMemoDraftTable() {
         const r = rows[i];
         const qVal = cleanNum(r.qty);
         const aVal = cleanNum(r.amount);
+        const imgId = memoImageMap[String(r.memo_no || '').trim()];
+        const imgCell = imgId
+            ? `<a href="https://drive.google.com/file/d/${imgId}/view" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Google Drive-এ মেমোর ছবি দেখুন" style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:11px;font-weight:800;text-decoration:none;">🖼️ দেখুন</a>`
+            : '<span style="color:#cbd5e1;">—</span>';
         html += `
         <tr data-qty="${qVal}" data-amt="${aVal}">
             <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.date || '')}</td>
@@ -637,6 +651,7 @@ function renderMemoDraftTable() {
             <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(qVal)}</td>
             <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.rate))}</td>
             <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(aVal)}</td>
+            <td style="text-align:center;white-space:nowrap;">${imgCell}</td>
             <td class="memo-draft-action-col" style="text-align:center;white-space:nowrap;">
                 <button onclick="editMemoDraftRow(${r._idx})" class="btn-action-icon edit" title="এডিট">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -667,6 +682,7 @@ function renderMemoDraftTable() {
                     <td style="background:#ffffff !important;text-align:right;font-weight:800;color:#000000 !important;white-space:nowrap;"><span style="${hl}">${formatNumberBengali(gQty)}</span></td>
                     <td style="background:#ffffff !important;"></td>
                     <td style="background:#ffffff !important;text-align:right;font-weight:900;color:#000000 !important;white-space:nowrap;"><span style="${hl}">${formatNumberBengali(gAmt, true)}</span></td>
+                    <td style="background:#ffffff !important;"></td>
                     <td class="memo-draft-action-col" style="background:#ffffff !important;"></td>
                 </tr>`;
             }
