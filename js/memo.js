@@ -635,8 +635,9 @@ function renderMemoDraftTable() {
         const qVal = cleanNum(r.qty);
         const aVal = cleanNum(r.amount);
         const imgId = memoImageMap[String(r.memo_no || '').trim()];
+        const safeMno = String(r.memo_no || '').trim().replace(/'/g, '');
         const imgCell = imgId
-            ? `<a href="https://drive.google.com/file/d/${imgId}/view" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="মেমো #${translateToBengaliDigits(r.memo_no || '')} ছবি দেখুন" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;border-radius:6px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:13px;text-decoration:none;">🖼️</a>`
+            ? `<a href="https://drive.google.com/file/d/${imgId}/view" onclick="openMemoImageInline(event, '${imgId}', '${safeMno}')" title="মেমো #${translateToBengaliDigits(safeMno)} ছবি পাশে দেখুন" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;border-radius:6px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:13px;text-decoration:none;">🖼️</a>`
             : '<span style="color:#cbd5e1;">—</span>';
         html += `
         <tr data-qty="${qVal}" data-amt="${aVal}">
@@ -690,6 +691,45 @@ function renderMemoDraftTable() {
     }
     tbody.innerHTML = html;
     updateMemoDraftSelectionSum();
+}
+
+// ডান পাশের ইনলাইন প্যানেলে একই ট্যাবে মেমোর ছবি প্রদর্শন করে
+let memoImagePaneExpanded = false;
+function openMemoImageInline(ev, fileId, memoNo) {
+    if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+    }
+    const pane = document.getElementById('memoInlineImagePane');
+    const frame = document.getElementById('memoInlineImageFrame');
+    const title = document.getElementById('memoInlineImageTitle');
+    const driveLink = document.getElementById('memoInlineImageDriveLink');
+    if (!pane || !frame) return;
+
+    if (title) title.innerText = `🖼️ মেমো #${translateToBengaliDigits(memoNo || '')}`;
+    if (driveLink) driveLink.href = `https://drive.google.com/file/d/${fileId}/view`;
+    frame.src = `https://drive.google.com/file/d/${fileId}/preview`;
+    pane.style.display = 'flex';
+}
+
+// ডান পাশের ছবির প্যানেলটি বড় (৬৮০px) ও ছোট (৩৬০px) করার টগল ফাংশন
+function toggleMemoImagePaneSize() {
+    const pane = document.getElementById('memoInlineImagePane');
+    const frame = document.getElementById('memoInlineImageFrame');
+    const btn = document.getElementById('memoInlineImageExpandBtn');
+    if (!pane || !frame) return;
+    memoImagePaneExpanded = !memoImagePaneExpanded;
+    pane.style.flex = memoImagePaneExpanded ? '0 0 650px' : '0 0 360px';
+    frame.style.height = memoImagePaneExpanded ? '76vh' : '500px';
+    if (btn) btn.innerText = memoImagePaneExpanded ? '⤡ ছোট করুন' : '⤢ বড় করুন';
+}
+
+// ডান পাশের ছবির প্যানেলটি বন্ধ করে
+function closeMemoImageInline() {
+    const pane = document.getElementById('memoInlineImagePane');
+    const frame = document.getElementById('memoInlineImageFrame');
+    if (pane) pane.style.display = 'none';
+    if (frame) frame.src = 'about:blank';
 }
 
 function updateMemoDraftSelectionSum() {

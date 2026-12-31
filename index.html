@@ -1024,31 +1024,54 @@
                             style="overflow-y: auto; max-height: 190px; border: 1px solid #e2e8f0; border-radius: 7px; padding: 4px; display: flex; flex-direction: column; gap: 2px;">
                         </div>
                     </div>
-                    <div class="table-wrapper master-table-wrap" style="width: fit-content; max-width: 100%;">
-                        <table id="memoDraftTable" class="master-report-table" style="width: auto;">
-                            <thead>
-                                <tr>
-                                    <th style="text-align: center;">তারিখ</th>
-                                    <th id="thMemoNoFilter" onclick="openMemoColFilter(event, 'memo_no')"
-                                        style="text-align: center; cursor: pointer; user-select: none;"
-                                        title="মেমো নং ফিল্টার ও সাজানো">মেমো নং ▾</th>
-                                    <th id="thMemoPartyFilter" onclick="openMemoColFilter(event, 'party_name')"
-                                        style="cursor: pointer; user-select: none;"
-                                        title="একক পার্টির নাম ফিল্টার করুন">পার্টির নাম ▾</th>
-                                    <th>ঠিকানা</th>
-                                    <th>বিবরণ</th>
-                                    <th>কাপড়</th>
-                                    <th style="text-align: center;">সাইজ</th>
-                                    <th>মডেল নং</th>
-                                    <th style="text-align: right;">পরিমাণ</th>
-                                    <th style="text-align: right;">দর</th>
-                                    <th style="text-align: right;">টাকা</th>
-                                    <th style="text-align: center;">ছবি</th>
-                                    <th class="memo-draft-action-col" style="text-align: center;">অ্যাকশন</th>
-                                </tr>
-                            </thead>
-                            <tbody id="memoDraftTableBody"></tbody>
-                        </table>
+                    <div id="memoDraftSplitWrap" style="display: flex; align-items: flex-start; gap: 14px; width: 100%;">
+                        <div class="table-wrapper master-table-wrap" style="flex: 1 1 auto; min-width: 0; width: fit-content; max-width: 100%;">
+                            <table id="memoDraftTable" class="master-report-table" style="width: auto;">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align: center;">তারিখ</th>
+                                        <th id="thMemoNoFilter" onclick="openMemoColFilter(event, 'memo_no')"
+                                            style="text-align: center; cursor: pointer; user-select: none;"
+                                            title="মেমো নং ফিল্টার ও সাজানো">মেমো নং ▾</th>
+                                        <th id="thMemoPartyFilter" onclick="openMemoColFilter(event, 'party_name')"
+                                            style="cursor: pointer; user-select: none;"
+                                            title="একক পার্টির নাম ফিল্টার করুন">পার্টির নাম ▾</th>
+                                        <th>ঠিকানা</th>
+                                        <th>বিবরণ</th>
+                                        <th>কাপড়</th>
+                                        <th style="text-align: center;">সাইজ</th>
+                                        <th>মডেল নং</th>
+                                        <th style="text-align: right;">পরিমাণ</th>
+                                        <th style="text-align: right;">দর</th>
+                                        <th style="text-align: right;">টাকা</th>
+                                        <th style="text-align: center;">ছবি</th>
+                                        <th class="memo-draft-action-col" style="text-align: center;">অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="memoDraftTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="memoInlineImagePane" class="all-bills-filters"
+                            style="display: none; flex: 0 0 360px; position: sticky; top: 12px; background: #ffffff; border: 2px solid #059669; border-radius: 12px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14); overflow: hidden; flex-direction: column;">
+                            <div
+                                style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; background: #ecfdf5; border-bottom: 1.5px solid #a7f3d0;">
+                                <span id="memoInlineImageTitle"
+                                    style="font-size: 12.5px; font-weight: 900; color: #065f46; white-space: nowrap;">🖼️ মেমো ছবি</span>
+                                <div style="display: inline-flex; align-items: center; gap: 5px;">
+                                    <button type="button" id="memoInlineImageExpandBtn" onclick="toggleMemoImagePaneSize()"
+                                        title="বড় বা ছোট করুন"
+                                        style="padding: 3px 8px; border: 1px solid #059669; background: #ffffff; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">⤢ বড় করুন</button>
+                                    <a id="memoInlineImageDriveLink" href="#" target="_blank" rel="noopener noreferrer"
+                                        title="Google Drive-এ খুলুন"
+                                        style="padding: 3px 8px; border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 6px; font-size: 11px; font-weight: 800; text-decoration: none;">↗ Drive</a>
+                                    <button type="button" onclick="closeMemoImageInline()" title="বন্ধ করুন"
+                                        style="width: 24px; height: 24px; border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 6px; font-size: 14px; font-weight: 900; cursor: pointer; line-height: 1;">&times;</button>
+                                </div>
+                            </div>
+                            <iframe id="memoInlineImageFrame" src="about:blank"
+                                style="width: 100%; height: 500px; border: none; background: #f8fafc;"
+                                allow="autoplay"></iframe>
+                        </div>
                     </div>
                 </div>
                 <div class="print-signature-footer">
@@ -1255,7 +1278,7 @@
     </div>
 
     <script src="js/core.js"></script>
-    <script src="js/memo.js?v=1001_1200_img2"></script>
+    <script src="js/memo.js?v=1001_1200_img3"></script>
     <script src="js/ocr.js"></script>
     <script src="js/notes.js"></script>
 
