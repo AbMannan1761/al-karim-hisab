@@ -36,7 +36,8 @@ const MEMO_DRAFT_COLUMNS = [
     { idx: 9, label: 'পরিমাণ' },
     { idx: 10, label: 'দর' },
     { idx: 11, label: 'টাকা' },
-    { idx: 12, label: 'ছবি' }
+    { idx: 12, label: 'ছবি' },
+    { idx: 13, label: 'চেক' }
 ];
 let memoHiddenCols = (() => {
     try { return JSON.parse(localStorage.getItem(MEMO_HIDDEN_COLS_KEY) || '[]'); } catch (e) { return []; }
@@ -626,7 +627,7 @@ function renderMemoDraftTable() {
     }
 
     if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো মেমো পাওয়া যায়নি</td></tr>';
         updateMemoDraftSelectionSum();
         return;
     }
@@ -642,8 +643,9 @@ function renderMemoDraftTable() {
         const imgCell = imgId
             ? `<a href="https://drive.google.com/file/d/${imgId}/view" onclick="openMemoImageInline(event, '${imgId}', '${safeMno}')" title="মেমো #${translateToBengaliDigits(safeMno)} ছবি পাশে দেখুন" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;border-radius:6px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:13px;text-decoration:none;">🖼️</a>`
             : '<span style="color:#cbd5e1;">—</span>';
+        const isChecked = !!r.checked;
         html += `
-        <tr data-qty="${qVal}" data-amt="${aVal}">
+        <tr data-qty="${qVal}" data-amt="${aVal}" style="${isChecked ? 'background:#f0fdf4;' : ''}">
             <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.date || '')}</td>
             <td style="text-align:center;font-weight:700;">${translateToBengaliDigits(r.memo_no || '')}</td>
             <td style="font-weight:700;white-space:nowrap;">${formatPartyName(r.party_name || '')}</td>
@@ -656,6 +658,9 @@ function renderMemoDraftTable() {
             <td style="text-align:right;white-space:nowrap;">${formatNumberBengali(cleanNum(r.rate))}</td>
             <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(aVal)}</td>
             <td style="text-align:center;white-space:nowrap;">${imgCell}</td>
+            <td style="text-align:center;white-space:nowrap;">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="toggleMemoRowChecked(event, ${r._idx})" title="${isChecked ? 'চেক করা হয়েছে' : 'চেক করতে ক্লিক করুন'}" style="width:16px;height:16px;accent-color:#059669;cursor:pointer;vertical-align:middle;">
+            </td>
             <td class="memo-draft-action-col" style="text-align:center;white-space:nowrap;">
                 <button onclick="editMemoDraftRow(${r._idx})" class="btn-action-icon edit" title="এডিট">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -687,6 +692,7 @@ function renderMemoDraftTable() {
                     <td style="background:#ffffff !important;"></td>
                     <td style="background:#ffffff !important;text-align:right;font-weight:900;color:#000000 !important;white-space:nowrap;"><span style="${hl}">${formatNumberBengali(gAmt, true)}</span></td>
                     <td style="background:#ffffff !important;"></td>
+                    <td style="background:#ffffff !important;"></td>
                     <td class="memo-draft-action-col" style="background:#ffffff !important;"></td>
                 </tr>`;
             }
@@ -694,6 +700,19 @@ function renderMemoDraftTable() {
     }
     tbody.innerHTML = html;
     updateMemoDraftSelectionSum();
+}
+
+// সারির 'চেক' (চেক ভার্সন) টিক চিহ্ন অন/অফ করে এবং ব্রাউজারে স্থায়ীভাবে সেভ রাখে
+function toggleMemoRowChecked(ev, idx) {
+    if (ev) ev.stopPropagation();
+    const row = memoDraftData[idx];
+    if (!row) return;
+    row.checked = !!(ev?.target ? ev.target.checked : !row.checked);
+    saveMemoDraftToStorage();
+    const tr = ev?.target?.closest('tr');
+    if (tr) {
+        tr.style.background = row.checked ? '#f0fdf4' : '';
+    }
 }
 
 // ডান পাশের ইনলাইন প্যানেলে একই ট্যাবে মেমোর ছবি প্রদর্শন করে
