@@ -203,20 +203,63 @@ async function ensureMemoDraftDataLoaded() {
         if (changedHd) saveMemoDraftToStorage();
         localStorage.setItem('al_karim_memo_835_hd_clarify_v1', '1');
     }
+
+    // মেমো ৯৫১ (যা আগে PDF-এ ছিল না) একবার লোড করে localStorage-এ যুক্ত করা হয়
+    if (!localStorage.getItem('al_karim_memo_951_merged_v1')) {
+        try {
+            if (!memoDraftData.some(r => String(r.memo_no || '').trim() === '951')) {
+                const res951 = await fetch('./data/memo_draft_951_1000.json?v=' + Date.now());
+                if (res951.ok) {
+                    const list951 = await res951.json();
+                    const only951 = list951.filter(r => String(r.memo_no || '').trim() === '951');
+                    if (only951.length) {
+                        memoDraftData = [...memoDraftData, ...only951];
+                        saveMemoDraftToStorage();
+                    }
+                }
+            }
+            localStorage.setItem('al_karim_memo_951_merged_v1', '1');
+        } catch (e) { console.error(e); }
+    }
+
+    // নতুন মেমো খাতা ১০০১–১২০০ (memo_draft_1001_1200.json) একবার লোড করে localStorage-এ যুক্ত করা হয়
+    if (!localStorage.getItem('al_karim_memo_1001_1200_merged_v1')) {
+        try {
+            const res4 = await fetch('./data/memo_draft_1001_1200.json?v=' + Date.now());
+            if (res4.ok) {
+                const batch4 = await res4.json();
+                const existingNos = new Set(memoDraftData.map(r => String(r.memo_no || '').trim()));
+                const newRows = batch4.filter(r => !existingNos.has(String(r.memo_no || '').trim()));
+                if (newRows.length) {
+                    memoDraftData = [...newRows, ...memoDraftData];
+                    saveMemoDraftToStorage();
+                }
+                localStorage.setItem('al_karim_memo_1001_1200_merged_v1', '1');
+            }
+        } catch (e) { console.error(e); }
+    }
 }
 
 function updateMemoDraftViewTitle() {
     const batchVal = (document.getElementById('memoDraftBatchFilter')?.value || '').trim();
     const titleEl = document.getElementById('memoDraftViewTitle');
     if (!titleEl) return;
-    if (batchVal === '951_1000') {
+    if (batchVal === '1151_1200') {
+        titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ১১৫১–১২০০)';
+    } else if (batchVal === '1101_1150') {
+        titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ১১০১–১১৫০)';
+    } else if (batchVal === '1051_1100') {
+        titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ১০৫১–১১০০)';
+    } else if (batchVal === '1001_1050') {
+        titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ১০০১–১০৫০)';
+    } else if (batchVal === '951_1000') {
         titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ৯৫১–১০০০)';
     } else if (batchVal === '901_950') {
         titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ৯০১–৯৫০)';
     } else if (batchVal === '835_900') {
         titleEl.innerText = 'ক্যাশ মেমো খাতা (মেমো ৮৩৫–৯০০)';
     } else {
-        titleEl.innerText = 'ক্যাশ মেমো খাতা (সব: ৮৩৫–১০০০)';
+        titleEl.innerText = 'ক্যাশ মেমো খাতা (সব: ৮৩৫–১২০০)';
     }
 }
 
@@ -243,15 +286,63 @@ function renderMemoBooksGrid() {
     // প্রতিটি খাতার কনফিগারেশন ও ফিল্টার শর্ত (filterFn)
     const books = [
         {
+            key: '1151_1200',
+            title: 'মেমো খাতা: ১১৫১–১২০০',
+            subtitle: 'ক্যাশ মেমো ১১৫১ থেকে ১২০০',
+            statusText: 'খসড়া (Draft) — যাচাই চলছে',
+            statusBg: '#fef3c7',
+            statusColor: '#92400e',
+            statusBorder: '#fcd34d',
+            accent: '#d97706',
+            note: 'নতুন ছবি থেকে তৈরি খসড়া তালিকা',
+            filterFn: m => m >= 1151 && m <= 1200
+        },
+        {
+            key: '1101_1150',
+            title: 'মেমো খাতা: ১১০১–১১৫০',
+            subtitle: 'ক্যাশ মেমো ১১০১ থেকে ১১৫০',
+            statusText: 'খসড়া (Draft) — যাচাই চলছে',
+            statusBg: '#fef3c7',
+            statusColor: '#92400e',
+            statusBorder: '#fcd34d',
+            accent: '#d97706',
+            note: '১১২৬ নম্বর মেমো ছবিতে ছিল না',
+            filterFn: m => m >= 1101 && m <= 1150
+        },
+        {
+            key: '1051_1100',
+            title: 'মেমো খাতা: ১০৫১–১১০০',
+            subtitle: 'ক্যাশ মেমো ১০৫১ থেকে ১১০০',
+            statusText: 'খসড়া (Draft) — যাচাই চলছে',
+            statusBg: '#fef3c7',
+            statusColor: '#92400e',
+            statusBorder: '#fcd34d',
+            accent: '#d97706',
+            note: 'নতুন ছবি থেকে তৈরি খসড়া তালিকা',
+            filterFn: m => m >= 1051 && m <= 1100
+        },
+        {
+            key: '1001_1050',
+            title: 'মেমো খাতা: ১০০১–১০৫০',
+            subtitle: 'ক্যাশ মেমো ১০০১ থেকে ১০৫০',
+            statusText: 'খসড়া (Draft) — যাচাই চলছে',
+            statusBg: '#fef3c7',
+            statusColor: '#92400e',
+            statusBorder: '#fcd34d',
+            accent: '#d97706',
+            note: 'নতুন ছবি থেকে তৈরি খসড়া তালিকা',
+            filterFn: m => m >= 1001 && m <= 1050
+        },
+        {
             key: '951_1000',
             title: 'মেমো খাতা: ৯৫১–১০০০',
-            subtitle: 'ক্যাশ মেমো ৯৫২ থেকে ১০০০',
+            subtitle: 'ক্যাশ মেমো ৯৫১ থেকে ১০০০',
             statusText: 'মূল ডাটাবেজে যুক্ত (৯৫২–১০০০)',
             statusBg: '#dcfce7',
             statusColor: '#166534',
             statusBorder: '#86efac',
             accent: '#059669',
-            note: '৯৫১ নম্বর পাতা PDF-এ ছিল না',
+            note: '৯৫১ নম্বর মেমো নতুন যুক্ত হয়েছে',
             filterFn: m => m >= 951 && m <= 1000
         },
         {
@@ -281,7 +372,7 @@ function renderMemoBooksGrid() {
         {
             key: '',
             title: 'সব মেমো খাতা একসাথে',
-            subtitle: 'মেমো ৮৩৫ থেকে ১০০০ (সমন্বিত)',
+            subtitle: 'মেমো ৮৩৫ থেকে ১২০০ (সমন্বিত)',
             statusText: 'সব খাতা',
             statusBg: '#e0f2fe',
             statusColor: '#075985',
@@ -495,6 +586,10 @@ function renderMemoDraftTable() {
         if (batchFilter === '835_900' && !((mNum >= 835 && mNum <= 900) || mNum === 1230 || mNum === 1231)) return false;
         if (batchFilter === '901_950' && (mNum < 901 || mNum > 950)) return false;
         if (batchFilter === '951_1000' && (mNum < 951 || mNum > 1000)) return false;
+        if (batchFilter === '1001_1050' && (mNum < 1001 || mNum > 1050)) return false;
+        if (batchFilter === '1051_1100' && (mNum < 1051 || mNum > 1100)) return false;
+        if (batchFilter === '1101_1150' && (mNum < 1101 || mNum > 1150)) return false;
+        if (batchFilter === '1151_1200' && (mNum < 1151 || mNum > 1200)) return false;
         if (partyFilter && r.party_name !== partyFilter) return false;
         if (memoColFilterState.memo_no && !memoColFilterState.memo_no.has(String(r.memo_no || '').trim())) return false;
         if (memoColFilterState.party_name && !memoColFilterState.party_name.has(String(r.party_name || '').trim())) return false;

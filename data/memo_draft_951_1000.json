@@ -1337,5 +1337,18 @@
     "amount": 11300,
     "fabric": "OP কাবলী",
     "size": "১৪/৩৬"
+  },
+  {
+    "memo_no": "951",
+    "date": "27/10/2026",
+    "party_name": "ঝলক গাঃ",
+    "address": "হুবেগল(?)",
+    "description": "B+K+Poket",
+    "fabric": "ফতুয়া",
+    "size": "৪০/৪৪",
+    "model": "F360",
+    "qty": 127,
+    "rate": 40,
+    "amount": 5080
   }
 ]
