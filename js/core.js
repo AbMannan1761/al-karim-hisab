@@ -295,6 +295,29 @@ function resetAllBillsFilters() {
     }
 }
 
+// গ্রাহকের নাম মূল গ্রাহক তালিকায় যাচাইকৃতভাবে এন্ট্রি আছে কিনা পরীক্ষা করে; না থাকলে নিচে লাল দাগ দেখায়
+function isRegisteredClientName(name) {
+    const raw = String(name || '').trim();
+    if (!raw || !Array.isArray(indexData) || !indexData.length) return false;
+    const clean = s => String(s || '').replace(/^\d+\.\s*/, '').replace(/[().?\s]/g, '').toLowerCase();
+    const target = clean(raw);
+    const found = indexData.find(c => {
+        const p = String(c.party_name || '').trim();
+        return p === raw || clean(p) === target;
+    });
+    if (!found) return false;
+    if (found.show_in_index === false && String(found.notes || '').includes('স্বয়ংক্রিয়ভাবে যুক্ত')) {
+        return false;
+    }
+    return true;
+}
+
+function renderPartyNameWithAlert(displayName, rawName) {
+    const nameToCheck = rawName !== undefined ? rawName : displayName;
+    if (isRegisteredClientName(nameToCheck)) return displayName;
+    return `<span title="গ্রাহক হিসেবে এখনো এন্ট্রি/যাচাই হয়নি বা মিল পাওয়া যায়নি" style="color:#dc2626;border-bottom:2.5px solid #dc2626;padding-bottom:1px;font-weight:800;">${displayName}</span>`;
+}
+
 function renderAllBillsTable() {
     const tbody = document.getElementById('allBillsTableBody');
     const badge = document.getElementById('allBillsSummaryBadge');
@@ -369,7 +392,7 @@ function renderAllBillsTable() {
         return `
         <tr data-bill="${safeBill}" data-img="${imgId || ''}" onclick="onAllBillsRowClick(event, '${imgId}', '${safeBill}')" style="cursor:pointer;">
             <td>${translateToBengaliDigits(i + 1)}</td>
-            <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="event.stopPropagation(); openClientByName('${r.clientName.replace(/'/g, "\\'")}')">${r.clientName}</td>
+            <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="event.stopPropagation(); openClientByName('${r.clientName.replace(/'/g, "\\'")}')">${renderPartyNameWithAlert(r.clientName)}</td>
             <td style="white-space:nowrap;">${translateToBengaliDigits(r.dateFmt)}</td>
             <td>${r.details}</td>
             <td>${r.fabric}</td>
@@ -686,7 +709,7 @@ function renderAllCreditsTable() {
     tbody.innerHTML = rows.map((r, i) => `
         <tr>
             <td style="text-align:center;">${translateToBengaliDigits(i + 1)}</td>
-            <td style="font-weight:700;color:#059669;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${r.clientName.replace(/'/g, "\\'")}')">${r.clientName}</td>
+            <td style="font-weight:700;color:#059669;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${r.clientName.replace(/'/g, "\\'")}')">${renderPartyNameWithAlert(r.clientName)}</td>
             <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.dateFmt)}</td>
             <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(r.amount)}</td>
             <td>${r.remarks}</td>
@@ -825,7 +848,7 @@ function renderAllSummaryTable() {
         return `
         <tr style="${isChecked ? '' : 'opacity:0.62;background:#f8fafc;'}">
             <td style="text-align:center;">${translateToBengaliDigits(i + 1)}</td>
-            <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${safeName}')">${r.party_name}</td>
+            <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${safeName}')">${renderPartyNameWithAlert(r.party_name)}</td>
             <td>${r.address}</td>
             <td style="text-align:right;font-weight:600;white-space:nowrap;">${formatNumberBengali(r.sales)}</td>
             <td style="text-align:right;font-weight:700;color:#059669;white-space:nowrap;">${formatNumberBengali(r.paid)}</td>
@@ -1429,7 +1452,7 @@ function renderClientList(list) {
         tr.className = 'client-row';
         tr.innerHTML = `
             <td style="font-weight: 600; color: var(--text-muted); text-align: center;">${translateToBengaliDigits(index + 1)}</td>
-            <td style="font-weight: 600;" title="${displayName}">${displayName}</td>
+            <td style="font-weight: 600;" title="${displayName}">${renderPartyNameWithAlert(displayName, client.party_name)}</td>
             <td title="${client.address || ''}">${client.address || ''}</td>
         `;
         tr.addEventListener('click', () => selectClient(client, tr));

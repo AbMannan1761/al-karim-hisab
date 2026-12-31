@@ -783,7 +783,7 @@ function renderMemoDraftTable() {
         <tr data-qty="${qVal}" data-amt="${aVal}" data-memo="${safeMno}" data-img="${imgId || ''}" onclick="onMemoDraftRowClick(event, this)" style="cursor:pointer;${rowBg}">
             <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.date || '')}</td>
             <td style="text-align:center;font-weight:700;">${translateToBengaliDigits(r.memo_no || '')}${cancelBadge}</td>
-            <td style="font-weight:700;white-space:nowrap;">${formatPartyName(r.party_name || '')}</td>
+            <td style="font-weight:700;white-space:nowrap;">${typeof renderPartyNameWithAlert === 'function' ? renderPartyNameWithAlert(formatPartyName(r.party_name || ''), r.party_name || '') : formatPartyName(r.party_name || '')}</td>
             <td>${r.address || ''}</td>
             <td>${r.description || ''}</td>
             <td>${r.fabric || ''}</td>
