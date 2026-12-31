@@ -765,8 +765,24 @@ function onMemoDraftRowClick(ev, tr) {
     if (!tr) return;
     const imgId = tr.dataset.img || '';
     const memoNo = tr.dataset.memo || '';
-    if (imgId) {
-        openMemoImageInline(null, imgId, memoNo);
+    openMemoImageInline(null, imgId, memoNo);
+}
+
+// '🖼️ মেমো ছবি' বাটনে ক্লিক করলে ডান পাশের ছবির প্যানেলটি ওপেন বা বন্ধ হয়
+function toggleMemoImagePanel() {
+    const pane = document.getElementById('memoInlineImagePane');
+    if (!pane) return;
+    if (pane.style.display === 'flex') {
+        closeMemoImageInline();
+        return;
+    }
+    const targetTr = document.querySelector('#memoDraftTableBody tr.row-selected[data-memo]')
+        || document.querySelector('#memoDraftTableBody tr[data-img]:not([data-img=""])')
+        || document.querySelector('#memoDraftTableBody tr[data-memo]');
+    if (targetTr) {
+        openMemoImageInline(null, targetTr.dataset.img || '', targetTr.dataset.memo || '');
+    } else {
+        openMemoImageInline(null, '', '');
     }
 }
 
@@ -839,17 +855,31 @@ function openInlineMemoImageInPane(prefix, ev, fileId, memoNo) {
     }
     const st = inlineImagePaneStates[prefix];
     const pane = document.getElementById(`${prefix}InlineImagePane`);
+    const frame = document.getElementById(`${prefix}InlineImageFrame`);
+    const emptyMsg = document.getElementById(`${prefix}InlineImageEmptyMsg`);
     const title = document.getElementById(`${prefix}InlineImageTitle`);
     if (!pane || !st) return;
 
     const key = String(memoNo || '').trim();
     st.memoNo = key;
-    st.origId = fileId;
+    st.origId = fileId || '';
     st.scannedId = memoScannedImageMap[key] || '';
     if (st.mode === 'scanned' && !st.scannedId) st.mode = 'orig';
 
-    if (title) title.innerText = `🖼️ মেমো #${translateToBengaliDigits(key)}`;
-    _applyPaneImageSrc(prefix);
+    if (title) title.innerText = key ? `🖼️ মেমো #${translateToBengaliDigits(key)}` : '🖼️ মেমো ছবি';
+    if (!st.origId) {
+        if (frame) { frame.style.display = 'none'; frame.src = 'about:blank'; }
+        if (emptyMsg) {
+            emptyMsg.style.display = 'block';
+            emptyMsg.innerText = key
+                ? `মেমো #${translateToBengaliDigits(key)}-এর আলাদা ছবি Google Drive-এ পাওয়া যায়নি (৯৫৬–১০০০ মেমোগুলো মূল PDF-এ রয়েছে)।`
+                : 'ছবি দেখতে টেবিলের যেকোনো মেমো সারিতে ক্লিক করুন।';
+        }
+    } else {
+        if (emptyMsg) emptyMsg.style.display = 'none';
+        if (frame) frame.style.display = 'block';
+        _applyPaneImageSrc(prefix);
+    }
     pane.style.display = 'flex';
 }
 
