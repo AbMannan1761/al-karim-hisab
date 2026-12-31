@@ -207,26 +207,23 @@ async function ensureMemoDraftDataLoaded() {
         localStorage.setItem('al_karim_memo_835_hd_clarify_v1', '1');
     }
 
-    // মেমো ৯৫১ (যা আগে PDF-এ ছিল না) একবার লোড করে localStorage-এ যুক্ত করা হয়
-    if (!localStorage.getItem('al_karim_memo_951_merged_v1')) {
+    // মেমো ৯৫১ (যা আগে PDF-এ ছিল না) না থাকলে লোড করে localStorage-এ যুক্ত করা হয়
+    if (!memoDraftData.some(r => String(r.memo_no || '').trim() === '951')) {
         try {
-            if (!memoDraftData.some(r => String(r.memo_no || '').trim() === '951')) {
-                const res951 = await fetch('./data/memo_draft_951_1000.json?v=' + Date.now());
-                if (res951.ok) {
-                    const list951 = await res951.json();
-                    const only951 = list951.filter(r => String(r.memo_no || '').trim() === '951');
-                    if (only951.length) {
-                        memoDraftData = [...memoDraftData, ...only951];
-                        saveMemoDraftToStorage();
-                    }
+            const res951 = await fetch('./data/memo_draft_951_1000.json?v=' + Date.now());
+            if (res951.ok) {
+                const list951 = await res951.json();
+                const only951 = list951.filter(r => String(r.memo_no || '').trim() === '951');
+                if (only951.length) {
+                    memoDraftData = [...memoDraftData, ...only951];
+                    saveMemoDraftToStorage();
                 }
             }
-            localStorage.setItem('al_karim_memo_951_merged_v1', '1');
         } catch (e) { console.error(e); }
     }
 
-    // নতুন মেমো খাতা ১০০১–১২০০ (memo_draft_1001_1200.json) একবার লোড করে localStorage-এ যুক্ত করা হয়
-    if (!localStorage.getItem('al_karim_memo_1001_1200_merged_v1')) {
+    // নতুন মেমো খাতা ১০০১–১২০০ (memo_draft_1001_1200.json) না থাকলে লোড করে localStorage-এ যুক্ত করা হয়
+    if (!memoDraftData.some(r => parseInt(r.memo_no, 10) >= 1001 && parseInt(r.memo_no, 10) <= 1200)) {
         try {
             const res4 = await fetch('./data/memo_draft_1001_1200.json?v=' + Date.now());
             if (res4.ok) {
@@ -237,7 +234,6 @@ async function ensureMemoDraftDataLoaded() {
                     memoDraftData = [...newRows, ...memoDraftData];
                     saveMemoDraftToStorage();
                 }
-                localStorage.setItem('al_karim_memo_1001_1200_merged_v1', '1');
             }
         } catch (e) { console.error(e); }
     }

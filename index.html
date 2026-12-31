@@ -744,7 +744,8 @@
                     <div
                         style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <button type="button" id="commentsCenterToggleBtn" onclick="toggleCommentsCenterBody()" title="ক্লিক করে কমেন্ট প্যানেল গুটান বা খুলুন"
+                            <button type="button" id="commentsCenterToggleBtn" onclick="toggleCommentsCenterBody()"
+                                title="ক্লিক করে কমেন্ট প্যানেল গুটান বা খুলুন"
                                 style="display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; background: linear-gradient(135deg, #fef3c7, #fde68a); border: 2px solid #f59e0b; color: #78350f; border-radius: 10px; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);">
                                 <span>📝 কমেন্ট ও নোট সেন্টার</span>
                                 <span id="commentsCenterArrow" style="font-size: 13px;">▴</span>
@@ -767,62 +768,62 @@
 
                     <div id="allCommentsBody" style="display: block;">
 
-                    <div
-                        style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 10px; margin-bottom: 12px; align-items: center;">
-                        <input type="text" id="ccNoteRefInput" class="form-control"
-                            placeholder="পার্টি / মেমো নং (ঐচ্ছিক)"
-                            style="width: 180px; padding: 7px 10px; font-size: 12px; background: #fff;">
-                        <input type="text" id="ccNoteInput" class="form-control"
-                            placeholder="নতুন নোট বা সমস্যা লিখে রাখুন (অথবা 🎤 ভয়েস ব্যবহার করুন)..."
-                            style="flex: 1; min-width: 220px; padding: 7px 10px; font-size: 12.5px; background: #fff;"
-                            onkeydown="if(event.key==='Enter'){saveQuickNote('center');}">
-                        <button type="button" id="ccVoiceNoteBtn"
-                            onclick="startVoiceNote('ccNoteInput', 'ccVoiceNoteBtn')"
-                            style="padding: 7px 12px; border: 1.5px solid #f59e0b; background: #fef3c7; color: #92400e; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;">🎤
-                            ভয়েস</button>
-                        <button type="button" onclick="saveQuickNote('center')"
-                            style="padding: 7px 14px; border: none; background: #059669; color: #fff; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;">+
-                            নোট সেভ করুন</button>
-                    </div>
-
-                    <div
-                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 12px;">
-                        <div>
-                            <label
-                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
-                            <input type="text" id="allCommentsSearch" oninput="renderAllCommentsView()"
-                                placeholder="পার্টি, মেমো বা কমেন্ট খুঁজুন..."
-                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px;">
+                        <div
+                            style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 10px; margin-bottom: 12px; align-items: center;">
+                            <input type="text" id="ccNoteRefInput" class="form-control"
+                                placeholder="পার্টি / মেমো নং (ঐচ্ছিক)"
+                                style="width: 180px; padding: 7px 10px; font-size: 12px; background: #fff;">
+                            <input type="text" id="ccNoteInput" class="form-control"
+                                placeholder="নতুন নোট বা সমস্যা লিখে রাখুন (অথবা 🎤 ভয়েস ব্যবহার করুন)..."
+                                style="flex: 1; min-width: 220px; padding: 7px 10px; font-size: 12.5px; background: #fff;"
+                                onkeydown="if(event.key==='Enter'){saveQuickNote('center');}">
+                            <button type="button" id="ccVoiceNoteBtn"
+                                onclick="startVoiceNote('ccNoteInput', 'ccVoiceNoteBtn')"
+                                style="padding: 7px 12px; border: 1.5px solid #f59e0b; background: #fef3c7; color: #92400e; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;">🎤
+                                ভয়েস</button>
+                            <button type="button" onclick="saveQuickNote('center')"
+                                style="padding: 7px 14px; border: none; background: #059669; color: #fff; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;">+
+                                নোট সেভ করুন</button>
                         </div>
-                        <div>
-                            <label
-                                style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">কমেন্টের
-                                ধরন</label>
-                            <select id="allCommentsTypeFilter" onchange="renderAllCommentsView()"
-                                style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; background: #fff;">
-                                <option value="">সব কমেন্ট ও নোট</option>
-                                <option value="note">📌 আমার নোটসমূহ</option>
-                                <option value="debit">📄 বিলের মন্তব্য</option>
-                                <option value="credit">💰 জমার মন্তব্য</option>
-                                <option value="client">👤 গ্রাহকের নোট</option>
-                            </select>
-                        </div>
-                    </div>
 
-                    <div class="table-wrapper master-table-wrap" style="max-width: 1060px;">
-                        <table class="master-report-table">
-                            <thead>
-                                <tr>
-                                    <th style="width: 48px; text-align: center;">নং</th>
-                                    <th style="width: 135px;">ধরন</th>
-                                    <th>পার্টি / রেফারেন্স</th>
-                                    <th style="width: 100px;">তারিখ</th>
-                                    <th>কমেন্ট / নোট</th>
-                                </tr>
-                            </thead>
-                            <tbody id="allCommentsTableBody"></tbody>
-                        </table>
-                    </div>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 12px;">
+                            <div>
+                                <label
+                                    style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">খুঁজুন</label>
+                                <input type="text" id="allCommentsSearch" oninput="renderAllCommentsView()"
+                                    placeholder="পার্টি, মেমো বা কমেন্ট খুঁজুন..."
+                                    style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px;">
+                            </div>
+                            <div>
+                                <label
+                                    style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">কমেন্টের
+                                    ধরন</label>
+                                <select id="allCommentsTypeFilter" onchange="renderAllCommentsView()"
+                                    style="width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; background: #fff;">
+                                    <option value="">সব কমেন্ট ও নোট</option>
+                                    <option value="note">📌 আমার নোটসমূহ</option>
+                                    <option value="debit">📄 বিলের মন্তব্য</option>
+                                    <option value="credit">💰 জমার মন্তব্য</option>
+                                    <option value="client">👤 গ্রাহকের নোট</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-wrapper master-table-wrap" style="max-width: 1060px;">
+                            <table class="master-report-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 48px; text-align: center;">নং</th>
+                                        <th style="width: 135px;">ধরন</th>
+                                        <th>পার্টি / রেফারেন্স</th>
+                                        <th style="width: 100px;">তারিখ</th>
+                                        <th>কমেন্ট / নোট</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allCommentsTableBody"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1024,8 +1025,10 @@
                             style="overflow-y: auto; max-height: 190px; border: 1px solid #e2e8f0; border-radius: 7px; padding: 4px; display: flex; flex-direction: column; gap: 2px;">
                         </div>
                     </div>
-                    <div id="memoDraftSplitWrap" style="display: flex; align-items: flex-start; gap: 14px; width: 100%;">
-                        <div class="table-wrapper master-table-wrap" style="flex: 1 1 auto; min-width: 0; width: fit-content; max-width: 100%;">
+                    <div id="memoDraftSplitWrap"
+                        style="display: flex; align-items: flex-start; gap: 14px; width: 100%;">
+                        <div class="table-wrapper master-table-wrap"
+                            style="flex: 0 1 auto; min-width: 0; width: fit-content; max-width: 100%;">
                             <table id="memoDraftTable" class="master-report-table" style="width: auto;">
                                 <thead>
                                     <tr>
@@ -1056,14 +1059,17 @@
                             <div
                                 style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; background: #ecfdf5; border-bottom: 1.5px solid #a7f3d0;">
                                 <span id="memoInlineImageTitle"
-                                    style="font-size: 12.5px; font-weight: 900; color: #065f46; white-space: nowrap;">🖼️ মেমো ছবি</span>
+                                    style="font-size: 12.5px; font-weight: 900; color: #065f46; white-space: nowrap;">🖼️
+                                    মেমো ছবি</span>
                                 <div style="display: inline-flex; align-items: center; gap: 5px;">
-                                    <button type="button" id="memoInlineImageExpandBtn" onclick="toggleMemoImagePaneSize()"
-                                        title="বড় বা ছোট করুন"
-                                        style="padding: 3px 8px; border: 1px solid #059669; background: #ffffff; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">⤢ বড় করুন</button>
+                                    <button type="button" id="memoInlineImageExpandBtn"
+                                        onclick="toggleMemoImagePaneSize()" title="বড় বা ছোট করুন"
+                                        style="padding: 3px 8px; border: 1px solid #059669; background: #ffffff; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;">⤢
+                                        বড় করুন</button>
                                     <a id="memoInlineImageDriveLink" href="#" target="_blank" rel="noopener noreferrer"
                                         title="Google Drive-এ খুলুন"
-                                        style="padding: 3px 8px; border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 6px; font-size: 11px; font-weight: 800; text-decoration: none;">↗ Drive</a>
+                                        style="padding: 3px 8px; border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 6px; font-size: 11px; font-weight: 800; text-decoration: none;">↗
+                                        Drive</a>
                                     <button type="button" onclick="closeMemoImageInline()" title="বন্ধ করুন"
                                         style="width: 24px; height: 24px; border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 6px; font-size: 14px; font-weight: 900; cursor: pointer; line-height: 1;">&times;</button>
                                 </div>
@@ -1278,7 +1284,7 @@
     </div>
 
     <script src="js/core.js"></script>
-    <script src="js/memo.js?v=1001_1200_img3"></script>
+    <script src="js/memo.js?v=1001_1200_img4"></script>
     <script src="js/ocr.js"></script>
     <script src="js/notes.js"></script>
 
