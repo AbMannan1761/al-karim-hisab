@@ -276,6 +276,49 @@ async function ensureMemoDraftDataLoaded() {
 
     // Supabase সার্ভার (al_karim_memo_checks) থেকে সব 'চেক' টিক চিহ্ন সিঙ্ক করা হয়
     await syncMemoChecksFromServer();
+
+    // মোবাইল/ট্যাব/পিসি সব ডিভাইসে এক রাখতে লাইভ Supabase থেকে সর্বশেষ মেমো তথ্য সিঙ্ক করা হয়
+    syncLiveSupabaseToMemoDraft();
+}
+
+function syncLiveSupabaseToMemoDraft() {
+    try {
+        if (!window.sheetsDB || !Array.isArray(sheetsDB.Debit_Transactions) || !sheetsDB.Debit_Transactions.length || !memoDraftData.length) return;
+        const liveByBill = {};
+        sheetsDB.Debit_Transactions.forEach(d => {
+            const b = String(d['Bill No'] || '').trim();
+            if (!b) return;
+            if (!liveByBill[b]) liveByBill[b] = [];
+            liveByBill[b].push(d);
+        });
+        let changed = false;
+        const draftByBill = {};
+        memoDraftData.forEach(r => {
+            const b = String(r.memo_no || '').trim();
+            if (!b) return;
+            if (!draftByBill[b]) draftByBill[b] = [];
+            draftByBill[b].push(r);
+        });
+        Object.keys(draftByBill).forEach(b => {
+            const dRows = draftByBill[b];
+            const lRows = liveByBill[b];
+            if (!lRows || !lRows.length) return;
+            dRows.forEach((dr, i) => {
+                const lr = dRows.length === 1 ? lRows[0] : (lRows[i] || lRows.find(x => String(x['Model'] || '').trim() === String(dr.model || '').trim()));
+                if (!lr) return;
+                if (lr['Client Name'] && dr.party_name !== lr['Client Name']) { dr.party_name = lr['Client Name']; changed = true; }
+                if (lr['Date'] && dr.date !== lr['Date']) { dr.date = lr['Date']; changed = true; }
+                if (lr['Bi_Ka'] !== undefined && dr.description !== String(lr['Bi_Ka'] || '')) { dr.description = String(lr['Bi_Ka'] || ''); changed = true; }
+                if (lr['Description'] !== undefined && dr.fabric !== String(lr['Description'] || '')) { dr.fabric = String(lr['Description'] || ''); changed = true; }
+                if (lr['Size'] !== undefined && dr.size !== String(lr['Size'] || '')) { dr.size = String(lr['Size'] || ''); changed = true; }
+                if (lr['Model'] !== undefined && dr.model !== String(lr['Model'] || '')) { dr.model = String(lr['Model'] || ''); changed = true; }
+                if (lr['Qty'] !== undefined && Number(dr.qty) !== Number(lr['Qty'])) { dr.qty = Number(lr['Qty']) || 0; changed = true; }
+                if (lr['Rate'] !== undefined && Number(dr.rate) !== Number(lr['Rate'])) { dr.rate = Number(lr['Rate']) || 0; changed = true; }
+                if (lr['Pd'] !== undefined && Number(dr.amount) !== Number(lr['Pd'])) { dr.amount = Number(lr['Pd']) || 0; changed = true; }
+            });
+        });
+        if (changed) saveMemoDraftToStorage();
+    } catch (e) { console.warn('syncLiveSupabaseToMemoDraft skipped:', e); }
 }
 
 async function ensureMemoImageMapsLoaded() {
@@ -1005,8 +1048,8 @@ function updateMemoDraftSelectionSum() {
 }
 
 function calcMemoDraftEditAmount() {
-    const q = parseFloat(document.getElementById('mdQtyInput')?.value) || 0;
-    const r = parseFloat(document.getElementById('mdRateInput')?.value) || 0;
+    const q = cleanNum(document.getElementById('mdQtyInput')?.value);
+    const r = cleanNum(document.getElementById('mdRateInput')?.value);
     document.getElementById('mdAmountInput').value = Math.round(q * r);
 }
 
@@ -1321,14 +1364,18 @@ function editMemoDraftRow(idx) {
     openModal('memoDraftEditModal');
 }
 
-function saveMemoDraftRow() {
+async function saveMemoDraftRow() {
     const idx = parseInt(document.getElementById('mdEditIdx').value, 10);
-    const memoNo = document.getElementById('mdMemoNoInput').value.trim();
+    const rawMemoNo = document.getElementById('mdMemoNoInput').value.trim();
+    const memoNo = typeof translateToEnglishDigits === 'function' ? translateToEnglishDigits(rawMemoNo) : rawMemoNo;
     const partyName = document.getElementById('mdPartyInput').value.trim();
     if (!memoNo || !partyName) {
         alert('মেমো নং এবং পার্টির নাম অবশ্যই দিতে হবে!');
         return;
     }
+    const qtyVal = cleanNum(document.getElementById('mdQtyInput').value);
+    const rateVal = cleanNum(document.getElementById('mdRateInput').value);
+    const amtRaw = cleanNum(document.getElementById('mdAmountInput').value);
     const entry = {
         memo_no: memoNo,
         date: document.getElementById('mdDateInput').value.trim(),
@@ -1338,23 +1385,19 @@ function saveMemoDraftRow() {
         fabric: document.getElementById('mdFabricInput').value.trim(),
         size: document.getElementById('mdSizeInput').value.trim(),
         model: document.getElementById('mdModelInput').value.trim(),
-        qty: parseFloat(document.getElementById('mdQtyInput').value) || 0,
-        rate: parseFloat(document.getElementById('mdRateInput').value) || 0,
-        amount: parseFloat(document.getElementById('mdAmountInput').value) || 0
+        qty: qtyVal,
+        rate: rateVal,
+        amount: amtRaw || (qtyVal * rateVal)
     };
+    const saveBtn = document.getElementById('mdSaveBtn');
+    const prevBtnTxt = saveBtn ? saveBtn.innerText : '';
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.innerText = 'সংরক্ষণ হচ্ছে...'; }
+
+    let oldRow = null;
     if (idx === -1) {
         memoDraftData.push(entry);
-        const selectEl = document.getElementById('memoDraftPartyFilter');
-        if (selectEl) {
-            const prevVal = selectEl.value;
-            const names = Array.from(new Set(memoDraftData.map(r => String(r.party_name || '').trim()).filter(Boolean)))
-                .sort((a, b) => a.localeCompare(b, 'bn'));
-            selectEl.innerHTML = '<option value="">সব পার্টি / প্রতিষ্ঠান</option>' +
-                names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
-            if (prevVal && names.includes(prevVal)) selectEl.value = prevVal;
-        }
     } else if (!isNaN(idx) && memoDraftData[idx]) {
-        const oldRow = memoDraftData[idx];
+        oldRow = memoDraftData[idx];
         entry.checked = !!oldRow.checked;
         memoDraftData[idx] = entry;
 
@@ -1374,11 +1417,15 @@ function saveMemoDraftRow() {
                 }
             });
         }
-        // যদি মেমোটি আগেই মূল Supabase ডাটাবেজে যুক্ত হয়ে থাকে, তবে সেখানেও অটো সিঙ্ক করে
-        syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow);
     } else {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = prevBtnTxt; }
         return;
     }
+
+    // মোবাইল/ট্যাব/পিসি সব জায়গায় নিশ্চিতভাবে সেভ করার জন্য await করে Supabase-এ পাঠানো হয়
+    await syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow);
+
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = prevBtnTxt; }
 
     const selectEl = document.getElementById('memoDraftPartyFilter');
     if (selectEl) {

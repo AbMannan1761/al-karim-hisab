@@ -1489,7 +1489,7 @@
     </div>
 
     <script src="js/core.js?v=1001_1200_sync2"></script>
-    <script src="js/memo.js?v=1001_1200_sync3"></script>
+    <script src="js/memo.js?v=mobile_sync_fix"></script>
     <script src="js/ocr.js"></script>
     <script src="js/notes.js"></script>
 
@@ -1785,22 +1785,22 @@
                 <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
                     <div class="form-group">
                         <label for="mdQtyInput">পরিমাণ</label>
-                        <input type="number" id="mdQtyInput" class="form-control" oninput="calcMemoDraftEditAmount()">
+                        <input type="text" inputmode="decimal" id="mdQtyInput" class="form-control" oninput="calcMemoDraftEditAmount()">
                     </div>
                     <div class="form-group">
                         <label for="mdRateInput">দর</label>
-                        <input type="number" id="mdRateInput" class="form-control" oninput="calcMemoDraftEditAmount()">
+                        <input type="text" inputmode="decimal" id="mdRateInput" class="form-control" oninput="calcMemoDraftEditAmount()">
                     </div>
                     <div class="form-group">
                         <label for="mdAmountInput">টাকা</label>
-                        <input type="number" id="mdAmountInput" class="form-control">
+                        <input type="text" inputmode="decimal" id="mdAmountInput" class="form-control">
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button onclick="closeModal('memoDraftEditModal')"
+                <button type="button" onclick="closeModal('memoDraftEditModal')"
                     style="padding: 6px 12px; border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">বাতিল</button>
-                <button onclick="saveMemoDraftRow()"
+                <button type="button" id="mdSaveBtn" onclick="saveMemoDraftRow()"
                     style="padding: 6px 12px; background: var(--primary); border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;">সংরক্ষণ
                     করুন</button>
             </div>
