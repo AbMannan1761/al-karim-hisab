@@ -997,9 +997,11 @@
                     <div id="memoDraftHeaderControls">
                         <div id="memoDraftNoticeBanner" class="all-bills-filters"
                             style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-bottom: 10px;">
-                            <span>লাইভ সিঙ্কড মেমো খাতা (৮৩৫–১২০০) — সব মেমো এখন মূল ডাটাবেজ (Supabase) ও ড্যাশবোর্ডের সাথে
+                            <span>লাইভ সিঙ্কড মেমো খাতা (৮৩৫–১২০০) — সব মেমো এখন মূল ডাটাবেজ (Supabase) ও ড্যাশবোর্ডের
+                                সাথে
                                 সংযুক্ত। মেমো খাতা, ইন্ডিভিজুয়াল লেজার বা সমস্ত বিল—যেখান থেকেই কারেকশন করবেন, সব
-                                জায়গায় অটো-সিঙ্ক হবে। (নোট: ৯৫১ ও ৯২৪ নম্বর পাতা PDF-এ ছিল না—চাইলে '+ নতুন মেমো যোগ' দিয়ে
+                                জায়গায় অটো-সিঙ্ক হবে। (নোট: ৯৫১ ও ৯২৪ নম্বর পাতা PDF-এ ছিল না—চাইলে '+ নতুন মেমো যোগ'
+                                দিয়ে
                                 বসাতে পারবেন।)</span>
                             <button type="button"
                                 onclick="document.getElementById('memoDraftNoticeBanner').style.display='none'"
@@ -1490,8 +1492,8 @@
         </div>
     </div>
 
-    <script src="js/core.js?v=master_edit_all"></script>
-    <script src="js/memo.js?v=master_edit_all"></script>
+    <script src="js/core.js?v=tx_client_edit"></script>
+    <script src="js/memo.js?v=tx_client_edit"></script>
     <script src="js/ocr.js"></script>
     <script src="js/notes.js"></script>
 
@@ -1656,8 +1658,8 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="transQtyInput">পরিমাণ/পিস (Qty) *</label>
-                            <input type="text" inputmode="decimal" id="transQtyInput" class="form-control" oninput="calculateTransTotal()"
-                                placeholder="উদা: ১২০">
+                            <input type="text" inputmode="decimal" id="transQtyInput" class="form-control"
+                                oninput="calculateTransTotal()" placeholder="উদা: ১২০">
                         </div>
                         <div class="form-group">
                             <label for="transRateInput">দর (Rate) *</label>
@@ -1787,11 +1789,13 @@
                 <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
                     <div class="form-group">
                         <label for="mdQtyInput">পরিমাণ</label>
-                        <input type="text" inputmode="decimal" id="mdQtyInput" class="form-control" oninput="calcMemoDraftEditAmount()">
+                        <input type="text" inputmode="decimal" id="mdQtyInput" class="form-control"
+                            oninput="calcMemoDraftEditAmount()">
                     </div>
                     <div class="form-group">
                         <label for="mdRateInput">দর</label>
-                        <input type="text" inputmode="decimal" id="mdRateInput" class="form-control" oninput="calcMemoDraftEditAmount()">
+                        <input type="text" inputmode="decimal" id="mdRateInput" class="form-control"
+                            oninput="calcMemoDraftEditAmount()">
                     </div>
                     <div class="form-group">
                         <label for="mdAmountInput">টাকা</label>

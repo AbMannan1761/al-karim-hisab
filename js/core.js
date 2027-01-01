@@ -2016,6 +2016,8 @@ async function callSheetsAPI(payload) {
                 ? `id=eq.${cleanNum(payload.id)}`
                 : `client_name=eq.${encName}&row_no=eq.${cleanNum(payload.no)}`;
             await sbRequest(`al_karim_debits?${filter}`, 'PATCH', {
+                client_name: payload.party_name,
+                ledger_page: cleanNum(payload.ledger_page),
                 date: String(payload.date || ''),
                 bi_ka: String(payload.bi_ka || ''),
                 description: String(payload.description || ''),
@@ -2050,6 +2052,8 @@ async function callSheetsAPI(payload) {
                 ? `id=eq.${cleanNum(payload.id)}`
                 : `client_name=eq.${encName}&row_no=eq.${cleanNum(payload.no)}`;
             await sbRequest(`al_karim_credits?${filter}`, 'PATCH', {
+                client_name: payload.party_name,
+                ledger_page: cleanNum(payload.ledger_page),
                 date: String(payload.date || ''),
                 amount: cleanNum(payload.amount),
                 remarks: String(payload.remarks || '')
@@ -2384,7 +2388,16 @@ function onTransClientSelectChange() {
 
 function openTransactionModal(type, isNew, rowData = null) {
     const groupEl = document.getElementById('transClientSelectGroup');
-    if (groupEl) groupEl.style.display = 'none';
+    if (groupEl) {
+        if (!isNew) {
+            groupEl.style.display = 'block';
+            const searchEl = document.getElementById('transClientSearchInput');
+            if (searchEl) searchEl.value = '';
+            populateTransClientOptions('', currentSelectedClient?.party_name || '');
+        } else {
+            groupEl.style.display = 'none';
+        }
+    }
     editingTransRowId = isNew ? null : (rowData?.id || null);
     document.getElementById('transTypeVal').value = type;
     const titleEl = document.getElementById('transactionModalTitle');

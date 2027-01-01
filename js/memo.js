@@ -1611,6 +1611,7 @@ function syncCoreEditToMemoDraft(payload) {
             ? candidates[0]
             : (candidates.find(r => String(r.model || '').trim() === String(payload.model || '').trim() && Number(r.qty) === Number(payload.qty)) || candidates[0]);
         if (target) {
+            if (payload.party_name) target.party_name = String(payload.party_name);
             if (payload.date) target.date = String(payload.date);
             if (payload.bi_ka !== undefined) target.description = String(payload.bi_ka || '');
             if (payload.description !== undefined) target.fabric = String(payload.description || '');
