@@ -1432,16 +1432,16 @@ async function loadData(isRefresh = false) {
                 }
             }
         }
+        if (typeof syncLiveSupabaseToMemoDraft === 'function') {
+            syncLiveSupabaseToMemoDraft();
+            if (document.getElementById('memoDraftView')?.style.display !== 'none' && typeof renderMemoDraftTable === 'function') {
+                renderMemoDraftTable();
+            }
+        }
         if (isRefresh) {
             if (document.getElementById('allBillsView')?.style.display !== 'none') renderAllBillsTable();
             if (document.getElementById('allCreditsView')?.style.display !== 'none') renderAllCreditsTable();
             if (document.getElementById('allSummaryView')?.style.display !== 'none') renderAllSummaryTable();
-            if (typeof syncLiveSupabaseToMemoDraft === 'function') {
-                syncLiveSupabaseToMemoDraft();
-                if (document.getElementById('memoDraftView')?.style.display !== 'none' && typeof renderMemoDraftTable === 'function') {
-                    renderMemoDraftTable();
-                }
-            }
         }
         return;
 

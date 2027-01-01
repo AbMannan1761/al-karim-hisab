@@ -1433,7 +1433,6 @@ async function saveMemoDraftRow() {
         return;
     }
 
-    // মোবাইল/ট্যাব/পিসি সব জায়গায় নিশ্চিতভাবে সেভ করার জন্য await করে Supabase-এ পাঠানো হয়
     await syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow);
 
     if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = prevBtnTxt; }
@@ -1538,6 +1537,15 @@ async function syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow) {
         if (matchedClient) {
             headerPatch.client_name = matchedClient.party_name;
             if (matchedClient.ledger_page) headerPatch.ledger_page = matchedClient.ledger_page;
+            entry.party_name = matchedClient.party_name;
+            if (matchedClient.address) entry.address = matchedClient.address;
+            memoDraftData.forEach(r => {
+                if (String(r.memo_no || '').trim() === memoNo) {
+                    r.party_name = matchedClient.party_name;
+                    if (matchedClient.address) r.address = matchedClient.address;
+                }
+            });
+            saveMemoDraftToStorage();
         }
         if (entry.date) headerPatch.date = entry.date;
 
