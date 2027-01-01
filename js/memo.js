@@ -18,6 +18,17 @@
 
 // মেমোর সব ড্রাফট সারি (Row) এখানে মেমোরিতে জমা থাকে
 let memoDraftData = [];
+
+// Supabase REST API কল করার শেয়ার্ড হেল্পার (core.js-এর sbRequest ব্যবহার করে)
+async function supabaseFetch(path, opts = {}) {
+    if (typeof sbRequest !== 'function') throw new Error('sbRequest not ready');
+    const method = (opts.method || 'GET').toUpperCase();
+    let body = null;
+    if (opts.body !== undefined && opts.body !== null) {
+        body = typeof opts.body === 'string' ? JSON.parse(opts.body) : opts.body;
+    }
+    return await sbRequest(path, method, body, opts.headers || {});
+}
 // মেমো নং অনুযায়ী Google Drive ছবির আইডি ম্যাপিং (আসল এবং স্ক্যান করা)
 let memoImageMap = {};
 let memoScannedImageMap = {};
@@ -1580,6 +1591,7 @@ async function syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow) {
         }
     } catch (e) {
         console.warn('Live Supabase sync skipped:', e);
+        alert('সতর্কতা: সার্ভারে (Supabase) সংরক্ষণ করা যায়নি — ইন্টারনেট সংযোগ চেক করে আবার চেষ্টা করুন।\n' + (e.message || e));
     }
 }
 
