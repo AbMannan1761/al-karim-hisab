@@ -1539,6 +1539,16 @@ async function syncMemoDraftEditToLiveSupabase(memoNo, entry, oldRow) {
             if (matchedClient.ledger_page) headerPatch.ledger_page = matchedClient.ledger_page;
             entry.party_name = matchedClient.party_name;
             if (matchedClient.address) entry.address = matchedClient.address;
+            // ব্যবহারকারী নিজে এডিট করে সংরক্ষণ করলে অযাচাইকৃত স্ট্যাটাস ('স্বয়ংক্রিয়ভাবে যুক্ত') পরিষ্কার করা হয়
+            const localIdxClient = Array.isArray(indexData) ? indexData.find(c => c.party_name === matchedClient.party_name) : null;
+            if (localIdxClient && String(localIdxClient.notes || '').includes('স্বয়ংক্রিয়ভাবে যুক্ত')) {
+                const cleanNotes = String(localIdxClient.notes || '').replace('স্বয়ংক্রিয়ভাবে যুক্ত', 'যাচাইকৃত');
+                localIdxClient.notes = cleanNotes;
+                await supabaseFetch(`al_karim_clients?client_no=eq.${matchedClient.client_no}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ notes: cleanNotes })
+                });
+            }
             memoDraftData.forEach(r => {
                 if (String(r.memo_no || '').trim() === memoNo) {
                     r.party_name = matchedClient.party_name;
