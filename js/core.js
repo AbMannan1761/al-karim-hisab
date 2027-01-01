@@ -381,7 +381,7 @@ function renderAllBillsTable() {
     }
 
     if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো বিল পাওয়া যায়নি</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো বিল পাওয়া যায়নি</td></tr>';
         return;
     }
 
@@ -406,6 +406,10 @@ function renderAllBillsTable() {
                     <span style="font-size:12px;color:#334155;">${r.remarks || '<span style="color:#cbd5e1;">—</span>'}</span>
                     <button type="button" onclick="event.stopPropagation(); editAllBillsRemark(${r.id}, '${(r.remarks || '').replace(/'/g, "\\'")}')" title="মন্তব্য লিখুন/সংশোধন করুন" style="border:none;background:transparent;cursor:pointer;font-size:12px;opacity:0.75;">✏️</button>
                 </div>
+            </td>
+            <td style="text-align:center;white-space:nowrap;">
+                <button type="button" onclick="event.stopPropagation(); editMasterDebitById(${r.id})" class="btn-action-icon edit" title="বিল এডিট করুন">✏️</button>
+                <button type="button" onclick="event.stopPropagation(); deleteMasterDebitById(${r.id})" class="btn-action-icon delete" title="বিল বাদ দিন">🗑️</button>
             </td>
         </tr>
     `;
@@ -682,7 +686,7 @@ function renderAllCreditsTable() {
         const dateKey = parseBillDateKey(dateFmt);
         const remarks = String(r["Remarks"] || '');
         const amount = cleanNum(r["Amount"]);
-        return { clientName, dateFmt, dateKey, remarks, amount };
+        return { id: r.id, no: r["No"], clientName, dateFmt, dateKey, remarks, amount };
     }).filter(item => {
         if (clientFilter && item.clientName !== clientFilter) return false;
         if (fromKey && item.dateKey && item.dateKey < fromKey) return false;
@@ -702,7 +706,7 @@ function renderAllCreditsTable() {
     }
 
     if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো আদায় পাওয়া যায়নি</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">কোনো আদায় পাওয়া যায়নি</td></tr>';
         return;
     }
 
@@ -713,6 +717,10 @@ function renderAllCreditsTable() {
             <td style="text-align:center;white-space:nowrap;">${translateToBengaliDigits(r.dateFmt)}</td>
             <td style="text-align:right;font-weight:700;white-space:nowrap;">${formatNumberBengali(r.amount)}</td>
             <td>${r.remarks}</td>
+            <td style="text-align:center;white-space:nowrap;">
+                <button type="button" onclick="event.stopPropagation(); editMasterCreditById(${r.id})" class="btn-action-icon edit" title="জমা এডিট করুন">✏️</button>
+                <button type="button" onclick="event.stopPropagation(); deleteMasterCreditById(${r.id})" class="btn-action-icon delete" title="জমা বাদ দিন">🗑️</button>
+            </td>
         </tr>
     `).join('');
 }
@@ -848,7 +856,7 @@ function renderAllSummaryTable() {
         return `
         <tr style="${isChecked ? '' : 'opacity:0.62;background:#f8fafc;'}">
             <td style="text-align:center;">${translateToBengaliDigits(i + 1)}</td>
-            <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${safeName}')">${renderPartyNameWithAlert(r.party_name)}</td>
+            <td style="font-weight:700;color:#1d4ed8;cursor:pointer;white-space:nowrap;" onclick="openClientByName('${safeName}')">${renderPartyNameWithAlert(r.party_name)} <button type="button" onclick="event.stopPropagation(); editMasterClientByName('${safeName}')" title="গ্রাহকের নাম/ঠিকানা/পৃষ্ঠা এডিট করুন" style="border:none;background:transparent;cursor:pointer;font-size:11px;opacity:0.75;margin-left:3px;">✏️</button></td>
             <td>${r.address}</td>
             <td style="text-align:right;font-weight:600;white-space:nowrap;">${formatNumberBengali(r.sales)}</td>
             <td style="text-align:right;font-weight:700;color:#059669;white-space:nowrap;">${formatNumberBengali(r.paid)}</td>
@@ -1257,6 +1265,86 @@ async function sbRequest(path, method = 'GET', body = null, extraHeaders = {}) {
     return text ? JSON.parse(text) : null;
 }
 
+async function sbFetchAll(basePath) {
+    let all = [];
+    let offset = 0;
+    const sep = basePath.includes('?') ? '&' : '?';
+    while (true) {
+        const page = await sbRequest(`${basePath}${sep}limit=1000&offset=${offset}`);
+        if (!Array.isArray(page) || !page.length) break;
+        all = all.concat(page);
+        if (page.length < 1000) break;
+        offset += 1000;
+    }
+    return all;
+}
+
+// মাস্টার প্যানেল (সমস্ত বিল / সকল জমা / বকেয়া-গ্রাহক) থেকে সরাসরি এডিট ও বাদ দেওয়ার হেল্পার
+function editMasterDebitById(id) {
+    const raw = (sheetsDB?.Debit_Transactions || []).find(r => r.id === id);
+    if (!raw) return;
+    const cname = String(raw["Client Name"] || '').trim();
+    currentSelectedClient = indexData.find(c => c.party_name === cname) || { party_name: cname, page: raw["Ledger Page"] || 1 };
+    openTransactionModal('debit', false, {
+        id: raw.id,
+        no: raw["No"],
+        date: raw["Date"] || '',
+        bi_ka: raw["বিবরণ"] || '',
+        description: raw["কাপড়"] || '',
+        size: raw["Size"] || '',
+        model: raw["Model"] || '',
+        bill: raw["Bill No"] || '',
+        qty: raw["Qty"] || 0,
+        taka: raw["Rate"] || 0,
+        pd: raw["PD"] || 0,
+        total: raw["Total"] || 0,
+        remarks: raw["Remarks"] || ''
+    });
+}
+
+function deleteMasterDebitById(id) {
+    const raw = (sheetsDB?.Debit_Transactions || []).find(r => r.id === id);
+    if (!raw) return;
+    const cname = String(raw["Client Name"] || '').trim();
+    currentSelectedClient = indexData.find(c => c.party_name === cname) || { party_name: cname, page: raw["Ledger Page"] || 1 };
+    clientToDelete = null;
+    transToDelete = { type: 'debit', id: raw.id, no: raw["No"] };
+    document.getElementById('deleteModalMsg').innerText = `আপনি কি নিশ্চিতভাবে "${cname}"-এর বিল নং "${raw["Bill No"] || raw["No"]}" বাদ/ডিলিট করতে চান?`;
+    openModal('deleteModal');
+}
+
+function editMasterCreditById(id) {
+    const raw = (sheetsDB?.Credit_Transactions || []).find(r => r.id === id);
+    if (!raw) return;
+    const cname = String(raw["Client Name"] || '').trim();
+    currentSelectedClient = indexData.find(c => c.party_name === cname) || { party_name: cname, page: raw["Ledger Page"] || 1 };
+    openTransactionModal('credit', false, {
+        id: raw.id,
+        no: raw["No"],
+        date: raw["Date"] || '',
+        amount: raw["Amount"] || 0,
+        remarks: raw["Remarks"] || ''
+    });
+}
+
+function deleteMasterCreditById(id) {
+    const raw = (sheetsDB?.Credit_Transactions || []).find(r => r.id === id);
+    if (!raw) return;
+    const cname = String(raw["Client Name"] || '').trim();
+    currentSelectedClient = indexData.find(c => c.party_name === cname) || { party_name: cname, page: raw["Ledger Page"] || 1 };
+    clientToDelete = null;
+    transToDelete = { type: 'credit', id: raw.id, no: raw["No"] };
+    document.getElementById('deleteModalMsg').innerText = `আপনি কি নিশ্চিতভাবে "${cname}"-এর জমা এন্ট্রি (${formatNumberBengali(cleanNum(raw["Amount"]), true)}) বাদ/ডিলিট করতে চান?`;
+    openModal('deleteModal');
+}
+
+function editMasterClientByName(partyName) {
+    const cl = indexData.find(c => c.party_name === partyName);
+    if (!cl) return;
+    currentSelectedClient = cl;
+    openClientModal(false);
+}
+
 // Load Settings and Data on start (Ultra-fast Supabase PostgreSQL Sync)
 async function loadData(isRefresh = false) {
     const refreshBtn = document.getElementById('refreshBtn');
@@ -1266,9 +1354,9 @@ async function loadData(isRefresh = false) {
     try {
         console.log('Supabase Sync Mode active');
         const [clients, debits, credits, notes] = await Promise.all([
-            sbRequest('al_karim_clients?select=*&order=client_no.asc'),
-            sbRequest('al_karim_debits?select=*&order=row_no.asc,id.asc'),
-            sbRequest('al_karim_credits?select=*&order=row_no.asc,id.asc'),
+            sbFetchAll('al_karim_clients?select=*&order=client_no.asc'),
+            sbFetchAll('al_karim_debits?select=*&order=row_no.asc,id.asc'),
+            sbFetchAll('al_karim_credits?select=*&order=row_no.asc,id.asc'),
             sbRequest('al_karim_notes?select=*&order=created_at.desc').catch(() => [])
         ]);
         if (typeof notesDB !== 'undefined') {
@@ -1339,7 +1427,20 @@ async function loadData(isRefresh = false) {
                 const matchIdx = listToRender.findIndex(x => x.party_name === prevSelectedParty);
                 const rows = document.querySelectorAll('#clientTableBody .client-row');
                 const targetRow = matchIdx >= 0 ? rows[matchIdx] : null;
-                selectClient(match, targetRow);
+                if (document.getElementById('ledgerView')?.style.display !== 'none') {
+                    selectClient(match, targetRow);
+                }
+            }
+        }
+        if (isRefresh) {
+            if (document.getElementById('allBillsView')?.style.display !== 'none') renderAllBillsTable();
+            if (document.getElementById('allCreditsView')?.style.display !== 'none') renderAllCreditsTable();
+            if (document.getElementById('allSummaryView')?.style.display !== 'none') renderAllSummaryTable();
+            if (typeof syncLiveSupabaseToMemoDraft === 'function') {
+                syncLiveSupabaseToMemoDraft();
+                if (document.getElementById('memoDraftView')?.style.display !== 'none' && typeof renderMemoDraftTable === 'function') {
+                    renderMemoDraftTable();
+                }
             }
         }
         return;
