@@ -319,13 +319,16 @@ function syncLiveSupabaseToMemoDraft() {
                 if (!lr) return;
                 if (lr['Client Name'] && dr.party_name !== lr['Client Name']) { dr.party_name = lr['Client Name']; changed = true; }
                 if (lr['Date'] && dr.date !== lr['Date']) { dr.date = lr['Date']; changed = true; }
-                if (lr['Bi_Ka'] !== undefined && dr.description !== String(lr['Bi_Ka'] || '')) { dr.description = String(lr['Bi_Ka'] || ''); changed = true; }
-                if (lr['Description'] !== undefined && dr.fabric !== String(lr['Description'] || '')) { dr.fabric = String(lr['Description'] || ''); changed = true; }
+                const liveBiKa = lr['বিবরণ'] !== undefined ? lr['বিবরণ'] : lr['Bi_Ka'];
+                const liveFab = lr['কাপড়'] !== undefined ? lr['কাপড়'] : lr['Description'];
+                const livePd = lr['PD'] !== undefined ? lr['PD'] : lr['Pd'];
+                if (liveBiKa !== undefined && dr.description !== String(liveBiKa || '')) { dr.description = String(liveBiKa || ''); changed = true; }
+                if (liveFab !== undefined && dr.fabric !== String(liveFab || '')) { dr.fabric = String(liveFab || ''); changed = true; }
                 if (lr['Size'] !== undefined && dr.size !== String(lr['Size'] || '')) { dr.size = String(lr['Size'] || ''); changed = true; }
                 if (lr['Model'] !== undefined && dr.model !== String(lr['Model'] || '')) { dr.model = String(lr['Model'] || ''); changed = true; }
                 if (lr['Qty'] !== undefined && Number(dr.qty) !== Number(lr['Qty'])) { dr.qty = Number(lr['Qty']) || 0; changed = true; }
                 if (lr['Rate'] !== undefined && Number(dr.rate) !== Number(lr['Rate'])) { dr.rate = Number(lr['Rate']) || 0; changed = true; }
-                if (lr['Pd'] !== undefined && Number(dr.amount) !== Number(lr['Pd'])) { dr.amount = Number(lr['Pd']) || 0; changed = true; }
+                if (livePd !== undefined && Number(dr.amount) !== Number(livePd)) { dr.amount = Number(livePd) || 0; changed = true; }
             });
         });
         if (changed) saveMemoDraftToStorage();
@@ -726,6 +729,7 @@ function resetMemoDraftFilters() {
 }
 
 function renderMemoDraftTable() {
+    syncLiveSupabaseToMemoDraft();
     const tbody = document.getElementById('memoDraftTableBody');
     const badge = document.getElementById('memoDraftSummaryBadge');
     if (!tbody) return;
