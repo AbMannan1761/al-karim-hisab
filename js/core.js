@@ -2030,6 +2030,15 @@ async function callSheetsAPI(payload) {
                 total: cleanNum(payload.total),
                 remarks: String(payload.remarks || '')
             });
+            // একই মেমো/বিল নম্বরের অধীনে একাধিক সারি থাকলে সব সারিতেই গ্রাহক ও তারিখ অটো-সিঙ্ক করা হয়
+            const billNoStr = String(payload.bill || '').trim();
+            if (billNoStr) {
+                await sbRequest(`al_karim_debits?bill_no=eq.${encodeURIComponent(billNoStr)}`, 'PATCH', {
+                    client_name: payload.party_name,
+                    ledger_page: cleanNum(payload.ledger_page),
+                    date: String(payload.date || '')
+                });
+            }
             if (typeof syncCoreEditToMemoDraft === 'function') syncCoreEditToMemoDraft(payload);
         } else if (action === 'delete_debit') {
             const encName = encodeURIComponent(payload.party_name);

@@ -1417,13 +1417,8 @@ async function saveMemoDraftRow() {
         memoDraftData[idx] = entry;
 
         // স্মার্ট মেমো-গ্রুপ সিঙ্ক: একই মেমো নম্বরের (memo_no) অধীনে একাধিক আইটেম থাকলে,
-        // একটি সারিতে পার্টির নাম, ঠিকানা বা তারিখ পরিবর্তন করলে বাকি সব সারিতেও অটো আপডেট হবে
-        const headerChanged =
-            formatPartyName(oldRow.party_name || '') !== formatPartyName(entry.party_name || '') ||
-            (oldRow.address || '').trim() !== (entry.address || '').trim() ||
-            (oldRow.date || '').trim() !== (entry.date || '').trim();
-
-        if (headerChanged && memoNo) {
+        // একটি সারিতে পার্টির নাম, ঠিকানা বা তারিখ ঠিক করলে বাকি সব সারিতেও সবসময় অটো আপডেট হবে
+        if (memoNo) {
             memoDraftData.forEach((row, rIdx) => {
                 if (rIdx !== idx && String(row.memo_no || '').trim() === memoNo) {
                     row.party_name = entry.party_name;
@@ -1629,6 +1624,11 @@ function syncCoreEditToMemoDraft(payload) {
         }
         const candidates = list.filter(r => String(r.memo_no || '').trim() === billNo);
         if (!candidates.length) return;
+        // একই মেমো নম্বরের সব সারিতেই গ্রাহক ও তারিখ সিঙ্ক করা হয়
+        candidates.forEach(c => {
+            if (payload.party_name) c.party_name = String(payload.party_name);
+            if (payload.date) c.date = String(payload.date);
+        });
         const target = candidates.length === 1
             ? candidates[0]
             : (candidates.find(r => String(r.model || '').trim() === String(payload.model || '').trim() && Number(r.qty) === Number(payload.qty)) || candidates[0]);
