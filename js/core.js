@@ -1285,6 +1285,11 @@ function editMasterDebitById(id) {
     if (!raw) return;
     const cname = String(raw["Client Name"] || '').trim();
     currentSelectedClient = indexData.find(c => c.party_name === cname) || { party_name: cname, page: raw["Ledger Page"] || 1 };
+    const billKey = String(raw["Bill No"] || '').trim();
+    const imgId = (typeof memoImageMap !== 'undefined' && memoImageMap[billKey]) ? memoImageMap[billKey] : '';
+    if (typeof openInlineMemoImageInPane === 'function' && billKey) {
+        openInlineMemoImageInPane('allBills', null, imgId, billKey);
+    }
     openTransactionModal('debit', false, {
         id: raw.id,
         no: raw["No"],
@@ -2599,6 +2604,11 @@ function toggleTableActions(type) {
 
 function editDebitRow(idx) {
     const rowData = currentSelectedDebits[idx];
+    const billKey = String(rowData?.bill || '').trim();
+    const imgId = (typeof memoImageMap !== 'undefined' && memoImageMap[billKey]) ? memoImageMap[billKey] : '';
+    if (typeof openInlineMemoImageInPane === 'function' && billKey) {
+        openInlineMemoImageInPane('ledger', null, imgId, billKey);
+    }
     openTransactionModal('debit', false, rowData);
 }
 

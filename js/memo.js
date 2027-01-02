@@ -1376,6 +1376,12 @@ function editMemoDraftRow(idx) {
     syncDatePickerPair('mdDateInput', 'mdDatePicker');
     hideMemoPartySuggestions();
     checkMemoDraftPartyMatch();
+    // এডিট করার সাথে সাথে ডানপাশে মেমোর ছবিও খুলে দেওয়া হয় (ব্লার ছাড়া পাশাপাশি দেখে কারেকশন করার জন্য)
+    const mKey = String(row.memo_no || '').trim();
+    const imgId = memoImageMap[mKey] || '';
+    if (typeof openInlineMemoImageInPane === 'function') {
+        openInlineMemoImageInPane('memo', null, imgId, mKey);
+    }
     openModal('memoDraftEditModal');
 }
 

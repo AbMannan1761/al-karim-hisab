@@ -1492,8 +1492,8 @@
         </div>
     </div>
 
-    <script src="js/core.js?v=memo_group_sync"></script>
-    <script src="js/memo.js?v=memo_group_sync"></script>
+    <script src="js/core.js?v=edit_side_by_side"></script>
+    <script src="js/memo.js?v=edit_side_by_side"></script>
     <script src="js/ocr.js"></script>
     <script src="js/notes.js"></script>
 
@@ -1716,7 +1716,29 @@
         </div>
     </div>
 
-    <!-- 3B. Memo Draft Edit Modal -->
+    <!-- 3B. Memo Draft Edit Modal (পাশাপাশি মেমো ছবি দেখার জন্য পিছনে ব্লার ছাড়া বাম পাশে ওপেন হয়) -->
+    <style>
+        #memoDraftEditModal,
+        #transactionModal {
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            pointer-events: none;
+        }
+        #memoDraftEditModal .modal-content,
+        #transactionModal .modal-content {
+            pointer-events: auto;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28) !important;
+            border: 2px solid #059669;
+        }
+        @media (min-width: 901px) {
+            #memoDraftEditModal .modal-content,
+            #transactionModal .modal-content {
+                margin: 24px auto 24px 28px !important;
+                max-width: 520px !important;
+            }
+        }
+    </style>
     <div id="memoDraftEditModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
