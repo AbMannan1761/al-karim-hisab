@@ -1492,7 +1492,7 @@
         </div>
     </div>
 
-    <script src="js/core.js?v=edit_side_by_side"></script>
+    <script src="js/core.js?v=chrono_serial_fix"></script>
     <script src="js/memo.js?v=compact_books_first"></script>
     <script src="js/ocr.js"></script>
     <script src="js/notes.js"></script>
@@ -1725,18 +1725,22 @@
             -webkit-backdrop-filter: none !important;
             pointer-events: none;
         }
+
         #memoDraftEditModal .modal-content,
         #transactionModal .modal-content {
             pointer-events: auto;
             box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28) !important;
             border: 2px solid #059669;
         }
+
         @media (min-width: 901px) {
+
             #memoDraftEditModal .modal-content,
             #transactionModal .modal-content {
                 margin: 24px auto 24px 28px !important;
                 max-width: 520px !important;
             }
+
             #ledgerInlineImagePane,
             #allBillsInlineImagePane,
             #memoInlineImagePane {
@@ -1750,7 +1754,9 @@
                 box-shadow: 0 18px 42px rgba(15, 23, 42, 0.24) !important;
             }
         }
+
         @media (max-width: 900px) {
+
             #ledgerInlineImagePane,
             #allBillsInlineImagePane,
             #memoInlineImagePane {

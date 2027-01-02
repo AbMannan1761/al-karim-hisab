@@ -1641,6 +1641,28 @@ async function selectClient(client, rowElement) {
         phone_number = leftData.phone || "N/A";
     }
 
+    // পুরোনো তারিখ আগে, এবং একই তারিখে ছোট বিল নং আগে — সবার লেজার ক্রমানুসারে সাজানো হয়
+    const getBillInt = b => {
+        const s = typeof translateToEnglishDigits === 'function' ? translateToEnglishDigits(String(b || '')) : String(b || '');
+        const m = s.match(/\d+/);
+        return m ? parseInt(m[0], 10) : 99999999;
+    };
+    debitTable.sort((a, b) => {
+        const da = parseBillDateKey(a.date) || 99999999;
+        const db = parseBillDateKey(b.date) || 99999999;
+        if (da !== db) return da - db;
+        const ba = getBillInt(a.bill);
+        const bb = getBillInt(b.bill);
+        if (ba !== bb) return ba - bb;
+        return (cleanNum(a.id) || 0) - (cleanNum(b.id) || 0);
+    });
+    creditTable.sort((a, b) => {
+        const da = parseBillDateKey(a.date) || 99999999;
+        const db = parseBillDateKey(b.date) || 99999999;
+        if (da !== db) return da - db;
+        return (cleanNum(a.id) || 0) - (cleanNum(b.id) || 0);
+    });
+
     // Store globally for download/print operations
     currentSelectedClient = client;
     currentSelectedClient.phone = phone_number;
@@ -1679,7 +1701,7 @@ async function selectClient(client, rowElement) {
             tr.style.cursor = 'pointer';
             tr.onclick = (ev) => onLedgerBillRowClick(ev, imgId, billKey);
             tr.innerHTML = `
-                <td>${translateToBengaliDigits(row.no || '')}</td>
+                <td>${translateToBengaliDigits(index + 1)}</td>
                 <td>${translateToBengaliDigits(row.date || '')}</td>
                 <td>${row.bi_ka || ''}</td>
                 <td>${row.description || ''}</td>
@@ -1716,7 +1738,7 @@ async function selectClient(client, rowElement) {
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${translateToBengaliDigits(row.no || '')}</td>
+                <td>${translateToBengaliDigits(index + 1)}</td>
                 <td>${translateToBengaliDigits(row.date || '')}</td>
                 <td class="amount-col">${formatNumberBengali(amount)}</td>
                 <td>${row.remarks || ''}</td>
