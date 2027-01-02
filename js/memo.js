@@ -440,103 +440,87 @@ function renderMemoBooksGrid() {
     const grid = document.getElementById('memoBooksGrid');
     if (!grid) return;
 
-    // প্রতিটি খাতার কনফিগারেশন ও ফিল্টার শর্ত (filterFn)
+    // প্রতিটি খাতার কনফিগারেশন ও ফিল্টার শর্ত (সমন্বিত খাতা সবার প্রথমে)
     const books = [
+        {
+            key: '',
+            title: 'সব মেমো খাতা একসাথে',
+            statusText: 'সব খাতা (৮৩৫–১২০০)',
+            statusBg: '#e0f2fe',
+            statusColor: '#075985',
+            statusBorder: '#7dd3fc',
+            accent: '#0284c7',
+            filterFn: () => true
+        },
         {
             key: '1151_1200',
             title: 'মেমো খাতা: ১১৫১–১২০০',
-            subtitle: 'ক্যাশ মেমো ১১৫১ থেকে ১২০০',
-            statusText: 'মূল ডাটাবেজে যুক্ত (১১৫১–১২০০)',
+            statusText: 'যুক্ত',
             statusBg: '#dcfce7',
             statusColor: '#166534',
             statusBorder: '#86efac',
             accent: '#059669',
-            note: 'মূল ডাটাবেজ ও ড্যাশবোর্ডে সিঙ্ককৃত',
             filterFn: m => m >= 1151 && m <= 1200
         },
         {
             key: '1101_1150',
             title: 'মেমো খাতা: ১১০১–১১৫০',
-            subtitle: 'ক্যাশ মেমো ১১০১ থেকে ১১৫০',
-            statusText: 'মূল ডাটাবেজে যুক্ত (১১০১–১১৫০)',
+            statusText: 'যুক্ত',
             statusBg: '#dcfce7',
             statusColor: '#166534',
             statusBorder: '#86efac',
             accent: '#059669',
-            note: '১১২৬ নম্বর মেমো ছবিতে ছিল না',
             filterFn: m => m >= 1101 && m <= 1150
         },
         {
             key: '1051_1100',
             title: 'মেমো খাতা: ১০৫১–১১০০',
-            subtitle: 'ক্যাশ মেমো ১০৫১ থেকে ১১০০',
-            statusText: 'মূল ডাটাবেজে যুক্ত (১০৫১–১১০০)',
+            statusText: 'যুক্ত',
             statusBg: '#dcfce7',
             statusColor: '#166534',
             statusBorder: '#86efac',
             accent: '#059669',
-            note: 'মূল ডাটাবেজ ও ড্যাশবোর্ডে সিঙ্ককৃত',
             filterFn: m => m >= 1051 && m <= 1100
         },
         {
             key: '1001_1050',
             title: 'মেমো খাতা: ১০০১–১০৫০',
-            subtitle: 'ক্যাশ মেমো ১০০১ থেকে ১০৫০',
-            statusText: 'মূল ডাটাবেজে যুক্ত (১০০১–১০৫০)',
+            statusText: 'যুক্ত',
             statusBg: '#dcfce7',
             statusColor: '#166534',
             statusBorder: '#86efac',
             accent: '#059669',
-            note: 'মূল ডাটাবেজ ও ড্যাশবোর্ডে সিঙ্ককৃত',
             filterFn: m => m >= 1001 && m <= 1050
         },
         {
             key: '951_1000',
             title: 'মেমো খাতা: ৯৫১–১০০০',
-            subtitle: 'ক্যাশ মেমো ৯৫১ থেকে ১০০০',
-            statusText: 'মূল ডাটাবেজে যুক্ত (৯৫১–১০০০)',
+            statusText: 'যুক্ত',
             statusBg: '#dcfce7',
             statusColor: '#166534',
             statusBorder: '#86efac',
             accent: '#059669',
-            note: '৯৫১ নম্বর মেমোসহ সবগুলো যুক্ত',
             filterFn: m => m >= 951 && m <= 1000
         },
         {
             key: '901_950',
             title: 'মেমো খাতা: ৯০১–৯৫০',
-            subtitle: 'ক্যাশ মেমো ৯০১ থেকে ৯৫০',
-            statusText: 'মূল ডাটাবেজে যুক্ত (৯০১–৯৫০)',
+            statusText: 'যুক্ত',
             statusBg: '#dcfce7',
             statusColor: '#166534',
             statusBorder: '#86efac',
             accent: '#059669',
-            note: '৯২৪ নম্বর পাতা PDF-এ ছিল না',
             filterFn: m => m >= 901 && m <= 950
         },
         {
             key: '835_900',
             title: 'মেমো খাতা: ৮৩৫–৯০০',
-            subtitle: 'ক্যাশ মেমো ৮৩৫ থেকে ৯০০',
-            statusText: 'মূল ডাটাবেজে যুক্ত (৮৩৫–৯০০)',
+            statusText: 'যুক্ত',
             statusBg: '#dcfce7',
             statusColor: '#166534',
             statusBorder: '#86efac',
             accent: '#059669',
-            note: '৮৩৯–৮৫০ অনুপস্থিত; ১২৩০–১২৩১ অন্তর্ভুক্ত',
             filterFn: m => (m >= 835 && m <= 900) || m === 1230 || m === 1231
-        },
-        {
-            key: '',
-            title: 'সব মেমো খাতা একসাথে',
-            subtitle: 'মেমো ৮৩৫ থেকে ১২০০ (সমন্বিত)',
-            statusText: 'সব খাতা',
-            statusBg: '#e0f2fe',
-            statusColor: '#075985',
-            statusBorder: '#7dd3fc',
-            accent: '#0284c7',
-            note: 'সব মেমো এক টেবিলে দেখুন ও ফিল্টার করুন',
-            filterFn: () => true
         }
     ];
 
@@ -549,25 +533,22 @@ function renderMemoBooksGrid() {
 
         return `
             <div onclick="openMemoDraftView('${b.key}')"
-                style="background: #ffffff; border: 2px solid ${b.accent}33; border-top: 5px solid ${b.accent}; border-radius: 14px; padding: 16px; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; box-shadow: 0 3px 12px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 10px;"
-                onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 20px rgba(0,0,0,0.12)';"
-                onmouseout="this.style.transform='none';this.style.boxShadow='0 3px 12px rgba(0,0,0,0.06)';">
-                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
-                    <div>
-                        <div style="font-size: 16px; font-weight: 900; color: #0f172a;">📒 ${b.title}</div>
-                        <div style="font-size: 12px; color: #475569; font-weight: 600; margin-top: 2px;">${b.subtitle}</div>
-                    </div>
-                    <span style="font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: ${b.statusBg}; color: ${b.statusColor}; border: 1px solid ${b.statusBorder}; white-space: nowrap;">${b.statusText}</span>
+                style="background: #ffffff; border: 1.5px solid ${b.accent}33; border-top: 4px solid ${b.accent}; border-radius: 12px; padding: 11px 13px; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 7px;"
+                onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(0,0,0,0.1)';"
+                onmouseout="this.style.transform='none';this.style.boxShadow='0 2px 8px rgba(0,0,0,0.05)';">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <div style="font-size: 14.5px; font-weight: 900; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">📒 ${b.title}</div>
+                    <span style="font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: ${b.statusBg}; color: ${b.statusColor}; border: 1px solid ${b.statusBorder}; white-space: nowrap; flex-shrink: 0;">${b.statusText}</span>
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 12px;">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px 8px; background: #f8fafc; padding: 7px 9px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 11.5px;">
                     <div><span style="color: #64748b; font-weight: 600;">মেমো:</span> <strong style="color: #0f172a;">${translateToBengaliDigits(uniqueMemos)}টি</strong></div>
-                    <div><span style="color: #64748b; font-weight: 600;">মোট এন্ট্রি:</span> <strong style="color: #0f172a;">${translateToBengaliDigits(rows.length)}টি</strong></div>
-                    <div><span style="color: #64748b; font-weight: 600;">মোট পিস:</span> <strong style="color: #0f172a;">${formatNumberBengali(totalQty)}</strong></div>
-                    <div><span style="color: #64748b; font-weight: 600;">মোট টাকা:</span> <strong style="color: #0f172a;">${formatNumberBengali(totalAmt, true)}</strong></div>
+                    <div><span style="color: #64748b; font-weight: 600;">এন্ট্রি:</span> <strong style="color: #0f172a;">${translateToBengaliDigits(rows.length)}টি</strong></div>
+                    <div><span style="color: #64748b; font-weight: 600;">পিস:</span> <strong style="color: #0f172a;">${formatNumberBengali(totalQty)}</strong></div>
+                    <div><span style="color: #64748b; font-weight: 600;">টাকা:</span> <strong style="color: #0f172a;">${formatNumberBengali(totalAmt, true)}</strong></div>
                 </div>
                 <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #475569; font-weight: 600;">
-                    <span>${translateToBengaliDigits(uniqueParties)}টি পার্টি • ${b.note}</span>
-                    <span style="color: ${b.accent}; font-weight: 800; font-size: 12.5px;">খাতা খুলুন →</span>
+                    <span>${translateToBengaliDigits(uniqueParties)}টি পার্টি</span>
+                    <span style="color: ${b.accent}; font-weight: 800;">খাতা খুলুন →</span>
                 </div>
             </div>
         `;
